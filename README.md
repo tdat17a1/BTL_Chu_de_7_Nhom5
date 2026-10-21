@@ -10,7 +10,7 @@ So sánh tree-based ML (LightGBM, Random Forest) với Deep Learning (MLP, ResNe
 
 | Giai đoạn | Trạng thái |
 |---|---|
-| GĐ0. Đặc tả, môi trường | Đã sửa 2 High + 3 Medium của review vòng 2; chờ review |
+| GĐ0. Đặc tả, môi trường | Hoàn thành (review 3 vòng; C1 mở cho GĐ1–GĐ8) |
 | GĐ1. Dữ liệu | Chưa bắt đầu |
 | GĐ2. Code lõi + test | Chưa bắt đầu |
 | GĐ3. Tuning | Chưa bắt đầu |

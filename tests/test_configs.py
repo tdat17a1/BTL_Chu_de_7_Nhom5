@@ -142,3 +142,13 @@ def test_persisted_run_matrix_matches_generated_matrix(matrix):
     assert len(disk) == len(expected), f"{hint} (so dong {len(disk)} != {len(expected)})"
     mismatch = next((i for i, (a, b) in enumerate(zip(disk, expected)) if a != b), None)
     assert mismatch is None, f"{hint} (dong dau tien lech: {mismatch})"
+
+
+def test_spec_version_matches_project_spec(project):
+    import re
+
+    header = (ROOT / "PROJECT_SPEC.md").read_text(encoding="utf-8")
+    match = re.search(r"^> Phiên bản: (\d+\.\d+)", header, flags=re.MULTILINE)
+    assert match, "PROJECT_SPEC.md thieu dong '> Phiên bản: X.Y'"
+    assert project["spec_version"] == match.group(1), (
+        f"config.json spec_version={project['spec_version']} != PROJECT_SPEC.md {match.group(1)}; cap nhat ca hai")

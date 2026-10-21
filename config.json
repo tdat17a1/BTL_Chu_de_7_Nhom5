@@ -1,6 +1,6 @@
 {
   "project": "BTL Hoc sau - Chu de 7: ML hay DL cho du lieu bang quy mo lon (HIGGS)",
-  "spec_version": "0.2",
+  "spec_version": "0.4",
   "paths": {
     "raw_dir": "data/raw",
     "processed_dir": "data/processed",

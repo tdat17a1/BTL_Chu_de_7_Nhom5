@@ -66,3 +66,11 @@ make env-check     # mps ok; lightgbm ok
 ```
 
 **Sự cố:** khi kiểm chứng R2-M3 trên bản sao, `build_run_matrix.py` nạp `btl7` từ bản cài editable nên ghi lại CSV của dự án gốc. Nội dung không đổi (md5 `3998a8ba…` trước và sau). Đã chạy lại với `PYTHONPATH` trỏ vào bản sao.
+
+## 21/10/2026 — GĐ0: Sửa R3-L1 (review vòng 3)
+
+```bash
+make test          # 26 passed (thêm test_spec_version_matches_project_spec)
+# kiểm tra ma trận: 803/803, exact_match = True
+git commit         # snapshot trước run chính thức đầu tiên
+```
