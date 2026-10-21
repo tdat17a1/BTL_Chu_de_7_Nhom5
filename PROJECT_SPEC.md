@@ -1,7 +1,7 @@
 # PROJECT_SPEC — BTL Học sâu, Chủ đề 7
 
 > Tài liệu này là nguồn chân lý của dự án. Mọi thay đổi thiết kế phải được ghi vào mục 15 (Nhật ký quyết định) trước khi áp dụng.
-> Phiên bản: 0.2 (GĐ0, sửa theo review vòng 1, 21/10/2026). Hạn hoàn thiện: 07/11/2026.
+> Phiên bản: 0.4 (GĐ0, sửa 2 High + 3 Medium của review vòng 2, 21/10/2026). Hạn hoàn thiện: 07/11/2026.
 > Các tham số máy đọc được nằm ở `config.json`, `configs/models/*.json` và `configs/experiments/*.json`. Khi tài liệu này và file cấu hình khác nhau, **file cấu hình là chuẩn**.
 
 ## 1. Đầu vào được phép sử dụng
@@ -40,11 +40,11 @@ Các giả thuyết dưới đây được đặt ra **để kiểm định**, k
 
 | Mã | Giả thuyết | Thực nghiệm | Quy tắc quyết định (mục 7.2) |
 |---|---|---|---|
-| H1 | Ở n nhỏ, LightGBM có AUC cao hơn MLP | E3 | CI theo seed của d(MLP − LightGBM) < 0 tại n ∈ {1k, 3k, 10k}, hiệu chỉnh Holm |
-| H2 | ΔAUC(DL − GBDT) tăng theo n và có thể đổi dấu | E3 | CI bootstrap của slope theo log₁₀ n > 0; n\* kèm CI hoặc "không xác định" |
-| H3 | ΔFE(n) = AUC(all) − AUC(low) giảm theo n với DL nhanh hơn với GBDT | E3 + E4 | CI bootstrap của (slope DL − slope GBDT) < 0 |
+| H1 | Ở n nhỏ, LightGBM có AUC cao hơn MLP | E3 | t-test ghép cặp một phía tại từng n ∈ {1k, 3k, 10k} (seed 0–4), Holm cho 3 p-value; xác nhận nếu cả 3 bị bác bỏ |
+| H2 | ΔAUC(MLP − LightGBM) tăng theo n và có thể đổi dấu | E3 | Slope theo log₁₀ n tính riêng từng seed {0, 1, 2}; cận dưới t-CI của mean slope > 0; n\* kèm CI bootstrap theo trajectory seed hoặc "không xác định" |
+| H3 | ΔFE(n) = AUC(all) − AUC(low) của MLP **giảm** theo n và giảm nhanh hơn của LightGBM | E3 + E4 | Cả hai: cận trên t-CI của mean slope_MLP < 0 **và** cận trên t-CI của mean (slope_MLP − slope_LightGBM) < 0, ghép cặp theo seed {0, 1, 2} |
 | H4 | MLP huấn luyện chỉ trên low-level tự học được thông tin của high-level | E9 | CI theo seed của mean R²(trained) − R²(đối chứng) > 0, cho cả hai đối chứng (thăm dò, k = 3) |
-| H5 | DL nhạy với tiền xử lý, tree-based gần như không | E7 | Biên độ AUC qua {none, standard, quantile} của MLP lớn hơn của LightGBM, CI theo seed |
+| H5 | Theo biên độ AUC qua 3 pipeline {none, standard, quantile} đã định nghĩa, MLP nhạy với tiền xử lý **hơn** LightGBM (phát biểu tương đối) | E7 | Tại từng n ∈ {10k, 100k, 1M}: cận dưới t-CI của mean_s (R_MLP,s − R_LightGBM,s) > 0, seed {0, 1, 2}; xác nhận nếu đúng ở cả 3 mức n. Không kết luận "LightGBM gần như không nhạy" |
 
 **Lưu ý diễn giải:** high-level là hàm của low-level. Vì vậy Q2 hỏi về **khả năng học** thông tin đó từ dữ liệu, không hỏi thông tin có tồn tại trong dữ liệu hay không. Khi một quy tắc dựa trên 3 seed, kết luận được ghi là bằng chứng **thăm dò**.
 
@@ -98,7 +98,7 @@ Ma trận đầy đủ, máy đọc được, gồm các cột (experiment, bloc
 | E3 | `q1_learning_curve.json` | LR, LightGBM, MLP, ResNet-MLP × 9 mức n; **RF × 7 mức n (≤ 1M)**; F_all | 199 (+30 tùy chọn) |
 | E4 | `q2_feature_sets.json` | LR, LightGBM, MLP, ResNet-MLP × {low, high} × {10k, 100k, 1M, 10M}; E4s: dùng HP tune lại trên F_low | 154 |
 | E5 | `ablation_mlp.json` | **Chỉ MLP**, n = 1M, F_all; mỗi biến thể đổi đúng một yếu tố (mục 6.1) | 81 |
-| E6 | `residual.json` | MLP và ResNet-MLP ở độ sâu {2, 4, 8}, width 256, n = 1M; ghi chuẩn gradient từng lớp | 18 |
+| E6 | `residual.json` | **Ablation residual thực sự:** cùng ResNet-MLP, cùng HP tuned, width 256, n = 1M; chỉ bật/tắt skip connection (h = x + F(x) so với h = F(x)) ở độ sâu {2, 4, 8}; ghi chuẩn gradient từng lớp | 18 |
 | E7 | `preprocessing.json` | LR, LightGBM, MLP × {none, standard, quantile} × {10k, 100k, 1M}, cùng (n, seed) (H5) | 81 |
 | E8 | `ablation_features_loo.json` | LightGBM, MLP; n = 1M; bỏ lần lượt từng đặc trưng trong 7 high-level | 42 |
 | E9 | `probe.json` | Linear probe trên encoder của E4 (mlp, low, 1M) với 2 đối chứng (mục 6.3) | 9 |
@@ -119,7 +119,7 @@ Baseline là cấu hình MLP đã tune; mỗi dòng dưới đây đổi đúng 
 | Độ sâu / độ rộng | sâu {2, 4, 8} ở width tuned; rộng {64, 256, 1024} ở depth tuned | Bài 3 |
 | BatchNorm | tắt | — |
 
-Residual (E6) và tiền xử lý (E7) liên quan đến nhiều mô hình nên được tách thành thực nghiệm riêng.
+Tiền xử lý (E7) liên quan đến nhiều mô hình nên được tách thành thực nghiệm riêng. Residual (E6) là ablation trên ResNet-MLP: chỉ skip connection thay đổi, nên chênh lệch quy được cho residual. So sánh MLP với ResNet-MLP (mỗi mô hình một HP tuned, khác cấu trúc khối) là **so sánh kiến trúc** ở E3, không được trình bày như ablation residual.
 
 ### 6.2 Phân tích lỗi (E10): protocol chọn mô hình chỉ dựa trên val
 
@@ -166,16 +166,37 @@ AUC test của mọi run trong E3–E8 vẫn được báo cáo vì là đánh g
 - **Chi phí:** xem mục 11.1.
 - **Khoảng cách tổng quát hóa:** AUC trên tập con train cố định 100k dòng (hoặc toàn bộ train nếu n < 100k) trừ val AUC.
 
-### 7.2 Thống kê (`config.json` → `statistics`)
+### 7.2 Thống kê (`config.json` → `statistics`; cài đặt ở `btl7/analysis.py`, test ở `tests/test_analysis.py`)
 
-- **Đơn vị ghép cặp:** seed. d\_s = AUC\_A(s) − AUC\_B(s) trên cùng tập con (n, s).
-- **CI theo seed:** t-interval 95% với df = k − 1. Khi k = 3, kết luận được gắn nhãn thăm dò.
-- **CI theo dòng test:** paired bootstrap 1000 lần trên dòng test (cùng chỉ số cho hai mô hình), seed 0. Báo **riêng**, không gộp với CI theo seed.
-- **H1:** CI theo seed nằm hoàn toàn dưới 0 tại từng n ∈ {1k, 3k, 10k}; hiệu chỉnh Holm cho 3 mức n.
-- **H2:** OLS slope của d\_s theo log₁₀ n trên mọi cặp (n, s). CI 95% bằng bootstrap lấy lại seed trong từng n (2000 lần). H2 được xác nhận nếu CI > 0.
-- **n\*:** nội suy tuyến tính theo log₁₀ n tại điểm mean d đổi dấu; CI bằng cùng bootstrap. Nếu hơn 10% số lần bootstrap không có điểm đổi dấu thì báo "không xác định".
-- **H3:** slope của ΔFE(n) theo log₁₀ n cho từng mô hình; CI bootstrap của (slope DL − slope GBDT) < 0.
-- **H4, H5:** như bảng ở mục 3.
+- **Đơn vị ghép cặp:** seed. d\_s(n) = AUC\_A(n, s) − AUC\_B(n, s) trên cùng tập con (n, s); giữ pairing giữa mô hình, feature set, n và seed.
+- **Đơn vị lấy mẫu lại:** **nguyên trajectory của một seed** {d\_s(n₁), …, d\_s(n\_k)}. Lý do: các tập con lồng nhau trong cùng seed nên các giá trị qua n là đo lặp có tương quan. Không bao giờ lấy lại seed độc lập ở từng n (có test chứng minh hàm bootstrap giữ nguyên hàng).
+- **Tập seed:**
+  - Phân tích slope (H2, H3, n\*) chỉ dùng seed {0, 1, 2}, có mặt ở mọi mức n, nên mọi mức n có trọng số bằng nhau.
+  - Seed 3, 4 chỉ có ở n < 3M; dùng cho H1 và đồ thị learning curve.
+- **CI theo seed:** t-interval hai phía 95%, df = k − 1; k = 3 được gắn nhãn **thăm dò**.
+- **CI theo dòng test:** paired bootstrap 1000 lần trên dòng test, seed 0. Báo **riêng**, không gộp với CI theo seed.
+- **Mô hình DL dùng để quyết định:** MLP. ResNet-MLP được báo cáo theo cùng quy tắc như kết quả phụ.
+- **H1:**
+  - Tại mỗi n ∈ {1k, 3k, 10k}, d\_s = AUC\_MLP − AUC\_LightGBM với seed 0–4.
+  - t-test ghép cặp **một phía** (H₀: mean d ≥ 0; H₁: mean d < 0), df = 4, cho 3 p-value.
+  - **Holm step-down** với α = 0.05: xếp p tăng dần, bác bỏ p\_(i) khi p\_(i) ≤ α/(m − i) với i = 0, …, m − 1; dừng ở lần đầu không bác bỏ được.
+  - H1 được xác nhận nếu cả 3 p-value bị bác bỏ. t-CI hai phía chưa hiệu chỉnh chỉ dùng để mô tả.
+- **H2:** với mỗi seed s ∈ {0, 1, 2}, b\_s = OLS slope của d\_s(n) theo log₁₀ n trên 9 mức n của E3. H2 được xác nhận (thăm dò) nếu cận dưới t-CI của mean b\_s > 0.
+- **n\*:**
+  - Điểm đổi dấu đầu tiên của đường mean\_s d\_s(n), nội suy tuyến tính theo log₁₀ n.
+  - CI percentile 95% bằng trajectory bootstrap 2000 lần. Báo "không xác định" nếu đường không đổi dấu hoặc hơn 10% số lần bootstrap không đổi dấu.
+  - Báo thêm n\* của từng seed. Với k = 3 chỉ có 10 tổ hợp bootstrap khác nhau, nên CI có độ phân giải thấp (thăm dò).
+- **H3:**
+  - Với mỗi seed s ∈ {0, 1, 2} và m ∈ {MLP, LightGBM}: slope\_m,s của ΔFE\_m,s(n) theo log₁₀ n tại n ∈ {10k, 100k, 1M, 10M}.
+  - Được xác nhận (thăm dò) **khi và chỉ khi** đạt cả hai: (a) cận trên t-CI của mean slope\_MLP < 0, tức ΔFE của DL thực sự giảm; (b) cận trên t-CI của mean\_s (slope\_MLP,s − slope\_LightGBM,s) < 0.
+  - Nếu chỉ đạt (b) thì chỉ báo "DL giảm tương đối so với GBDT", không báo H3 được xác nhận.
+- **H4:** mean R² (7 đặc trưng) của encoder đã huấn luyện trừ từng đối chứng, ghép cặp theo seed 0–2. Xác nhận (thăm dò) nếu cận dưới t-CI > 0 cho cả hai đối chứng.
+- **H5:**
+  - Tại mỗi n ∈ {10k, 100k, 1M} và seed s ∈ {0, 1, 2}: R\_m,s = max\_p AUC − min\_p AUC qua 3 pipeline; D\_s = R\_MLP,s − R\_LightGBM,s.
+  - MLP nhạy hơn tại n nếu cận dưới t-CI của mean D\_s > 0. H5 được xác nhận nếu đúng ở cả 3 mức n; nếu không thì báo theo từng mức n.
+  - **Báo cáo kèm theo:** AUC từng pipeline (mean, t-CI) cho LR, LightGBM, MLP; các contrast có hướng ghép cặp theo seed (standard − none, quantile − none, quantile − standard) kèm t-CI.
+  - **Không** kết luận "LightGBM/tree-based gần như không nhạy", vì không có biên tương đương được khóa trước.
+- **Dữ liệu cho quyết định:** AUC test của các run đã định sẵn trong `run_matrix.csv`. Không có lựa chọn mô hình, ngưỡng hay HP nào dựa trên test.
 
 ## 8. Biến giữ cố định và quy tắc công bằng
 
@@ -211,9 +232,11 @@ AUC test của mọi run trong E3–E8 vẫn được báo cáo vì là đánh g
 ## 10. Tái lập kết quả và hợp đồng artifact
 
 ### 10.1 Truy vết (`config.json` → `provenance`)
-- Mỗi run ghi: git HEAD, cờ dirty, sha256 của `git diff`, config_hash, data sha256, subset_digest, host, phiên bản Python và thư viện.
-- **Run chính thức** (official = true) bị từ chối nếu repository chưa có HEAD hoặc working tree chưa sạch.
+- Mỗi run ghi: git HEAD, cờ dirty, danh sách file code đang thay đổi, sha256 của phần thay đổi, config_hash, data sha256, subset_digest, host, phiên bản Python và thư viện.
+- **"Sạch" chỉ xét các đường dẫn code** trong `provenance.code_paths`: `btl7/`, `scripts/`, `configs/`, `tests/`, `notebooks/`, `config.json`, `requirements.txt`, `pyproject.toml`, `Makefile`. Bị coi là bẩn khi có file đã sửa hoặc file mới chưa track trong các đường dẫn này. Output của run (`results/`, `data/`) và tài liệu (`docs/`, `report/`, `slides/`, `*.md`) **không** làm bẩn, nên các run chính thức liên tiếp không tự chặn nhau.
+- **Run chính thức** (official = true) bị từ chối nếu repository chưa có HEAD hoặc code chưa sạch. Cài đặt ở `btl7.repro.git_code_state` và `check_run_allowed`, có test trong `tests/test_repro.py`.
 - Run dirty chỉ được phép với E0 (official = false) và được gắn nhãn dirty.
+- Output của run được commit định kỳ; việc này không ảnh hưởng đến các run đang chờ chạy.
 
 ### 10.2 Tất định (`config.json` → `determinism`)
 - **Python / numpy:** `random.seed`; numpy `default_rng(seed)` được truyền tường minh.
@@ -295,7 +318,7 @@ Thư mục: `results/runs/<experiment>/<model>/<feature_set>/<preprocessing>/<va
 | 1. Dữ liệu | 22–23/10 | Đạt mọi kiểm tra ở mục 9.1; tỉ lệ nhãn được ghi; báo cáo split rời nhau và dòng trùng; SHA256; `DATA_CARD.md`; notebook EDA chạy hết không lỗi |
 | 2. Code lõi + test | 23–25/10 | `pytest` pass, có test leakage (transformer chỉ fit trên train; tuning không nhận test); E0 cho đủ 5 mô hình; kiểm thử tái lập CPU đạt mục 10.2; E1 có số đo thời gian và RAM |
 | 3. Tuning | 25–26/10 | Ngân sách đúng config; HP lưu vào `results/tuning/`; test chưa bị dùng |
-| 4. Q1 + Q2 | 26–30/10 | Manifest đủ theo `run_matrix.csv` (hoặc ghi rõ run thiếu); bảng và hình E3/E4 |
+| 4. Q1 + Q2 | 26–30/10 | Manifest đủ theo `run_matrix.csv` (hoặc ghi rõ run thiếu); bảng và hình E3/E4; phân tích H1–H3 dùng `btl7/analysis.py` (đã có test giữ trajectory seed) |
 | 5. Ablation, probe, lỗi | 30/10–01/11 | Bảng E5–E8, R² của E9, frozen manifest được commit trước notebook E10; notebook E10 kèm kết luận |
 | 6. Báo cáo Word | 01–04/11 | Khoảng 20 trang; mọi số liệu truy được về CSV; trả lời Q1/Q2 theo quy tắc ở mục 7.2; có mục hạn chế |
 | 7. Slide + vấn đáp | 04–06/11 | Slide PowerPoint khoảng 15 phút; ít nhất 30 câu hỏi kèm trả lời |
@@ -326,6 +349,8 @@ Thư mục: `results/runs/<experiment>/<model>/<feature_set>/<preprocessing>/<va
 | 21/10 | Nhóm tự chép 4 bài giảng vào `docs/lectures/` |
 | 21/10 | Mỗi run một tiến trình; tách import `torch` / `lightgbm` (do xung đột libomp phát hiện ở GĐ0) |
 | 21/10 | Review vòng 1: đánh số lại thực nghiệm. Tách residual thành E6, tiền xử lý thành E7; LOO đặc trưng chuyển thành E8, probe thành E9, phân tích lỗi thành E10. E5 chỉ còn MLP; RF ≤ 1M trong mọi thực nghiệm; E1 bỏ RF ở 3M; dự đoán lưu dạng float32; thêm protocol chọn mô hình theo val, truy vết git, tất định, benchmark, thống kê, metric, probe, kiểm tra dữ liệu; đổi tên PDF đề sang ASCII |
+| 21/10 | Review vòng 2: quy tắc sạch/bẩn chỉ xét `provenance.code_paths` (output của run không chặn run tiếp theo); E6 chuyển thành ablation residual thực sự trên ResNet-MLP (bật/tắt skip connection), so sánh MLP với ResNet-MLP chỉ còn ở E3 như so sánh kiến trúc |
+| 21/10 | Review vòng 2 (3 Medium): phân tích slope H2/H3/n\* dùng seed {0, 1, 2} với bootstrap theo trajectory seed; H3 đòi slope_MLP < 0 và hiệu slope < 0; H1 dùng t-test một phía + Holm step-down; H5 thu hẹp thành phát biểu tương đối (Hướng B), báo kèm các contrast có hướng; thêm test so `run_matrix.csv` với ma trận sinh lại |
 
 ## 16. Cấu trúc thư mục
 
@@ -343,16 +368,16 @@ BTL_Chu_de_7_MASTER/
 │   ├── experiments/*.json             ✓ E0–E9
 │   └── run_matrix.csv                 ✓ sinh tự động (make matrix)
 ├── btl7/
-│   ├── __init__.py, config.py         ✓
+│   ├── __init__.py, config.py, repro.py, analysis.py ✓
 │   └── data.py, preprocessing.py, models_ml.py, models_dl.py, trainer.py,
-│       metrics.py, repro.py, runner.py, tuning.py, analysis.py,
+│       metrics.py, runner.py, tuning.py,
 │       plotting.py, probe.py, error_analysis.py           · (GĐ1–GĐ5)
 ├── scripts/
 │   ├── env_check.py, build_run_matrix.py                  ✓
 │   └── download_data.py, prepare_data.py, check_leakage.py, run_experiment.py,
 │       tune.py, aggregate.py, make_figures.py, make_report_tables.py,
 │       run_error_analysis.py                              · (GĐ1–GĐ6)
-├── tests/test_configs.py              ✓ (thêm test dữ liệu, leakage, mô hình ở GĐ1–GĐ2)
+├── tests/test_configs.py, test_repro.py, test_analysis.py ✓ (thêm test dữ liệu, leakage, mô hình ở GĐ1–GĐ2)
 ├── data/ (raw, processed, DATA_CARD.md)                   · (GĐ1)
 ├── notebooks/ 01_eda, 02_results, 03_error_analysis, 04_colab_large_runs  · (GĐ1–GĐ5)
 ├── results/ runs, tuning, frozen, tables, figures, env, manifest.csv       · (GĐ2–GĐ5)

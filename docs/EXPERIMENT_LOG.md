@@ -44,3 +44,25 @@ make matrix        # 803 run (E0 10, E1 11, E2 152 + 16 tùy chọn, E3 199 + 30
 make test          # 11 passed
 git add ... && git commit   # snapshot GĐ0 (H3)
 ```
+
+## 21/10/2026 — GĐ0: Sửa 2 High của review vòng 2
+
+3 Medium chưa xử lý vì chưa có nội dung.
+
+```bash
+git clone <repo> scratchpad/clone_h1   # tái hiện V2-H1: output run 1 làm tree bẩn
+make matrix        # 803 run; E6 = 18 run resnet_mlp (residual on/off × depth 2/4/8 × 3 seed)
+make test          # 17 passed
+```
+
+## 21/10/2026 — GĐ0: Sửa 3 Medium của review vòng 2
+
+
+
+```bash
+# tái hiện 3 finding Medium: xác nhận cả 3 finding; CSV hiện tại khớp 803/803
+make test          # 25 passed (thêm test_analysis.py: 7, test persisted matrix: 1)
+make env-check     # mps ok; lightgbm ok
+```
+
+**Sự cố:** khi kiểm chứng R2-M3 trên bản sao, `build_run_matrix.py` nạp `btl7` từ bản cài editable nên ghi lại CSV của dự án gốc. Nội dung không đổi (md5 `3998a8ba…` trước và sau). Đã chạy lại với `PYTHONPATH` trỏ vào bản sao.

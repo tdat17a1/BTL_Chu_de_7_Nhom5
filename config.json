@@ -216,9 +216,23 @@
     "after_freeze": "E10 chi doc du doan da dong bang; khong huan luyen lai, khong sua mo hinh"
   },
   "provenance": {
+    "code_paths": [
+      "btl7",
+      "scripts",
+      "configs",
+      "tests",
+      "notebooks",
+      "config.json",
+      "requirements.txt",
+      "pyproject.toml",
+      "Makefile"
+    ],
+    "dirty_definition": "chi xet code_paths (file da sua hoac file moi chua track); output cua run (results/, data/) va tai lieu (docs/, report/, slides/, *.md) KHONG lam ban",
+    "implementation": "btl7.repro.git_code_state + check_run_allowed",
     "record_per_run": [
       "git_head",
       "git_dirty",
+      "git_dirty_files",
       "git_diff_sha256",
       "config_hash",
       "data_sha256",
@@ -227,8 +241,9 @@
       "python_version",
       "package_versions"
     ],
-    "official_runs_require": "git HEAD ton tai va working tree sach (git_dirty=false)",
-    "dirty_runs": "chi cho phep voi experiment official=false (E0 smoke); duoc gan nhan dirty"
+    "official_runs_require": "git HEAD ton tai va code_paths sach",
+    "dirty_runs": "chi cho phep voi experiment official=false (E0 smoke); duoc gan nhan dirty",
+    "results_commit": "output cua run duoc commit dinh ky; viec nay khong anh huong toi cac run dang cho chay"
   },
   "determinism": {
     "python_numpy": "random.seed(seed); numpy default_rng(seed) truyen tuong minh",
@@ -281,15 +296,36 @@
     "cost_curve_source": "E3 cac run host=local_m2 (median qua seed) + E1; run chay tren Colab khong dung cho chi phi"
   },
   "statistics": {
-    "paired_unit": "seed: d_s = AUC_A(s) - AUC_B(s) tren cung tap con (n, seed)",
-    "seed_ci": "t-interval 95% cua mean d_s, df = k-1; k=3 duoc danh dau 'tham do'",
-    "test_row_ci": "paired bootstrap 1000 lan tren dong test (cung chi so cho hai mo hinh), seed 0; bao rieng, khong gop voi seed_ci",
-    "h1": "voi moi n trong {1k, 3k, 10k}: seed_ci cua d(MLP-LightGBM) nam hoan toan duoi 0; hieu chinh Holm qua 3 muc n",
-    "h2_trend": "OLS slope cua d_s theo log10(n) tren moi cap (n, seed); CI 95% bang bootstrap lay lai seed trong tung n (2000 lan); H2 xac nhan neu CI slope > 0",
-    "n_star": "noi suy tuyen tinh theo log10(n) noi mean d doi dau; CI bang cung bootstrap; neu > 10% so lan bootstrap khong doi dau thi bao 'khong xac dinh'",
-    "h3": "slope cua dFE(n)=AUC(all)-AUC(low) theo log10(n) cho tung mo hinh; so sanh slope DL - GBDT bang bootstrap seed; xac nhan neu CI < 0 (DL giam nhanh hon)",
-    "h4": "mean R2 (7 dac trung) cua trained_encoder tru tung doi chung, seed_ci > 0 (k=3, tham do)",
-    "h5": "voi moi mo hinh va n: range AUC qua 3 tien xu ly; so sanh range DL va LightGBM bang seed_ci"
+    "implementation": "btl7/analysis.py (t_ci, per_seed_slopes, trajectory_bootstrap, crossing_point, n_star, one_sided_paired_p, holm); test: tests/test_analysis.py",
+    "seed_sets": {
+      "slope_analysis": [
+        0,
+        1,
+        2
+      ],
+      "h1": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "note": "seed 3, 4 chi co o n < 3M: dung cho H1 va do thi learning curve, KHONG dung cho phan tich slope H2/H3/n*"
+    },
+    "paired_unit": "seed: d_s(n) = AUC_A(n, s) - AUC_B(n, s) tren cung tap con (n, s); giu pairing model / feature set / n / seed",
+    "resampling_unit": "nguyen trajectory cua seed {d_s(n_1), ..., d_s(n_k)}; khong bao gio lay lai seed doc lap o tung n",
+    "seed_ci": "t-interval hai phia 95%, df = k - 1; k = 3 gan nhan 'tham do'",
+    "test_row_ci": "paired bootstrap 1000 lan tren dong test (cung chi so cho hai mo hinh), seed 0; bao RIENG, khong gop voi seed_ci",
+    "dl_models": "mo hinh DL chinh cho quyet dinh: mlp; resnet_mlp bao cao cung quy tac nhu ket qua phu, khong dung de quyet dinh",
+    "h1": "voi moi n trong {1k, 3k, 10k}: d_s = AUC_mlp - AUC_lightgbm, seed 0-4; t-test ghep cap MOT PHIA (H0: mean d >= 0; H1: mean d < 0), df = 4 -> 3 p-value; Holm step-down alpha = 0.05 tren 3 p-value (p tang dan, bac bo khi p_(i) <= alpha / (m - i), i = 0..m-1, dung o lan dau that bai). H1 xac nhan neu ca 3 bi bac bo. t-CI hai phia chua hieu chinh chi de mo ta",
+    "h2": "voi moi seed s trong {0, 1, 2}: d_s(n) = AUC_mlp - AUC_lightgbm tai 9 muc n cua E3; b_s = OLS slope theo log10(n), moi muc n trong so bang nhau; H2 xac nhan (tham do) neu can duoi t-CI 95% cua mean b_s > 0",
+    "n_star": "diem doi dau dau tien cua duong mean_s d_s(n), noi suy tuyen tinh theo log10(n); CI percentile 95% bang trajectory bootstrap 2000 lan; 'khong xac dinh' neu khong doi dau hoac > 10% so lan bootstrap khong doi dau; bao them n* cua tung seed. Voi k = 3, bootstrap chi co 10 to hop khac nhau: CI co do phan giai thap, gan nhan tham do",
+    "h3": "voi moi seed s trong {0, 1, 2} va m trong {mlp, lightgbm}: dFE_m,s(n) = AUC_m(all, n, s) - AUC_m(low, n, s) tai n trong {10k, 100k, 1M, 10M} (E3 + E4); slope_m,s theo log10(n). H3 xac nhan (tham do) KHI VA CHI KHI ca hai: (a) can tren t-CI 95% cua mean slope_mlp < 0 (dFE cua DL thuc su giam) va (b) can tren t-CI 95% cua mean_s(slope_mlp,s - slope_lightgbm,s) < 0. Chi dat (b) thi chi bao 'DL giam tuong doi so voi GBDT', khong bao H3 xac nhan",
+    "h4": "mean R2 (7 dac trung) cua trained_encoder tru tung doi chung (random_init_encoder, raw_input), ghep cap theo seed 0-2; xac nhan (tham do) neu can duoi t-CI 95% > 0 cho ca hai doi chung",
+    "h5": "Phat bieu hep: theo bien do AUC qua 3 pipeline {none, standard, quantile} da dinh nghia, MLP nhay voi tien xu ly hon LightGBM. Voi moi n trong {10k, 100k, 1M} va seed s trong {0, 1, 2}: R_m,s = max_p AUC - min_p AUC; D_s = R_mlp,s - R_lightgbm,s; MLP nhay hon tai n neu can duoi t-CI 95% cua mean D_s > 0 (tham do). H5 xac nhan neu dung tai ca 3 muc n; neu khong thi bao tung muc n",
+    "h5_reporting": "bao AUC tung pipeline (mean va t-CI) cho logreg, lightgbm, mlp; contrast co huong ghep cap theo seed standard-none, quantile-none, quantile-standard kem t-CI; khong chi bao range",
+    "h5_forbidden_claims": "khong ket luan 'LightGBM/tree-based gan nhu khong nhay' (khong co bien tuong duong duoc khoa truoc)",
+    "decision_data": "quyet dinh H1-H5 dung AUC test cua cac run da dinh san trong run_matrix; khong co lua chon mo hinh/nguong/HP nao dua tren test"
   },
   "metric_definitions": {
     "roc_auc": "sklearn.metrics.roc_auc_score tren xac suat float32 (hoa xu ly bang trung binh hang)",

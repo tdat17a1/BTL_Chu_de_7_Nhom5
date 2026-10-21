@@ -3,40 +3,134 @@
   "family": "dl",
   "implementation": "btl7.models_dl.ResNetMLP (PyTorch, tu cai dat)",
   "default_preprocessing": "standard",
-  "limits": {"n_max": 10000000},
+  "limits": {
+    "n_max": 10000000
+  },
   "architecture": {
     "stem": "Linear(d_in, width)",
     "block": "x + Dropout2(Linear(hidden, width)(Dropout1(ReLU(Linear(width, hidden)(BatchNorm1d(x))))))",
     "hidden": "width * hidden_factor",
     "head": "BatchNorm1d -> ReLU -> Linear(width, 1) -> logit",
     "depth": "so khoi residual",
-    "init": "pytorch_default"
+    "init": "pytorch_default",
+    "residual_flag": "fixed.residual: true -> h = x + F(x); false -> h = F(x) (cung F, cung so tham so; chi bo skip connection)"
   },
   "fixed": {
     "loss": "BCEWithLogitsLoss",
     "optimizer": "AdamW",
-    "betas": [0.9, 0.999],
+    "betas": [
+      0.9,
+      0.999
+    ],
     "eps": 1e-08,
     "scheduler": "warmup_cosine",
     "warmup_epochs": 1,
     "lr_min_ratio": 0.01,
-    "batch_norm": true
+    "batch_norm": true,
+    "residual": true
   },
-  "defaults": {"depth": 3, "width": 256, "hidden_factor": 2, "dropout1": 0.1, "dropout2": 0.0, "lr": 0.001, "weight_decay": 0.0001},
+  "defaults": {
+    "depth": 3,
+    "width": 256,
+    "hidden_factor": 2,
+    "dropout1": 0.1,
+    "dropout2": 0.0,
+    "lr": 0.001,
+    "weight_decay": 0.0001
+  },
   "search_space": {
-    "depth": {"dist": "int", "low": 1, "high": 6},
-    "width": {"dist": "choice", "values": [128, 256, 512]},
-    "hidden_factor": {"dist": "choice", "values": [1, 2]},
-    "dropout1": {"dist": "uniform", "low": 0.0, "high": 0.5},
-    "dropout2": {"dist": "uniform", "low": 0.0, "high": 0.3},
-    "lr": {"dist": "loguniform", "low": 0.0001, "high": 0.003},
-    "weight_decay": {"dist": "loguniform", "low": 1e-06, "high": 0.01}
+    "depth": {
+      "dist": "int",
+      "low": 1,
+      "high": 6
+    },
+    "width": {
+      "dist": "choice",
+      "values": [
+        128,
+        256,
+        512
+      ]
+    },
+    "hidden_factor": {
+      "dist": "choice",
+      "values": [
+        1,
+        2
+      ]
+    },
+    "dropout1": {
+      "dist": "uniform",
+      "low": 0.0,
+      "high": 0.5
+    },
+    "dropout2": {
+      "dist": "uniform",
+      "low": 0.0,
+      "high": 0.3
+    },
+    "lr": {
+      "dist": "loguniform",
+      "low": 0.0001,
+      "high": 0.003
+    },
+    "weight_decay": {
+      "dist": "loguniform",
+      "low": 1e-06,
+      "high": 0.01
+    }
   },
-  "tuning": {"sampler": "random", "trials": 16, "anchors": [10000, 1000000]},
+  "tuning": {
+    "sampler": "random",
+    "trials": 16,
+    "anchors": [
+      10000,
+      1000000
+    ]
+  },
   "training": {
-    "batch_size_rule": [{"n_max": 30000, "batch_size": 256}, {"n_max": 300000, "batch_size": 1024}, {"n_max": null, "batch_size": 4096}],
-    "max_epochs_rule": [{"n_max": 100000, "max_epochs": 200}, {"n_max": 1000000, "max_epochs": 100}, {"n_max": null, "max_epochs": 30}],
-    "patience_rule": [{"n_max": 100000, "patience": 20}, {"n_max": 1000000, "patience": 10}, {"n_max": null, "patience": 5}],
+    "batch_size_rule": [
+      {
+        "n_max": 30000,
+        "batch_size": 256
+      },
+      {
+        "n_max": 300000,
+        "batch_size": 1024
+      },
+      {
+        "n_max": null,
+        "batch_size": 4096
+      }
+    ],
+    "max_epochs_rule": [
+      {
+        "n_max": 100000,
+        "max_epochs": 200
+      },
+      {
+        "n_max": 1000000,
+        "max_epochs": 100
+      },
+      {
+        "n_max": null,
+        "max_epochs": 30
+      }
+    ],
+    "patience_rule": [
+      {
+        "n_max": 100000,
+        "patience": 20
+      },
+      {
+        "n_max": 1000000,
+        "patience": 10
+      },
+      {
+        "n_max": null,
+        "patience": 5
+      }
+    ],
     "eval_every": "1 epoch tren toan bo val",
     "early_stopping": "val_auc",
     "checkpoint_rule": "trong so cua epoch co val AUC cao nhat; hoa thi lay epoch som hon; khoi phuc truoc khi du doan",

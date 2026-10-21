@@ -1,15 +1,99 @@
 {
   "id": "E6",
   "name": "residual",
-  "description": "So sanh MLP va ResNet-MLP theo do sau (Bai 3: vanishing gradient); ghi chuan gradient tung lop moi epoch. Cung width=256, cung HP con lai theo cau hinh tuned cua tung mo hinh.",
+  "description": "Ablation residual thuc su (Bai 3: vanishing gradient): cung ResNet-MLP, cung HP tuned, cung width=256, cung (n, seed); CHI doi skip connection (residual true/false) o moi do sau. Ghi chuan gradient tung lop moi epoch. So sanh kien truc MLP vs ResNet-MLP nam o E3, khong phai ablation.",
   "official": true,
   "blocks": [
-    {"models": ["mlp", "resnet_mlp"], "feature_sets": ["all"], "train_sizes": [1000000], "seeds": [0, 1, 2],
-     "preprocessing": "model_default",
-     "variants": [
-       {"name": "depth_2", "hp_source": "tuned", "overrides": {"depth": 2, "width": 256}, "instrumentation": ["grad_norm_per_layer"]},
-       {"name": "depth_4", "hp_source": "tuned", "overrides": {"depth": 4, "width": 256}, "instrumentation": ["grad_norm_per_layer"]},
-       {"name": "depth_8", "hp_source": "tuned", "overrides": {"depth": 8, "width": 256}, "instrumentation": ["grad_norm_per_layer"]}
-     ]}
+    {
+      "models": [
+        "resnet_mlp"
+      ],
+      "feature_sets": [
+        "all"
+      ],
+      "train_sizes": [
+        1000000
+      ],
+      "seeds": [
+        0,
+        1,
+        2
+      ],
+      "preprocessing": "model_default",
+      "variants": [
+        {
+          "name": "depth_2_residual_on",
+          "hp_source": "tuned",
+          "overrides": {
+            "depth": 2,
+            "width": 256,
+            "residual": true
+          },
+          "instrumentation": [
+            "grad_norm_per_layer"
+          ]
+        },
+        {
+          "name": "depth_2_residual_off",
+          "hp_source": "tuned",
+          "overrides": {
+            "depth": 2,
+            "width": 256,
+            "residual": false
+          },
+          "instrumentation": [
+            "grad_norm_per_layer"
+          ]
+        },
+        {
+          "name": "depth_4_residual_on",
+          "hp_source": "tuned",
+          "overrides": {
+            "depth": 4,
+            "width": 256,
+            "residual": true
+          },
+          "instrumentation": [
+            "grad_norm_per_layer"
+          ]
+        },
+        {
+          "name": "depth_4_residual_off",
+          "hp_source": "tuned",
+          "overrides": {
+            "depth": 4,
+            "width": 256,
+            "residual": false
+          },
+          "instrumentation": [
+            "grad_norm_per_layer"
+          ]
+        },
+        {
+          "name": "depth_8_residual_on",
+          "hp_source": "tuned",
+          "overrides": {
+            "depth": 8,
+            "width": 256,
+            "residual": true
+          },
+          "instrumentation": [
+            "grad_norm_per_layer"
+          ]
+        },
+        {
+          "name": "depth_8_residual_off",
+          "hp_source": "tuned",
+          "overrides": {
+            "depth": 8,
+            "width": 256,
+            "residual": false
+          },
+          "instrumentation": [
+            "grad_norm_per_layer"
+          ]
+        }
+      ]
+    }
   ]
 }

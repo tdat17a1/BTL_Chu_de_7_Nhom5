@@ -10,7 +10,7 @@ So sánh tree-based ML (LightGBM, Random Forest) với Deep Learning (MLP, ResNe
 
 | Giai đoạn | Trạng thái |
 |---|---|
-| GĐ0. Đặc tả, môi trường | Đã sửa theo review vòng 1, chờ review vòng 2 |
+| GĐ0. Đặc tả, môi trường | Đã sửa 2 High + 3 Medium của review vòng 2; chờ review |
 | GĐ1. Dữ liệu | Chưa bắt đầu |
 | GĐ2. Code lõi + test | Chưa bắt đầu |
 | GĐ3. Tuning | Chưa bắt đầu |
@@ -50,9 +50,9 @@ config.json         cấu hình toàn cục và các protocol
 configs/models/     cấu hình + không gian tuning của 6 mô hình
 configs/experiments/ định nghĩa thực nghiệm E0–E9
 configs/run_matrix.csv  ma trận run sinh tự động
-btl7/               gói Python (config.py)
+btl7/               gói Python (config.py, repro.py, analysis.py)
 scripts/            env_check.py, build_run_matrix.py
-tests/              test_configs.py
+tests/              test_configs.py, test_repro.py, test_analysis.py
 docs/               EXPERIMENT_LOG.md
 ```
 

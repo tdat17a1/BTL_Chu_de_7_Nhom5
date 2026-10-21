@@ -110,3 +110,35 @@ def test_expansion_rejects_run_above_model_limit(project, models):
                                     "variants": [{"name": "x", "hp_source": "default", "overrides": {}}]}]}
     with pytest.raises(ValueError, match="vuot n_max"):
         expand_experiment(bad, project, models)
+
+
+def test_residual_ablation_changes_only_skip_connection():
+    import json
+
+    exp = json.load(open(ROOT / "configs" / "experiments" / "residual.json", encoding="utf-8"))
+    (block,) = exp["blocks"]
+    assert block["models"] == ["resnet_mlp"]
+    by_depth = defaultdict(dict)
+    for v in block["variants"]:
+        ov = dict(v["overrides"])
+        by_depth[ov.pop("depth")][ov.pop("residual")] = (ov, v["hp_source"])
+    assert set(by_depth) == {2, 4, 8}
+    for pair in by_depth.values():
+        assert set(pair) == {True, False} and pair[True] == pair[False]
+
+
+def test_persisted_run_matrix_matches_generated_matrix(matrix):
+    import csv
+
+    from btl7.config import MATRIX_COLUMNS
+
+    hint = "configs/run_matrix.csv da cu so voi configs/*.json; chay `make matrix` roi commit lai"
+    with open(ROOT / "configs" / "run_matrix.csv", newline="", encoding="utf-8") as f:
+        reader = csv.DictReader(f)
+        header = reader.fieldnames
+        disk = list(reader)
+    expected = [{key: str(row[key]) for key in MATRIX_COLUMNS} for row in matrix]
+    assert header == MATRIX_COLUMNS, hint
+    assert len(disk) == len(expected), f"{hint} (so dong {len(disk)} != {len(expected)})"
+    mismatch = next((i for i, (a, b) in enumerate(zip(disk, expected)) if a != b), None)
+    assert mismatch is None, f"{hint} (dong dau tien lech: {mismatch})"
