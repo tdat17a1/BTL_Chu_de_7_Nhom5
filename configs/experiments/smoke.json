@@ -1,0 +1,11 @@
+{
+  "id": "E0",
+  "name": "smoke",
+  "description": "Kiem tra pipeline chay dau-cuoi; khong dung cho ket luan.",
+  "official": false,
+  "blocks": [
+    {"models": ["logreg", "random_forest", "lightgbm", "mlp", "resnet_mlp"], "feature_sets": ["all"],
+     "train_sizes": [1000, 10000], "seeds": [0], "preprocessing": "model_default",
+     "variants": [{"name": "default", "hp_source": "default", "overrides": {}}]}
+  ]
+}

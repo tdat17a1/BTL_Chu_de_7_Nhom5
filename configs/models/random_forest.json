@@ -1,0 +1,27 @@
+{
+  "name": "random_forest",
+  "family": "ml",
+  "implementation": "sklearn.ensemble.RandomForestClassifier",
+  "default_preprocessing": "none",
+  "limits": {"n_max": 1000000},
+  "fixed": {
+    "n_estimators": 200,
+    "criterion": "gini",
+    "bootstrap": true,
+    "max_samples": 0.5,
+    "n_jobs": 8,
+    "class_weight": null
+  },
+  "defaults": {"max_depth": 20, "min_samples_leaf": 50, "max_features": "sqrt"},
+  "search_space": {
+    "max_depth": {"dist": "choice", "values": [12, 16, 20, 24]},
+    "min_samples_leaf": {"dist": "logint", "low": 20, "high": 200},
+    "max_features": {"dist": "choice", "values": ["sqrt", 0.5]}
+  },
+  "tuning": {"sampler": "random", "trials": 8, "anchors": [10000, 1000000]},
+  "training": {
+    "early_stopping": "none",
+    "checkpoint_rule": "final_fit",
+    "clamp_rules": {"min_samples_leaf": "min(value, max(1, n // 20))"}
+  }
+}

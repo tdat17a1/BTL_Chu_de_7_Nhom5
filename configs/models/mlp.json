@@ -1,0 +1,42 @@
+{
+  "name": "mlp",
+  "family": "dl",
+  "implementation": "btl7.models_dl.MLP (PyTorch, tu cai dat)",
+  "default_preprocessing": "standard",
+  "limits": {"n_max": 10000000},
+  "architecture": {
+    "block": "Linear -> BatchNorm1d -> ReLU -> Dropout",
+    "head": "Linear(width, 1) -> logit",
+    "width": "giong nhau o moi lop an",
+    "init": "pytorch_default"
+  },
+  "fixed": {
+    "loss": "BCEWithLogitsLoss",
+    "optimizer": "AdamW",
+    "betas": [0.9, 0.999],
+    "eps": 1e-08,
+    "scheduler": "warmup_cosine",
+    "warmup_epochs": 1,
+    "lr_min_ratio": 0.01,
+    "batch_norm": true
+  },
+  "defaults": {"depth": 3, "width": 512, "dropout": 0.1, "lr": 0.001, "weight_decay": 0.0001},
+  "search_space": {
+    "depth": {"dist": "int", "low": 2, "high": 6},
+    "width": {"dist": "choice", "values": [128, 256, 512, 1024]},
+    "dropout": {"dist": "uniform", "low": 0.0, "high": 0.5},
+    "lr": {"dist": "loguniform", "low": 0.0001, "high": 0.003},
+    "weight_decay": {"dist": "loguniform", "low": 1e-06, "high": 0.01}
+  },
+  "tuning": {"sampler": "random", "trials": 16, "anchors": [10000, 1000000]},
+  "training": {
+    "batch_size_rule": [{"n_max": 30000, "batch_size": 256}, {"n_max": 300000, "batch_size": 1024}, {"n_max": null, "batch_size": 4096}],
+    "max_epochs_rule": [{"n_max": 100000, "max_epochs": 200}, {"n_max": 1000000, "max_epochs": 100}, {"n_max": null, "max_epochs": 30}],
+    "patience_rule": [{"n_max": 100000, "patience": 20}, {"n_max": 1000000, "patience": 10}, {"n_max": null, "patience": 5}],
+    "eval_every": "1 epoch tren toan bo val",
+    "early_stopping": "val_auc",
+    "checkpoint_rule": "trong so cua epoch co val AUC cao nhat; hoa thi lay epoch som hon; khoi phuc truoc khi du doan",
+    "shuffle": "torch.Generator seed theo run, hoan vi lai moi epoch; num_workers=0",
+    "dtype": "float32"
+  }
+}

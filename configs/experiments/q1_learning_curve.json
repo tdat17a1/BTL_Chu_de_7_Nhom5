@@ -1,0 +1,20 @@
+{
+  "id": "E3",
+  "name": "q1_learning_curve",
+  "description": "Learning curve cho Q1 (H1, H2) tren F_all.",
+  "official": true,
+  "blocks": [
+    {"models": ["logreg", "lightgbm", "mlp", "resnet_mlp"], "feature_sets": ["all"],
+     "train_sizes": [1000, 3000, 10000, 30000, 100000, 300000, 1000000, 3000000, 10000000],
+     "seeds": "eval", "preprocessing": "model_default",
+     "variants": [{"name": "tuned", "hp_source": "tuned", "overrides": {}}]},
+    {"models": ["random_forest"], "feature_sets": ["all"],
+     "train_sizes": [1000, 3000, 10000, 30000, 100000, 300000, 1000000],
+     "seeds": "eval", "preprocessing": "model_default",
+     "variants": [{"name": "tuned", "hp_source": "tuned", "overrides": {}}]},
+    {"models": ["ft_transformer"], "feature_sets": ["all"], "optional": true,
+     "train_sizes": [1000, 3000, 10000, 30000, 100000, 300000],
+     "seeds": "eval", "preprocessing": "model_default",
+     "variants": [{"name": "tuned", "hp_source": "tuned", "overrides": {}}]}
+  ]
+}

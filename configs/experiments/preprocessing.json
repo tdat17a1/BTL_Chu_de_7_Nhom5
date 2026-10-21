@@ -1,0 +1,11 @@
+{
+  "id": "E7",
+  "name": "preprocessing",
+  "description": "Q2 muc (b), kiem dinh H5: cung feature set, cung (n, seed), doi tien xu ly; transformer chi fit tren train cua tung run.",
+  "official": true,
+  "blocks": [
+    {"models": ["logreg", "lightgbm", "mlp"], "feature_sets": ["all"], "train_sizes": [10000, 100000, 1000000],
+     "seeds": [0, 1, 2], "preprocessing": ["none", "standard", "quantile"],
+     "variants": [{"name": "tuned", "hp_source": "tuned", "overrides": {}}]}
+  ]
+}

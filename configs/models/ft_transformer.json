@@ -1,0 +1,45 @@
+{
+  "name": "ft_transformer",
+  "family": "dl",
+  "optional": true,
+  "implementation": "btl7.models_dl.FTTransformer (PyTorch, tu cai dat; chi chay neu con thoi gian)",
+  "default_preprocessing": "standard",
+  "limits": {"n_max": 300000},
+  "architecture": {
+    "tokenizer": "moi dac trung so x_j -> x_j * W_j + b_j (d_token), them token CLS",
+    "block": "pre-norm: x + MHA(LayerNorm(x)); x + FFN(LayerNorm(x)), FFN = Linear -> ReLU -> Dropout -> Linear",
+    "head": "LayerNorm -> ReLU -> Linear(d_token, 1) tren token CLS",
+    "init": "pytorch_default"
+  },
+  "fixed": {
+    "loss": "BCEWithLogitsLoss",
+    "optimizer": "AdamW",
+    "betas": [0.9, 0.999],
+    "eps": 1e-08,
+    "scheduler": "warmup_cosine",
+    "warmup_epochs": 1,
+    "lr_min_ratio": 0.01,
+    "n_heads": 8,
+    "ffn_factor": 1.3333
+  },
+  "defaults": {"d_token": 128, "n_blocks": 2, "attention_dropout": 0.1, "ffn_dropout": 0.1, "lr": 0.0003, "weight_decay": 1e-05},
+  "search_space": {
+    "d_token": {"dist": "choice", "values": [64, 128, 192]},
+    "n_blocks": {"dist": "int", "low": 1, "high": 3},
+    "attention_dropout": {"dist": "uniform", "low": 0.0, "high": 0.3},
+    "ffn_dropout": {"dist": "uniform", "low": 0.0, "high": 0.3},
+    "lr": {"dist": "loguniform", "low": 0.0001, "high": 0.001},
+    "weight_decay": {"dist": "loguniform", "low": 1e-06, "high": 0.001}
+  },
+  "tuning": {"sampler": "random", "trials": 8, "anchors": [10000, 300000]},
+  "training": {
+    "batch_size_rule": [{"n_max": 30000, "batch_size": 256}, {"n_max": null, "batch_size": 512}],
+    "max_epochs_rule": [{"n_max": 100000, "max_epochs": 100}, {"n_max": null, "max_epochs": 50}],
+    "patience_rule": [{"n_max": 100000, "patience": 15}, {"n_max": null, "patience": 8}],
+    "eval_every": "1 epoch tren toan bo val",
+    "early_stopping": "val_auc",
+    "checkpoint_rule": "trong so cua epoch co val AUC cao nhat; hoa thi lay epoch som hon; khoi phuc truoc khi du doan",
+    "shuffle": "torch.Generator seed theo run, hoan vi lai moi epoch; num_workers=0",
+    "dtype": "float32"
+  }
+}

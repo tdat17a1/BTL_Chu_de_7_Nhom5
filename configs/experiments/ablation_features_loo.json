@@ -1,0 +1,12 @@
+{
+  "id": "E8",
+  "name": "ablation_features_loo",
+  "description": "Bo lan luot tung dac trung high-level (danh sach dinh truoc). Doi chung F_all lay tu E3 cung (model, n=1M, seed 0-2).",
+  "official": true,
+  "blocks": [
+    {"models": ["lightgbm", "mlp"],
+     "feature_sets": ["all_minus:m_jj", "all_minus:m_jjj", "all_minus:m_lv", "all_minus:m_jlv", "all_minus:m_bb", "all_minus:m_wbb", "all_minus:m_wwbb"],
+     "train_sizes": [1000000], "seeds": [0, 1, 2], "preprocessing": "model_default",
+     "variants": [{"name": "tuned", "hp_source": "tuned", "overrides": {}}]}
+  ]
+}

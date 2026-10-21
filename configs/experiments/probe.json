@@ -1,0 +1,10 @@
+{
+  "id": "E9",
+  "name": "probe",
+  "description": "Linear probe kiem dinh H4; protocol o PROJECT_SPEC muc 6.3. Encoder = run E4 (mlp, low, n=1M, seed) da dong bang.",
+  "official": true,
+  "probe_blocks": [
+    {"encoder_experiment": "E4", "encoder_model": "mlp", "feature_set": "low", "train_size": 1000000, "seeds": [0, 1, 2],
+     "controls": ["trained_encoder", "random_init_encoder", "raw_input"]}
+  ]
+}

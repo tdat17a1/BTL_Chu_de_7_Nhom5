@@ -1,0 +1,39 @@
+{
+  "id": "E5",
+  "name": "ablation_mlp",
+  "description": "Ablation chi tren MLP; moi bien the doi dung MOT yeu to so voi cau hinh tuned (baseline). Voi optimizer: chon LR tot nhat trong 3 muc theo val AUC trung binh qua seed.",
+  "official": true,
+  "blocks": [
+    {"models": ["mlp"], "feature_sets": ["all"], "train_sizes": [1000000], "seeds": [0, 1, 2],
+     "preprocessing": "model_default",
+     "variants": [
+       {"name": "baseline", "hp_source": "tuned", "overrides": {}},
+       {"name": "init_xavier", "hp_source": "tuned", "overrides": {"init": "xavier_normal"}},
+       {"name": "opt_sgd_lr0.01", "hp_source": "tuned", "overrides": {"optimizer": "SGD", "momentum": 0.0, "lr": 0.01}},
+       {"name": "opt_sgd_lr0.03", "hp_source": "tuned", "overrides": {"optimizer": "SGD", "momentum": 0.0, "lr": 0.03}},
+       {"name": "opt_sgd_lr0.1", "hp_source": "tuned", "overrides": {"optimizer": "SGD", "momentum": 0.0, "lr": 0.1}},
+       {"name": "opt_momentum_lr0.01", "hp_source": "tuned", "overrides": {"optimizer": "SGD", "momentum": 0.9, "lr": 0.01}},
+       {"name": "opt_momentum_lr0.03", "hp_source": "tuned", "overrides": {"optimizer": "SGD", "momentum": 0.9, "lr": 0.03}},
+       {"name": "opt_momentum_lr0.1", "hp_source": "tuned", "overrides": {"optimizer": "SGD", "momentum": 0.9, "lr": 0.1}},
+       {"name": "opt_rmsprop_lr0.0003", "hp_source": "tuned", "overrides": {"optimizer": "RMSprop", "lr": 0.0003}},
+       {"name": "opt_rmsprop_lr0.001", "hp_source": "tuned", "overrides": {"optimizer": "RMSprop", "lr": 0.001}},
+       {"name": "opt_rmsprop_lr0.003", "hp_source": "tuned", "overrides": {"optimizer": "RMSprop", "lr": 0.003}},
+       {"name": "opt_adam_lr0.0003", "hp_source": "tuned", "overrides": {"optimizer": "Adam", "lr": 0.0003}},
+       {"name": "opt_adam_lr0.001", "hp_source": "tuned", "overrides": {"optimizer": "Adam", "lr": 0.001}},
+       {"name": "opt_adam_lr0.003", "hp_source": "tuned", "overrides": {"optimizer": "Adam", "lr": 0.003}},
+       {"name": "sched_constant", "hp_source": "tuned", "overrides": {"scheduler": "constant"}},
+       {"name": "sched_cosine", "hp_source": "tuned", "overrides": {"scheduler": "cosine"}},
+       {"name": "reg_none", "hp_source": "tuned", "overrides": {"dropout": 0.0, "weight_decay": 0.0}},
+       {"name": "reg_dropout_only", "hp_source": "tuned", "overrides": {"weight_decay": 0.0}},
+       {"name": "reg_wd_only", "hp_source": "tuned", "overrides": {"dropout": 0.0}},
+       {"name": "early_stopping_off", "hp_source": "tuned", "overrides": {"early_stopping": "off"}},
+       {"name": "depth_2", "hp_source": "tuned", "overrides": {"depth": 2}},
+       {"name": "depth_4", "hp_source": "tuned", "overrides": {"depth": 4}},
+       {"name": "depth_8", "hp_source": "tuned", "overrides": {"depth": 8}},
+       {"name": "width_64", "hp_source": "tuned", "overrides": {"width": 64}},
+       {"name": "width_256", "hp_source": "tuned", "overrides": {"width": 256}},
+       {"name": "width_1024", "hp_source": "tuned", "overrides": {"width": 1024}},
+       {"name": "batchnorm_off", "hp_source": "tuned", "overrides": {"batch_norm": false}}
+     ]}
+  ]
+}

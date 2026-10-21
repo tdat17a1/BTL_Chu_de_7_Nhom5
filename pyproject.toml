@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "btl7"
+version = "0.1.0"
+description = "BTL Hoc sau - Chu de 7: so sanh tree-based ML va Deep Learning tren HIGGS"
+requires-python = ">=3.12,<3.13"
+# Thu vien phu thuoc duoc quan ly duy nhat bang requirements.txt (ghim phien ban);
+# goi btl7 cai bang `pip install --no-deps -e .`.
+dependencies = []
+
+[tool.setuptools]
+packages = ["btl7"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

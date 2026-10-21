@@ -1,0 +1,20 @@
+# Moi truong
+.venv/
+__pycache__/
+*.pyc
+*.egg-info/
+.ipynb_checkpoints/
+.pytest_cache/
+
+# Du lieu (tai lai bang scripts/download_data.py, kiem bang SHA256)
+data/raw/
+data/processed/
+
+# Artifact lon cua tung run: khong commit, sha256 nam trong artifacts.json va manifest
+results/runs/**/preds.npz
+results/runs/**/model.*
+results/runs/**/preprocessor.joblib
+
+# He dieu hanh / Office
+.DS_Store
+~$*

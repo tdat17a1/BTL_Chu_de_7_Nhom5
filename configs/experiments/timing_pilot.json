@@ -1,0 +1,16 @@
+{
+  "id": "E1",
+  "name": "timing_pilot",
+  "description": "Pilot thoi gian va RAM theo protocol benchmark (PROJECT_SPEC muc 11); dung de ra diem quyet dinh 25/10. Chi chay tren may M2.",
+  "official": true,
+  "host": "local_m2_only",
+  "benchmark": {"warmup_n": 10000, "timed_repeats": 3},
+  "blocks": [
+    {"models": ["lightgbm", "mlp", "resnet_mlp"], "feature_sets": ["all"],
+     "train_sizes": [100000, 1000000, 3000000], "seeds": [0], "preprocessing": "model_default",
+     "variants": [{"name": "default", "hp_source": "default", "overrides": {}}]},
+    {"models": ["random_forest"], "feature_sets": ["all"],
+     "train_sizes": [100000, 1000000], "seeds": [0], "preprocessing": "model_default",
+     "variants": [{"name": "default", "hp_source": "default", "overrides": {}}]}
+  ]
+}

@@ -1,0 +1,365 @@
+# PROJECT_SPEC — BTL Học sâu, Chủ đề 7
+
+> Tài liệu này là nguồn chân lý của dự án. Mọi thay đổi thiết kế phải được ghi vào mục 15 (Nhật ký quyết định) trước khi áp dụng.
+> Phiên bản: 0.2 (GĐ0, sửa theo review vòng 1, 21/10/2026). Hạn hoàn thiện: 07/11/2026.
+> Các tham số máy đọc được nằm ở `config.json`, `configs/models/*.json` và `configs/experiments/*.json`. Khi tài liệu này và file cấu hình khác nhau, **file cấu hình là chuẩn**.
+
+## 1. Đầu vào được phép sử dụng
+
+| Nguồn | Vị trí |
+|---|---|
+| Đề bài tập lớn | `Chu_de_BTL.pdf` (tên ASCII; bản gốc tên "Chủ đề BTL.pdf") |
+| Bài 1. Giới thiệu học sâu | `docs/lectures/` (nhóm tự chép vào) |
+| Bài 2. Linear và Softmax Regression | `docs/lectures/` |
+| Bài 3. Multilayer Perceptron | `docs/lectures/` |
+| Bài 4. Optimization | `docs/lectures/` |
+| Ghi chú giảng viên | Thực nghiệm có bằng chứng; báo cáo khoảng 20 trang; không bắt buộc dùng benchmark; hạn 07/11/2026 |
+
+Tài liệu tham khảo ngoài (bài báo về HIGGS và mô hình dữ liệu bảng) chỉ dùng để trích dẫn trong báo cáo và phải được nhóm xác minh trước khi đưa vào.
+
+## 2. Nguyên văn đề
+
+> **Chủ đề 7: Machine Learning hay Deep Learning phù hợp hơn cho dữ liệu bảng quy mô lớn?**
+> Q1. Tree-based ML và Deep Learning khác nhau thế nào khi kích thước training set tăng?
+> Q2. RQ2. Deep Learning có phu thuộc vào feature engineering hay là không?
+> Benchmark: HIGGS
+
+> **Yêu cầu chung:** 1. Tối thiểu 2 baseline. 2. Phải trả lời các câu hỏi bằng băng chứng thực nghiệm. 3. Ablation Study. 4. Phải có phân tích lỗi của các mẫu sai và rút ra kết quả. 5. Không được dùng các mô hình Pre-train, phải huấn luyện từ đầu (from scratch).
+
+## 3. Câu hỏi nghiên cứu và giả thuyết
+
+**Q1.** Khi số mẫu huấn luyện n tăng từ 10³ đến 10⁷, chất lượng (ROC-AUC trên test) và chi phí (thời gian, bộ nhớ) của tree-based ML và DL thay đổi ra sao? Có điểm giao nhau n\* không?
+
+**Q2.** "Feature engineering" (FE) được tách thành hai mức:
+- (a) **FE theo miền:** 7 đặc trưng high-level do nhà vật lý thiết kế từ 21 đặc trưng low-level.
+- (b) **FE chung:** tiền xử lý và cách biểu diễn đầu vào (chuẩn hóa, quantile transform).
+
+DL mất bao nhiêu hiệu năng khi bỏ FE, so với tree-based, và mức mất này thay đổi theo n thế nào?
+
+Các giả thuyết dưới đây được đặt ra **để kiểm định**, không phải kết luận có sẵn. Kết quả trái giả thuyết vẫn được báo cáo nguyên trạng. Quy tắc quyết định chi tiết nằm ở mục 7.2.
+
+| Mã | Giả thuyết | Thực nghiệm | Quy tắc quyết định (mục 7.2) |
+|---|---|---|---|
+| H1 | Ở n nhỏ, LightGBM có AUC cao hơn MLP | E3 | CI theo seed của d(MLP − LightGBM) < 0 tại n ∈ {1k, 3k, 10k}, hiệu chỉnh Holm |
+| H2 | ΔAUC(DL − GBDT) tăng theo n và có thể đổi dấu | E3 | CI bootstrap của slope theo log₁₀ n > 0; n\* kèm CI hoặc "không xác định" |
+| H3 | ΔFE(n) = AUC(all) − AUC(low) giảm theo n với DL nhanh hơn với GBDT | E3 + E4 | CI bootstrap của (slope DL − slope GBDT) < 0 |
+| H4 | MLP huấn luyện chỉ trên low-level tự học được thông tin của high-level | E9 | CI theo seed của mean R²(trained) − R²(đối chứng) > 0, cho cả hai đối chứng (thăm dò, k = 3) |
+| H5 | DL nhạy với tiền xử lý, tree-based gần như không | E7 | Biên độ AUC qua {none, standard, quantile} của MLP lớn hơn của LightGBM, CI theo seed |
+
+**Lưu ý diễn giải:** high-level là hàm của low-level. Vì vậy Q2 hỏi về **khả năng học** thông tin đó từ dữ liệu, không hỏi thông tin có tồn tại trong dữ liệu hay không. Khi một quy tắc dựa trên 3 seed, kết luận được ghi là bằng chứng **thăm dò**.
+
+## 4. Dữ liệu
+
+- **HIGGS**, UCI dataset 280. Dữ liệu mô phỏng, nhãn nhị phân (tín hiệu / nền), 11.000.000 dòng × (1 nhãn + 28 đặc trưng). Các con số này sẽ được xác minh ở GĐ1.
+- **Lý do chọn:** đây là benchmark đề yêu cầu; đủ lớn để vẽ learning curve 4 bậc độ lớn; có sẵn phân tách low/high-level phục vụ Q2.
+- **Split cố định:**
+
+| Tập | Chỉ số dòng | Kích thước | Mục đích |
+|---|---|---|---|
+| train_pool | [0, 10.000.000) | 10M | Lấy tập con huấn luyện |
+| val | [10.000.000, 10.500.000) | 500k | Early stopping, chọn HP, chọn ngưỡng, mọi lựa chọn khác |
+| test | [10.500.000, 11.000.000) | 500k | Chỉ đánh giá cuối (theo split gốc) |
+
+- **Lấy tập con lồng nhau:** với seed s, hoán vị train_pool một lần (lưu `data/processed/perm_seed<s>.npy`); tập kích thước n là n chỉ số đầu tiên. Thang n = {1k, 3k, 10k, 30k, 100k, 300k, 1M, 3M, 10M}.
+- **Kiểm tra dữ liệu ở GĐ1:** xem mục 9.1.
+- Dữ liệu dự phòng: SUSY (UCI 279) để lặp lại Q2 nếu còn thời gian; Covertype (UCI 31) nếu HIGGS gặp sự cố.
+
+## 5. Mô hình
+
+Tất cả được khởi tạo ngẫu nhiên và huấn luyện từ đầu. Không dùng trọng số pre-train hay thư viện mô hình tabular dựng sẵn; phần DL tự cài đặt bằng PyTorch.
+
+**Cấu hình đầy đủ của từng mô hình** (kiến trúc, tham số cố định, giá trị mặc định, không gian tìm kiếm, sampler, số trial, anchor, quy tắc batch size / epoch / patience / checkpoint) nằm ở `configs/models/<model>.json`. Schema được kiểm tra bởi `btl7.config.validate_model_config` và `tests/test_configs.py`.
+
+| Vai trò | Mô hình | n tối đa | Tóm tắt |
+|---|---|---|---|
+| Baseline 1 | Logistic Regression | 10M | L2, lbfgs, max_iter 1000; grid C ∈ {0.01, 0.1, 1, 10} |
+| Baseline 2 | Random Forest | **1M** | 200 cây, max_samples 0.5; tìm max_depth, min_samples_leaf, max_features |
+| Tree-based chính | LightGBM | 10M | gbdt, tối đa 5000 vòng, early stopping 100 vòng theo val AUC, deterministic + force_col_wise |
+| DL chính | MLP | 10M | [Linear → BatchNorm → ReLU → Dropout] × depth → Linear; BCEWithLogits; AdamW; warmup + cosine |
+| DL thứ hai | ResNet-MLP | 10M | Stem + khối residual (BN → Linear → ReLU → Dropout → Linear → Dropout) + head |
+| Tùy chọn | FT-Transformer | 300k | Chỉ chạy nếu còn thời gian sau GĐ5 |
+
+**Tuning (E2):**
+- Sampler: `numpy.random.default_rng(2026 + crc32(tên mô hình))`; trial 0 luôn là cấu hình `defaults`; LR dùng grid.
+- Mục tiêu: val ROC-AUC. Hòa thì chọn val log-loss thấp hơn, rồi đến trial có chỉ số nhỏ hơn.
+- Tập con tuning lấy từ hoán vị train_pool của seed 2026, F_all, tiền xử lý mặc định.
+- Run có n ≤ 100k dùng cấu hình tuned ở anchor nhỏ; n > 100k dùng anchor lớn.
+- Code tuning không nhận chỉ số test.
+
+## 6. Thực nghiệm
+
+Ma trận đầy đủ, máy đọc được, gồm các cột (experiment, block, model, feature_set, n, seed, preprocessing, variant, hp_source, official, optional, host_policy), được sinh từ `configs/experiments/*.json` vào `configs/run_matrix.csv` bằng `make matrix`. Khi sinh, mọi run vượt `limits.n_max` của mô hình đều bị báo lỗi, nên ma trận không thể mâu thuẫn với giới hạn mô hình.
+
+| Mã | File | Nội dung | Số run |
+|---|---|---|---|
+| E0 | `smoke.json` | 5 mô hình × n ∈ {1k, 10k}, seed 0, HP mặc định (không chính thức) | 10 |
+| E1 | `timing_pilot.json` | LightGBM, MLP, ResNet-MLP × {100k, 1M, 3M}; RF × {100k, 1M}; protocol benchmark mục 11.1 | 11 |
+| E2 | `tuning.json` | Tuning tại anchor; E2b: tune lại LightGBM, MLP trên F_low ở 1M (kiểm tra độ nhạy cho Q2) | 152 (+16 tùy chọn) |
+| E3 | `q1_learning_curve.json` | LR, LightGBM, MLP, ResNet-MLP × 9 mức n; **RF × 7 mức n (≤ 1M)**; F_all | 199 (+30 tùy chọn) |
+| E4 | `q2_feature_sets.json` | LR, LightGBM, MLP, ResNet-MLP × {low, high} × {10k, 100k, 1M, 10M}; E4s: dùng HP tune lại trên F_low | 154 |
+| E5 | `ablation_mlp.json` | **Chỉ MLP**, n = 1M, F_all; mỗi biến thể đổi đúng một yếu tố (mục 6.1) | 81 |
+| E6 | `residual.json` | MLP và ResNet-MLP ở độ sâu {2, 4, 8}, width 256, n = 1M; ghi chuẩn gradient từng lớp | 18 |
+| E7 | `preprocessing.json` | LR, LightGBM, MLP × {none, standard, quantile} × {10k, 100k, 1M}, cùng (n, seed) (H5) | 81 |
+| E8 | `ablation_features_loo.json` | LightGBM, MLP; n = 1M; bỏ lần lượt từng đặc trưng trong 7 high-level | 42 |
+| E9 | `probe.json` | Linear probe trên encoder của E4 (mlp, low, 1M) với 2 đối chứng (mục 6.3) | 9 |
+| E10 | — (không huấn luyện) | Phân tích lỗi trên dự đoán đã đóng băng (mục 6.2) | 0 |
+
+Seed: 5 seed (0–4) khi n < 3M, 3 seed (0–2) khi n ≥ 3M; tuning dùng seed 2026. Run có n ≥ 3M được phép chạy trên Colab, trừ E1 vốn chỉ chạy trên máy M2.
+
+### 6.1 Ablation MLP (E5), bám theo bài giảng
+
+Baseline là cấu hình MLP đã tune; mỗi dòng dưới đây đổi đúng một yếu tố.
+
+| Yếu tố | Các mức | Bài giảng |
+|---|---|---|
+| Khởi tạo | mặc định PyTorch, Xavier normal | Bài 3 |
+| Optimizer | SGD, SGD + Momentum 0.9 (LR ∈ {0.01, 0.03, 0.1}); RMSprop, Adam (LR ∈ {3e-4, 1e-3, 3e-3}). LR tốt nhất của mỗi optimizer chọn theo mean val AUC; weight decay giữ giá trị tuned, truyền vào tham số `weight_decay` của optimizer (L2 ghép với SGD/RMSprop/Adam; tách rời với AdamW) | Bài 4 |
+| Scheduler | hằng số, cosine (không warmup); baseline là warmup + cosine | Bài 4 |
+| Regularization | không có, chỉ dropout, chỉ weight decay; baseline có cả hai; early stopping tắt (chạy đủ số epoch tối đa, lấy epoch cuối) | Bài 2–3 |
+| Độ sâu / độ rộng | sâu {2, 4, 8} ở width tuned; rộng {64, 256, 1024} ở depth tuned | Bài 3 |
+| BatchNorm | tắt | — |
+
+Residual (E6) và tiền xử lý (E7) liên quan đến nhiều mô hình nên được tách thành thực nghiệm riêng.
+
+### 6.2 Phân tích lỗi (E10): protocol chọn mô hình chỉ dựa trên val
+
+1. **Mô hình đại diện** (cố định trước khi đọc test trong E10):
+   - Tree-based: LightGBM.
+   - DL: MLP hoặc ResNet-MLP, chọn mô hình có mean **val** AUC cao hơn ở n lớn nhất của E3; hòa thì chọn MLP.
+   - Seed 0; checkpoint = best epoch / best iteration theo val AUC đã lưu trong run.
+2. **Ngưỡng:** dùng ngưỡng đã chọn trên val (mục 7.1).
+3. **Ensemble:** trung bình xác suất với trọng số **0.5/0.5 cố định trước**, không tune.
+4. **Frozen manifest** `results/frozen/e10_selection.json` ghi: run_id, config_hash, checkpoint, threshold, trọng số ensemble, sha256 của file dự đoán. File này phải được **commit trước** khi notebook E10 đọc dự đoán test.
+5. Sau khi đóng băng, E10 chỉ đọc dự đoán đã lưu; không huấn luyện lại, không sửa mô hình.
+6. **Nội dung phân tích:**
+   - confusion matrix;
+   - bảng bất đồng 2×2 giữa GBDT và DL, kèm phân phối đặc trưng của từng ô;
+   - AUC theo decile của m_bb, m_wwbb, pT jet và theo mẫu b-tag;
+   - mẫu sai với độ tin cậy cao;
+   - calibration curve (mục 7.1);
+   - ensemble.
+
+AUC test của mọi run trong E3–E8 vẫn được báo cáo vì là đánh giá cuối theo thiết kế, nhưng **không lựa chọn nào dùng metric test**. Code chọn mô hình chỉ đọc các trường `val_*` trong `metrics.json`.
+
+### 6.3 Protocol linear probe (E9, H4)
+
+- **Encoder:** run E4 (mlp, F_low, n = 1M, seed s ∈ {0, 1, 2}), đóng băng, chế độ eval (BatchNorm dùng running stats, dropout tắt).
+- **Biểu diễn:** đầu ra sau ReLU của lớp ẩn cuối cùng.
+- **Dữ liệu probe:** lấy từ train_pool, loại trừ tập con đã huấn luyện encoder, gồm 3 tập rời nhau: probe_train 100k, probe_val 50k, probe_test 100k (seed 2026 + s). Không dùng val/test của dự án.
+- **Chuẩn hóa:** StandardScaler cho biểu diễn và cho từng target, fit trên probe_train.
+- **Ridge:** grid α = logspace(−3, 3, 13); chọn α riêng cho từng target theo R² trên probe_val; báo R² trên probe_test.
+- **Đối chứng** (cùng split, cùng grid, cùng quy trình):
+  - (a) encoder cùng kiến trúc và seed nhưng chưa huấn luyện;
+  - (b) 21 đặc trưng low-level đã chuẩn hóa.
+- **Báo cáo:** R² từng đặc trưng high-level, mean của 7 đặc trưng, mean ± std qua 3 seed.
+
+## 7. Metric và thống kê
+
+### 7.1 Định nghĩa metric (`config.json` → `metric_definitions`)
+
+- **ROC-AUC:** `sklearn.metrics.roc_auc_score` trên xác suất float32 (giá trị hòa xử lý bằng hạng trung bình).
+- **Ngưỡng:** tối đa hóa accuracy trên val; ứng viên là mọi giá trị dự đoán duy nhất; quy tắc ŷ = 1 nếu p ≥ t; hòa thì chọn ngưỡng gần 0.5 nhất, rồi đến ngưỡng nhỏ hơn. Ngưỡng và val accuracy được lưu trong `metrics.json`. Báo thêm accuracy@0.5 để tham chiếu.
+- **Log-loss:** xác suất được cắt về [1e-7, 1 − 1e-7].
+- **Brier:** mean((p − y)²).
+- **ECE:** 15 bin equal-width trên [0, 1], bin k = [k/15, (k+1)/15), bin cuối gồm cả 1.0; ECE = Σ\_k (|B\_k|/N)·|mean(y) − mean(p)|, dùng xác suất lớp dương chưa hiệu chỉnh.
+- **Calibration curve:** cùng 15 bin, xác suất chưa hiệu chỉnh; không fit mô hình calibration.
+- **Chi phí:** xem mục 11.1.
+- **Khoảng cách tổng quát hóa:** AUC trên tập con train cố định 100k dòng (hoặc toàn bộ train nếu n < 100k) trừ val AUC.
+
+### 7.2 Thống kê (`config.json` → `statistics`)
+
+- **Đơn vị ghép cặp:** seed. d\_s = AUC\_A(s) − AUC\_B(s) trên cùng tập con (n, s).
+- **CI theo seed:** t-interval 95% với df = k − 1. Khi k = 3, kết luận được gắn nhãn thăm dò.
+- **CI theo dòng test:** paired bootstrap 1000 lần trên dòng test (cùng chỉ số cho hai mô hình), seed 0. Báo **riêng**, không gộp với CI theo seed.
+- **H1:** CI theo seed nằm hoàn toàn dưới 0 tại từng n ∈ {1k, 3k, 10k}; hiệu chỉnh Holm cho 3 mức n.
+- **H2:** OLS slope của d\_s theo log₁₀ n trên mọi cặp (n, s). CI 95% bằng bootstrap lấy lại seed trong từng n (2000 lần). H2 được xác nhận nếu CI > 0.
+- **n\*:** nội suy tuyến tính theo log₁₀ n tại điểm mean d đổi dấu; CI bằng cùng bootstrap. Nếu hơn 10% số lần bootstrap không có điểm đổi dấu thì báo "không xác định".
+- **H3:** slope của ΔFE(n) theo log₁₀ n cho từng mô hình; CI bootstrap của (slope DL − slope GBDT) < 0.
+- **H4, H5:** như bảng ở mục 3.
+
+## 8. Biến giữ cố định và quy tắc công bằng
+
+- Cố định: tập test và val; chỉ số tập con cho mỗi cặp (n, seed), dùng chung cho mọi mô hình; quy tắc early stopping; số epoch / số vòng tối đa; code metric; dtype float32; phiên bản thư viện; phần cứng (máy M2 cho mọi số đo thời gian).
+- Tiền xử lý mặc định: tree-based dùng dữ liệu thô; LR, MLP, ResNet-MLP dùng standardize. Các biến thể khác chỉ xuất hiện trong E7.
+- **Tham số tiền xử lý:**
+  - StandardScaler(with_mean, with_std).
+  - QuantileTransformer(n_quantiles = 1000, output_distribution = "normal", subsample = 1.000.000, random_state = seed của run).
+  - Chỉ fit trên train của từng run; ép về float32 sau khi biến đổi.
+- Ngân sách tuning theo `configs/models/*.json`; seed tuning tách khỏi seed đánh giá.
+- Q2 dùng lại HP đã tune trên F_all; E2b/E4s kiểm tra độ nhạy bằng cách tune lại trên F_low.
+
+## 9. Kiểm soát data leakage
+
+1. Scaler / quantile transformer chỉ fit trên train của từng run; có test tự động ở GĐ2.
+2. Code tuning, early stopping và chọn mô hình không nhận chỉ số test; có `assert` và test.
+3. Ngưỡng, early stopping, HP, mô hình đại diện và trọng số ensemble chỉ dựa trên val (mục 6.2).
+4. `scripts/check_leakage.py`: ba split rời nhau, dòng trùng trong và giữa các split, không có cột ID / thời gian, tỉ lệ nhãn theo khối.
+5. Danh sách đặc trưng bỏ đi trong E8 được định trước.
+6. E10 chỉ đọc dự đoán đã đóng băng theo frozen manifest.
+7. Probe E9 chỉ dùng dữ liệu lấy từ train_pool, rời với tập huấn luyện encoder (mục 6.3).
+
+### 9.1 Kiểm tra dữ liệu (GĐ1, `config.json` → `data_audit`)
+
+- Mỗi dòng raw có đúng 29 trường số; nhãn thuộc {0, 1}; không NaN, không Inf.
+- Thứ tự 28 cột khớp `features` trong config và mô tả UCI; báo cáo thống kê từng cột.
+- `X.npy`: float32 little-endian (`<f4`), shape (11.000.000, 28). `y.npy`: uint8, shape (11.000.000,).
+- So khớp chính xác raw với processed tại các dòng cố định {0, 1, 2, 999.999, 5.000.000, 9.999.999, 10.000.000, 10.499.999, 10.500.000, 10.999.999} và 1000 dòng ngẫu nhiên (seed 2026).
+- Giữ đúng thứ tự file gốc: test là 500.000 dòng cuối của raw, xác nhận trước mọi hoán vị.
+- Dòng trùng: hash blake2b 8 byte của từng dòng; đếm trùng trong và giữa các split.
+- SHA256 của raw, `X.npy`, `y.npy`, `perm_seed*.npy` và `metadata.json`.
+
+## 10. Tái lập kết quả và hợp đồng artifact
+
+### 10.1 Truy vết (`config.json` → `provenance`)
+- Mỗi run ghi: git HEAD, cờ dirty, sha256 của `git diff`, config_hash, data sha256, subset_digest, host, phiên bản Python và thư viện.
+- **Run chính thức** (official = true) bị từ chối nếu repository chưa có HEAD hoặc working tree chưa sạch.
+- Run dirty chỉ được phép với E0 (official = false) và được gắn nhãn dirty.
+
+### 10.2 Tất định (`config.json` → `determinism`)
+- **Python / numpy:** `random.seed`; numpy `default_rng(seed)` được truyền tường minh.
+- **torch CPU:** `manual_seed`, `use_deterministic_algorithms(True)`, `set_num_threads(8)`.
+- **torch MPS:** `torch.mps.manual_seed`, `use_deterministic_algorithms(True, warn_only=True)` vì MPS không đảm bảo tất định; độ lệch giữa các lần chạy được đo và báo cáo.
+- **Duyệt dữ liệu:** `num_workers = 0`; xáo trộn bằng `torch.Generator().manual_seed(seed)`; không dùng `worker_init_fn`.
+- **LightGBM:** `deterministic = true`, `force_col_wise = true`, `num_threads = 8`, các seed (seed, bagging_seed, feature_fraction_seed, data_random_seed) = seed của run.
+- **sklearn:** `random_state = seed`.
+- **Biến môi trường:** `OMP_NUM_THREADS = MKL_NUM_THREADS = 8`.
+- Tất cả các cờ trên được lưu trong resolved config của run.
+- **Kiểm thử tái lập (GĐ2):** chạy 2 lần trên CPU cùng seed; yêu cầu max |Δ dự đoán| ≤ 1e-6 và |Δ AUC| ≤ 1e-6; báo cả hai giá trị. Trên MPS chỉ đo và báo độ lệch.
+
+### 10.3 Artifact của mỗi run (`config.json` → `artifacts`)
+
+Thư mục: `results/runs/<experiment>/<model>/<feature_set>/<preprocessing>/<variant>/n<N>/seed<S>/`
+
+| File | Nội dung |
+|---|---|
+| `config.json` | Resolved config đầy đủ (HP sau clamp, cờ tất định, provenance) + config_hash |
+| `metrics.json` | Metric val/test; ngưỡng và nguồn chọn; best_epoch / best_iteration; chi phí; host |
+| `train_log.csv`, `run.log` | Log huấn luyện |
+| `preds.npz` | `preds_val`, `preds_test` dạng **float32** (nén), không hạ xuống float16 |
+| `model.*` | Checkpoint: `.pt` (DL), `.txt` (LightGBM), joblib (LR) |
+| `preprocessor.joblib` | Transformer đã fit (nếu có) |
+| `rng_state.json` | Seed và trạng thái RNG lúc bắt đầu |
+| `artifacts.json` | sha256 của mọi file lớn |
+
+- Nhãn y_val, y_test và chỉ số dòng được lưu một lần trong `data/processed` (có sha256). Mỗi run lưu split digest và `subset_digest` (sha256 của chỉ số train đã sắp xếp).
+- **Ngoại lệ RF:** chỉ lưu mô hình khi n ≤ 100k hoặc khi run được chọn cho E10, vì file mô hình rất lớn. Các run khác tái tạo được từ config + seed; dự đoán vẫn lưu đầy đủ.
+- `preds.npz` và `model.*` không được commit (quá lớn); sha256 của chúng nằm trong `artifacts.json` và manifest.
+- `results/manifest.csv` ghi trạng thái từng run; run có `metrics.json` trùng config_hash sẽ được bỏ qua.
+- Bảng và hình chỉ sinh bằng script từ `results/`; số liệu trong báo cáo Word lấy từ CSV sinh tự động, không gõ tay.
+
+## 11. Chiến lược bộ nhớ và tính toán (máy M2, 8 GB RAM)
+
+**Phương án A (mặc định):**
+- Chuyển `csv.gz` theo khối sang memmap float32 (khoảng 1,2 GB trên đĩa).
+- Mỗi run chỉ nạp tập con của mình; chạy tuần tự từng job.
+- RF bị giới hạn như mục 5.
+- Ngân sách RAM: 6 GB (`compute.ram_budget_gb`).
+
+**Phương án C (đã được duyệt):**
+- Run có n ≥ 3M được phép chạy trên Google Colab (qua extension trong VS Code), cùng code, seed và cấu hình.
+- Metric chất lượng gộp chung với kết quả chạy ở máy local; metric thời gian chỉ lấy từ máy M2.
+- Mỗi run ghi rõ trường `host`.
+
+**Điểm quyết định 25/10** (sau pilot E1): nếu RAM dự báo ở 10M vượt ngân sách và Colab không khả dụng, giảm `n_max` xuống 3M (phương án B) và ghi vào mục 15.
+
+**Thứ tự cắt giảm khi thiếu thời gian:**
+1. Bỏ FT-Transformer.
+2. Bỏ SUSY.
+3. Giảm seed ở 10M xuống 2.
+4. Bỏ mốc 3M.
+5. Thu gọn E5 còn optimizer + regularization.
+
+### 11.1 Protocol đo chi phí (`config.json` → `benchmark`)
+
+- **Điều kiện đo:** chỉ trên máy M2; cắm sạc; đóng ứng dụng nặng; mỗi lần một job; 8 thread.
+- **`fit_seconds`:** `time.perf_counter` bao quanh phần fit, **có tính** đánh giá val cho early stopping, **không tính** nạp dữ liệu và tiền xử lý (hai phần này đo riêng: `load_seconds`, `preprocess_seconds`). Với MPS, gọi `torch.mps.synchronize()` trước khi bắt đầu và trước khi dừng đồng hồ.
+- **`predict_seconds_per_100k`:** 1 lần warm-up + 5 lần lặp trên 100k dòng val; báo median và IQR; DL dùng batch 65536.
+- **E1:** trong cùng tiến trình, 1 run warm-up ở n = 10k (không tính) rồi 3 run tính giờ ở n mục tiêu; báo median và min–max.
+- **RAM:** psutil lấy mẫu RSS mỗi 0,2 s; `peak_rss_gb` = max của các mẫu và `ru_maxrss`. Bộ nhớ MPS lấy bằng `torch.mps.driver_allocated_memory()` cùng nhịp. Do bộ nhớ hợp nhất, RSS và bộ nhớ MPS có thể chồng lấn; báo cả hai.
+- **Đường cong chi phí theo n:** từ các run E3 có host = M2 (median qua seed) và E1. Run chạy trên Colab không dùng cho phần chi phí.
+
+## 12. Ánh xạ bài giảng → thực nghiệm
+
+| Nội dung bài giảng | Dùng ở đâu |
+|---|---|
+| Bài 1: học máy cổ điển cần xây dựng đặc trưng thủ công; học sâu học biểu diễn | Khung lý thuyết cho Q2, E4, E7, E9 |
+| Bài 2: rủi ro thực nghiệm, bias–variance, regularization L1/L2, cross-entropy | LR baseline; giải thích learning curve; weight decay |
+| Bài 3: MLP, backprop, khởi tạo Xavier, vanishing/exploding gradient, inductive bias, dropout, early stopping | Kiến trúc MLP/ResNet-MLP; E5; E6; thảo luận inductive bias của cây và MLP |
+| Bài 4: SGD, Momentum, AdaGrad/RMSProp/AdaDelta, Adam (bias correction), scheduler, warmup | E5 (optimizer, scheduler) |
+
+## 13. Giai đoạn và tiêu chí nghiệm thu
+
+| GĐ | Thời gian | Nghiệm thu |
+|---|---|---|
+| 0. Đặc tả, môi trường | 21–22/10 | `make env-check` chạy được (MPS matmul khớp CPU; LightGBM fit, hai tiến trình riêng); `make test` pass; `make matrix` sinh ma trận không mâu thuẫn; có commit GĐ0 |
+| 1. Dữ liệu | 22–23/10 | Đạt mọi kiểm tra ở mục 9.1; tỉ lệ nhãn được ghi; báo cáo split rời nhau và dòng trùng; SHA256; `DATA_CARD.md`; notebook EDA chạy hết không lỗi |
+| 2. Code lõi + test | 23–25/10 | `pytest` pass, có test leakage (transformer chỉ fit trên train; tuning không nhận test); E0 cho đủ 5 mô hình; kiểm thử tái lập CPU đạt mục 10.2; E1 có số đo thời gian và RAM |
+| 3. Tuning | 25–26/10 | Ngân sách đúng config; HP lưu vào `results/tuning/`; test chưa bị dùng |
+| 4. Q1 + Q2 | 26–30/10 | Manifest đủ theo `run_matrix.csv` (hoặc ghi rõ run thiếu); bảng và hình E3/E4 |
+| 5. Ablation, probe, lỗi | 30/10–01/11 | Bảng E5–E8, R² của E9, frozen manifest được commit trước notebook E10; notebook E10 kèm kết luận |
+| 6. Báo cáo Word | 01–04/11 | Khoảng 20 trang; mọi số liệu truy được về CSV; trả lời Q1/Q2 theo quy tắc ở mục 7.2; có mục hạn chế |
+| 7. Slide + vấn đáp | 04–06/11 | Slide PowerPoint khoảng 15 phút; ít nhất 30 câu hỏi kèm trả lời |
+| 8. Đóng băng | 06–07/11 | Tạo môi trường mới, chạy smoke, sinh lại bảng và hình khớp với bản cũ; notebook chạy lại từ đầu không lỗi |
+
+## 14. Rủi ro chính
+
+| Rủi ro | Giảm thiểu |
+|---|---|
+| RAM 8 GB | Memmap, nạp từng tập con, chạy tuần tự, giới hạn RF; dùng Colab cho n ≥ 3M |
+| MPS không tất định hoặc thiếu op | Dùng float32, fallback CPU, ghi lại độ lệch |
+| Thiếu thời gian | Pilot E1, điểm quyết định 25/10, thứ tự cắt giảm ở mục 11 |
+| Tuning không công bằng | Ngân sách và sampler cố định trong config; seed tuning riêng; công bố không gian tìm kiếm |
+| Môi trường Colab khác máy local | Ghim phiên bản (trừ `torch`: Colab dùng bản CUDA sẵn có, phiên bản được ghi lại); ghi `host`; so sánh AUC của một run 1M chạy ở cả hai nơi |
+| **Xung đột OpenMP (đã xác nhận ở GĐ0):** `torch` và `lightgbm` mỗi thư viện mang một `libomp` riêng; import `torch` rồi mới fit LightGBM trong cùng tiến trình gây segfault (exit 139) | **Quy tắc thiết kế:** mỗi run chạy trong một tiến trình riêng; `torch` chỉ được import trong module DL, `lightgbm` chỉ trong module ML; không module dùng chung nào import cả hai (có test). Phân tích lỗi đọc dự đoán đã lưu, không nạp lại mô hình |
+| Kết luận Q2 bị khái quát quá mức | Nêu rõ high-level là hàm của low-level; dùng SUSY để lặp lại nếu kịp |
+| Số seed ít (3 ở n lớn) | Gắn nhãn thăm dò; báo riêng CI theo seed và CI theo dòng test |
+
+## 15. Nhật ký quyết định
+
+| Ngày | Quyết định |
+|---|---|
+| 21/10 | Chọn HIGGS bản UCI đầy đủ (không dùng bản con trên OpenML) |
+| 21/10 | Bộ nhớ: phương án A, cho phép phương án C (Colab) cho n ≥ 3M |
+| 21/10 | DL chính: MLP + ResNet-MLP; FT-Transformer là tùy chọn (n ≤ 300k) |
+| 21/10 | Môi trường: `.venv` trong dự án + git |
+| 21/10 | Báo cáo Word (.docx), slide PowerPoint (.pptx) |
+| 21/10 | Nhóm tự chép 4 bài giảng vào `docs/lectures/` |
+| 21/10 | Mỗi run một tiến trình; tách import `torch` / `lightgbm` (do xung đột libomp phát hiện ở GĐ0) |
+| 21/10 | Review vòng 1: đánh số lại thực nghiệm. Tách residual thành E6, tiền xử lý thành E7; LOO đặc trưng chuyển thành E8, probe thành E9, phân tích lỗi thành E10. E5 chỉ còn MLP; RF ≤ 1M trong mọi thực nghiệm; E1 bỏ RF ở 3M; dự đoán lưu dạng float32; thêm protocol chọn mô hình theo val, truy vết git, tất định, benchmark, thống kê, metric, probe, kiểm tra dữ liệu; đổi tên PDF đề sang ASCII |
+
+## 16. Cấu trúc thư mục
+
+`✓` = đã có; `·` = sẽ tạo ở giai đoạn ghi trong ngoặc.
+
+```
+BTL_Chu_de_7_MASTER/
+├── Chu_de_BTL.pdf                     ✓ đề bài
+├── PROJECT_SPEC.md, README.md         ✓
+├── config.json                        ✓ cấu hình toàn cục + các protocol
+├── requirements.txt, pyproject.toml   ✓ thư viện ghim; gói btl7
+├── Makefile, .gitignore               ✓
+├── configs/
+│   ├── models/*.json                  ✓ 6 mô hình (cấu hình + search space)
+│   ├── experiments/*.json             ✓ E0–E9
+│   └── run_matrix.csv                 ✓ sinh tự động (make matrix)
+├── btl7/
+│   ├── __init__.py, config.py         ✓
+│   └── data.py, preprocessing.py, models_ml.py, models_dl.py, trainer.py,
+│       metrics.py, repro.py, runner.py, tuning.py, analysis.py,
+│       plotting.py, probe.py, error_analysis.py           · (GĐ1–GĐ5)
+├── scripts/
+│   ├── env_check.py, build_run_matrix.py                  ✓
+│   └── download_data.py, prepare_data.py, check_leakage.py, run_experiment.py,
+│       tune.py, aggregate.py, make_figures.py, make_report_tables.py,
+│       run_error_analysis.py                              · (GĐ1–GĐ6)
+├── tests/test_configs.py              ✓ (thêm test dữ liệu, leakage, mô hình ở GĐ1–GĐ2)
+├── data/ (raw, processed, DATA_CARD.md)                   · (GĐ1)
+├── notebooks/ 01_eda, 02_results, 03_error_analysis, 04_colab_large_runs  · (GĐ1–GĐ5)
+├── results/ runs, tuning, frozen, tables, figures, env, manifest.csv       · (GĐ2–GĐ5)
+├── docs/
+│   ├── EXPERIMENT_LOG.md                 ✓
+│   ├── lectures/                                          · (nhóm chép)
+│   └── RESULTS_SUMMARY.md, QA_VAN_DAP.md                  · (GĐ6–GĐ7)
+├── report/ BaoCao_ChuDe7.docx, generated/*.csv            · (GĐ6)
+└── slides/ BTL7_slides.pptx, speaker_notes.md             · (GĐ7)
+```

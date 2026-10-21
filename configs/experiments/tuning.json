@@ -1,0 +1,14 @@
+{
+  "id": "E2",
+  "name": "tuning",
+  "description": "Random/grid search chi dung val; trial 0 = cau hinh defaults; sampler va tie-break o config.json muc tuning.",
+  "official": true,
+  "blocks": [
+    {"models": ["logreg", "random_forest", "lightgbm", "mlp", "resnet_mlp"], "feature_sets": ["all"],
+     "train_sizes": "anchors", "seeds": "tune", "preprocessing": "model_default", "variants": "trials"},
+    {"models": ["ft_transformer"], "feature_sets": ["all"], "optional": true,
+     "train_sizes": "anchors", "seeds": "tune", "preprocessing": "model_default", "variants": "trials"},
+    {"name": "E2b_retune_low", "models": ["lightgbm", "mlp"], "feature_sets": ["low"],
+     "train_sizes": [1000000], "seeds": "tune", "preprocessing": "model_default", "variants": "trials"}
+  ]
+}

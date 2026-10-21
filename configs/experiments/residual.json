@@ -1,0 +1,15 @@
+{
+  "id": "E6",
+  "name": "residual",
+  "description": "So sanh MLP va ResNet-MLP theo do sau (Bai 3: vanishing gradient); ghi chuan gradient tung lop moi epoch. Cung width=256, cung HP con lai theo cau hinh tuned cua tung mo hinh.",
+  "official": true,
+  "blocks": [
+    {"models": ["mlp", "resnet_mlp"], "feature_sets": ["all"], "train_sizes": [1000000], "seeds": [0, 1, 2],
+     "preprocessing": "model_default",
+     "variants": [
+       {"name": "depth_2", "hp_source": "tuned", "overrides": {"depth": 2, "width": 256}, "instrumentation": ["grad_norm_per_layer"]},
+       {"name": "depth_4", "hp_source": "tuned", "overrides": {"depth": 4, "width": 256}, "instrumentation": ["grad_norm_per_layer"]},
+       {"name": "depth_8", "hp_source": "tuned", "overrides": {"depth": 8, "width": 256}, "instrumentation": ["grad_norm_per_layer"]}
+     ]}
+  ]
+}
