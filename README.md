@@ -11,7 +11,7 @@ So sánh tree-based ML (LightGBM, Random Forest) với Deep Learning (MLP, ResNe
 | Giai đoạn | Trạng thái |
 |---|---|
 | GĐ0. Đặc tả, môi trường | Hoàn thành (review 3 vòng; C1 mở cho GĐ1–GĐ8) |
-| GĐ1. Dữ liệu | Chưa bắt đầu |
+| GĐ1. Dữ liệu | Nguồn đã xác minh; audit 0 HARD FAIL; phương án C đã chốt (clean_val/clean_test); đã sửa re-review (R5); **hoàn thành**, snapshot đã commit |
 | GĐ2. Code lõi + test | Chưa bắt đầu |
 | GĐ3. Tuning | Chưa bắt đầu |
 | GĐ4. Thực nghiệm Q1, Q2 | Chưa bắt đầu |
@@ -37,7 +37,13 @@ Nếu `python3.12` không có trên PATH: `make env PYTHON=/đường/dẫn/pyth
 
 ## Tái lập kết quả
 
-Các lệnh tải dữ liệu, chạy thực nghiệm và sinh bảng/hình sẽ được bổ sung vào mục này và vào `Makefile` theo từng giai đoạn.
+```bash
+make data    # tải HIGGS (UCI) và chuyển sang data/processed/ (xem data/DATA_CARD.md nếu tải trực tiếp thất bại)
+make audit   # kiểm tra dữ liệu và leakage -> results/data_audit/
+make eda     # chạy notebooks/01_eda.ipynb -> results/figures/eda_*, results/tables/eda_*
+```
+
+Các lệnh chạy thực nghiệm và sinh bảng/hình sẽ được bổ sung theo từng giai đoạn.
 
 ## Cấu trúc thư mục
 
@@ -50,9 +56,12 @@ config.json         cấu hình toàn cục và các protocol
 configs/models/     cấu hình + không gian tuning của 6 mô hình
 configs/experiments/ định nghĩa thực nghiệm E0–E9
 configs/run_matrix.csv  ma trận run sinh tự động
-btl7/               gói Python (config.py, repro.py, analysis.py)
-scripts/            env_check.py, build_run_matrix.py
-tests/              test_configs.py, test_repro.py, test_analysis.py
+btl7/               gói Python (config.py, repro.py, analysis.py, data.py)
+scripts/            env_check.py, build_run_matrix.py, download_data.py, prepare_data.py, check_leakage.py
+tests/              test_configs.py, test_repro.py, test_analysis.py, test_data.py
+data/DATA_CARD.md   mô tả dữ liệu, toàn vẹn, kết quả audit, dòng trùng
+notebooks/01_eda.ipynb  EDA (đã chạy)
+results/            data_audit/, figures/eda_*, tables/eda_*
 docs/               EXPERIMENT_LOG.md
 ```
 

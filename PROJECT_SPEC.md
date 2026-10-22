@@ -1,7 +1,7 @@
 # PROJECT_SPEC — BTL Học sâu, Chủ đề 7
 
 > Tài liệu này là nguồn chân lý của dự án. Mọi thay đổi thiết kế phải được ghi vào mục 15 (Nhật ký quyết định) trước khi áp dụng.
-> Phiên bản: 0.4 (GĐ0, sửa 2 High + 3 Medium của review vòng 2, 21/10/2026). Hạn hoàn thiện: 07/11/2026.
+> Phiên bản: 0.7 (GĐ1 dữ liệu, sửa theo re-review GĐ1, 21/10/2026). Hạn hoàn thiện: 07/11/2026.
 > Các tham số máy đọc được nằm ở `config.json`, `configs/models/*.json` và `configs/experiments/*.json`. Khi tài liệu này và file cấu hình khác nhau, **file cấu hình là chuẩn**.
 
 ## 1. Đầu vào được phép sử dụng
@@ -57,8 +57,22 @@ Các giả thuyết dưới đây được đặt ra **để kiểm định**, k
 | Tập | Chỉ số dòng | Kích thước | Mục đích |
 |---|---|---|---|
 | train_pool | [0, 10.000.000) | 10M | Lấy tập con huấn luyện |
-| val | [10.000.000, 10.500.000) | 500k | Early stopping, chọn HP, chọn ngưỡng, mọi lựa chọn khác |
-| test | [10.500.000, 11.000.000) | 500k | Chỉ đánh giá cuối (theo split gốc) |
+| val | [10.000.000, 10.500.000) | 500k | Lựa chọn dùng **clean_val** (mục 4.1): early stopping, chọn HP, chọn ngưỡng, mọi lựa chọn khác |
+| test | [10.500.000, 11.000.000) | 500k | Chỉ đánh giá cuối (theo split gốc); metric chính trên **clean_test** (mục 4.1), test gốc báo kèm |
+
+### 4.1 Tập đánh giá sạch (phương án C, theo review GĐ1 R4-H2; `config.json` → `eval_sets`)
+
+GĐ1 phát hiện 274.574 nhóm dòng có vector đặc trưng trùng khít, tất cả mang nhãn background. 4,55% dòng test có bản sao trong train_pool, và mức nhiễm tăng theo n. Để tập đánh giá cố định và không bị nhiễm:
+
+| Tập | Định nghĩa | Số dòng | Tỉ lệ signal |
+|---|---|---|---|
+| clean_val | dòng val có vector 28 đặc trưng **không** xuất hiện ở bất kỳ đâu trong train_pool | 477.163 | 0,555598 |
+| clean_test | dòng test có vector 28 đặc trưng **không** xuất hiện trong train_pool **hoặc** val | 476.089 | 0,555583 |
+| test gốc | 500.000 dòng cuối | 500.000 | 0,529014 |
+
+- **Cách lập mặt nạ:** chỉ dựa vào đặc trưng và split, không dựa vào dự đoán hay metric. Mặt nạ được sinh ở `prepare_data.py` (`clean_val_idx.npy`, `clean_test_idx.npy`), có SHA256 trong `checksums.json` và `results/data_audit/eval_sets.json`, và được **cố định trước E2**.
+- **Phạm vi loại bỏ:** dòng trùng chỉ nằm bên trong val hoặc bên trong test **không** bị loại. Nếu cần, bỏ trùng bên trong test là một phân tích độ nhạy riêng.
+- **Sử dụng:** clean_val cho mọi lựa chọn. clean_test là metric chính cho H1–H5. **Mọi bảng kết quả báo cả clean_test lẫn test gốc**, vì việc chỉ loại dòng background làm đổi phân phối lớp. Mức nhiễm của test gốc theo (n, seed) nằm ở `results/data_audit/test_contamination_by_n.csv`.
 
 - **Lấy tập con lồng nhau:** với seed s, hoán vị train_pool một lần (lưu `data/processed/perm_seed<s>.npy`); tập kích thước n là n chỉ số đầu tiên. Thang n = {1k, 3k, 10k, 30k, 100k, 300k, 1M, 3M, 10M}.
 - **Kiểm tra dữ liệu ở GĐ1:** xem mục 9.1.
@@ -74,14 +88,14 @@ Tất cả được khởi tạo ngẫu nhiên và huấn luyện từ đầu. K
 |---|---|---|---|
 | Baseline 1 | Logistic Regression | 10M | L2, lbfgs, max_iter 1000; grid C ∈ {0.01, 0.1, 1, 10} |
 | Baseline 2 | Random Forest | **1M** | 200 cây, max_samples 0.5; tìm max_depth, min_samples_leaf, max_features |
-| Tree-based chính | LightGBM | 10M | gbdt, tối đa 5000 vòng, early stopping 100 vòng theo val AUC, deterministic + force_col_wise |
+| Tree-based chính | LightGBM | 10M | gbdt, tối đa 5000 vòng, early stopping 100 vòng theo AUC trên clean_val, deterministic + force_col_wise |
 | DL chính | MLP | 10M | [Linear → BatchNorm → ReLU → Dropout] × depth → Linear; BCEWithLogits; AdamW; warmup + cosine |
 | DL thứ hai | ResNet-MLP | 10M | Stem + khối residual (BN → Linear → ReLU → Dropout → Linear → Dropout) + head |
 | Tùy chọn | FT-Transformer | 300k | Chỉ chạy nếu còn thời gian sau GĐ5 |
 
 **Tuning (E2):**
 - Sampler: `numpy.random.default_rng(2026 + crc32(tên mô hình))`; trial 0 luôn là cấu hình `defaults`; LR dùng grid.
-- Mục tiêu: val ROC-AUC. Hòa thì chọn val log-loss thấp hơn, rồi đến trial có chỉ số nhỏ hơn.
+- Mục tiêu: ROC-AUC trên clean_val. Hòa thì chọn log-loss trên clean_val thấp hơn, rồi đến trial có chỉ số nhỏ hơn.
 - Tập con tuning lấy từ hoán vị train_pool của seed 2026, F_all, tiền xử lý mặc định.
 - Run có n ≤ 100k dùng cấu hình tuned ở anchor nhỏ; n > 100k dùng anchor lớn.
 - Code tuning không nhận chỉ số test.
@@ -113,7 +127,7 @@ Baseline là cấu hình MLP đã tune; mỗi dòng dưới đây đổi đúng 
 | Yếu tố | Các mức | Bài giảng |
 |---|---|---|
 | Khởi tạo | mặc định PyTorch, Xavier normal | Bài 3 |
-| Optimizer | SGD, SGD + Momentum 0.9 (LR ∈ {0.01, 0.03, 0.1}); RMSprop, Adam (LR ∈ {3e-4, 1e-3, 3e-3}). LR tốt nhất của mỗi optimizer chọn theo mean val AUC; weight decay giữ giá trị tuned, truyền vào tham số `weight_decay` của optimizer (L2 ghép với SGD/RMSprop/Adam; tách rời với AdamW) | Bài 4 |
+| Optimizer | SGD, SGD + Momentum 0.9 (LR ∈ {0.01, 0.03, 0.1}); RMSprop, Adam (LR ∈ {3e-4, 1e-3, 3e-3}). LR tốt nhất của mỗi optimizer chọn theo mean AUC trên clean_val; weight decay giữ giá trị tuned, truyền vào tham số `weight_decay` của optimizer (L2 ghép với SGD/RMSprop/Adam; tách rời với AdamW) | Bài 4 |
 | Scheduler | hằng số, cosine (không warmup); baseline là warmup + cosine | Bài 4 |
 | Regularization | không có, chỉ dropout, chỉ weight decay; baseline có cả hai; early stopping tắt (chạy đủ số epoch tối đa, lấy epoch cuối) | Bài 2–3 |
 | Độ sâu / độ rộng | sâu {2, 4, 8} ở width tuned; rộng {64, 256, 1024} ở depth tuned | Bài 3 |
@@ -121,13 +135,13 @@ Baseline là cấu hình MLP đã tune; mỗi dòng dưới đây đổi đúng 
 
 Tiền xử lý (E7) liên quan đến nhiều mô hình nên được tách thành thực nghiệm riêng. Residual (E6) là ablation trên ResNet-MLP: chỉ skip connection thay đổi, nên chênh lệch quy được cho residual. So sánh MLP với ResNet-MLP (mỗi mô hình một HP tuned, khác cấu trúc khối) là **so sánh kiến trúc** ở E3, không được trình bày như ablation residual.
 
-### 6.2 Phân tích lỗi (E10): protocol chọn mô hình chỉ dựa trên val
+### 6.2 Phân tích lỗi (E10): protocol chọn mô hình chỉ dựa trên clean_val
 
 1. **Mô hình đại diện** (cố định trước khi đọc test trong E10):
    - Tree-based: LightGBM.
-   - DL: MLP hoặc ResNet-MLP, chọn mô hình có mean **val** AUC cao hơn ở n lớn nhất của E3; hòa thì chọn MLP.
-   - Seed 0; checkpoint = best epoch / best iteration theo val AUC đã lưu trong run.
-2. **Ngưỡng:** dùng ngưỡng đã chọn trên val (mục 7.1).
+   - DL: MLP hoặc ResNet-MLP, chọn mô hình có mean AUC trên **clean_val** cao hơn ở n lớn nhất của E3; hòa thì chọn MLP.
+   - Seed 0; checkpoint = best epoch / best iteration theo AUC trên clean_val đã lưu trong run.
+2. **Ngưỡng:** dùng ngưỡng đã chọn trên clean_val (mục 7.1).
 3. **Ensemble:** trung bình xác suất với trọng số **0.5/0.5 cố định trước**, không tune.
 4. **Frozen manifest** `results/frozen/e10_selection.json` ghi: run_id, config_hash, checkpoint, threshold, trọng số ensemble, sha256 của file dự đoán. File này phải được **commit trước** khi notebook E10 đọc dự đoán test.
 5. Sau khi đóng băng, E10 chỉ đọc dự đoán đã lưu; không huấn luyện lại, không sửa mô hình.
@@ -139,7 +153,7 @@ Tiền xử lý (E7) liên quan đến nhiều mô hình nên được tách th�
    - calibration curve (mục 7.1);
    - ensemble.
 
-AUC test của mọi run trong E3–E8 vẫn được báo cáo vì là đánh giá cuối theo thiết kế, nhưng **không lựa chọn nào dùng metric test**. Code chọn mô hình chỉ đọc các trường `val_*` trong `metrics.json`.
+AUC test của mọi run trong E3–E8 vẫn được báo cáo vì là đánh giá cuối theo thiết kế, nhưng **không lựa chọn nào dùng metric test**. Code chọn mô hình chỉ đọc `eval_sets.clean_val.metrics` trong `metrics.json` (mục 10.3).
 
 ### 6.3 Protocol linear probe (E9, H4)
 
@@ -158,13 +172,13 @@ AUC test của mọi run trong E3–E8 vẫn được báo cáo vì là đánh g
 ### 7.1 Định nghĩa metric (`config.json` → `metric_definitions`)
 
 - **ROC-AUC:** `sklearn.metrics.roc_auc_score` trên xác suất float32 (giá trị hòa xử lý bằng hạng trung bình).
-- **Ngưỡng:** tối đa hóa accuracy trên val; ứng viên là mọi giá trị dự đoán duy nhất; quy tắc ŷ = 1 nếu p ≥ t; hòa thì chọn ngưỡng gần 0.5 nhất, rồi đến ngưỡng nhỏ hơn. Ngưỡng và val accuracy được lưu trong `metrics.json`. Báo thêm accuracy@0.5 để tham chiếu.
+- **Ngưỡng:** tối đa hóa accuracy trên clean_val; ứng viên là mọi giá trị dự đoán duy nhất; quy tắc ŷ = 1 nếu p ≥ t; hòa thì chọn ngưỡng gần 0.5 nhất, rồi đến ngưỡng nhỏ hơn. Ngưỡng, nguồn chọn (`clean_val`) và accuracy trên clean_val được lưu trong `metrics.json`. Báo thêm accuracy@0.5 để tham chiếu.
 - **Log-loss:** xác suất được cắt về [1e-7, 1 − 1e-7].
 - **Brier:** mean((p − y)²).
 - **ECE:** 15 bin equal-width trên [0, 1], bin k = [k/15, (k+1)/15), bin cuối gồm cả 1.0; ECE = Σ\_k (|B\_k|/N)·|mean(y) − mean(p)|, dùng xác suất lớp dương chưa hiệu chỉnh.
 - **Calibration curve:** cùng 15 bin, xác suất chưa hiệu chỉnh; không fit mô hình calibration.
 - **Chi phí:** xem mục 11.1.
-- **Khoảng cách tổng quát hóa:** AUC trên tập con train cố định 100k dòng (hoặc toàn bộ train nếu n < 100k) trừ val AUC.
+- **Khoảng cách tổng quát hóa:** AUC trên tập con train cố định 100k dòng (hoặc toàn bộ train nếu n < 100k) trừ AUC trên clean_val.
 
 ### 7.2 Thống kê (`config.json` → `statistics`; cài đặt ở `btl7/analysis.py`, test ở `tests/test_analysis.py`)
 
@@ -196,11 +210,11 @@ AUC test của mọi run trong E3–E8 vẫn được báo cáo vì là đánh g
   - MLP nhạy hơn tại n nếu cận dưới t-CI của mean D\_s > 0. H5 được xác nhận nếu đúng ở cả 3 mức n; nếu không thì báo theo từng mức n.
   - **Báo cáo kèm theo:** AUC từng pipeline (mean, t-CI) cho LR, LightGBM, MLP; các contrast có hướng ghép cặp theo seed (standard − none, quantile − none, quantile − standard) kèm t-CI.
   - **Không** kết luận "LightGBM/tree-based gần như không nhạy", vì không có biên tương đương được khóa trước.
-- **Dữ liệu cho quyết định:** AUC test của các run đã định sẵn trong `run_matrix.csv`. Không có lựa chọn mô hình, ngưỡng hay HP nào dựa trên test.
+- **Dữ liệu cho quyết định:** AUC trên **clean_test** (mục 4.1) của các run đã định sẵn trong `run_matrix.csv`; AUC trên test gốc báo kèm. Không có lựa chọn mô hình, ngưỡng hay HP nào dựa trên test.
 
 ## 8. Biến giữ cố định và quy tắc công bằng
 
-- Cố định: tập test và val; chỉ số tập con cho mỗi cặp (n, seed), dùng chung cho mọi mô hình; quy tắc early stopping; số epoch / số vòng tối đa; code metric; dtype float32; phiên bản thư viện; phần cứng (máy M2 cho mọi số đo thời gian).
+- Cố định: clean_val, clean_test, test gốc, val gốc (mục 4.1); chỉ số tập con cho mỗi cặp (n, seed), dùng chung cho mọi mô hình; quy tắc early stopping; số epoch / số vòng tối đa; code metric; dtype float32; phiên bản thư viện; phần cứng (máy M2 cho mọi số đo thời gian).
 - Tiền xử lý mặc định: tree-based dùng dữ liệu thô; LR, MLP, ResNet-MLP dùng standardize. Các biến thể khác chỉ xuất hiện trong E7.
 - **Tham số tiền xử lý:**
   - StandardScaler(with_mean, with_std).
@@ -213,7 +227,7 @@ AUC test của mọi run trong E3–E8 vẫn được báo cáo vì là đánh g
 
 1. Scaler / quantile transformer chỉ fit trên train của từng run; có test tự động ở GĐ2.
 2. Code tuning, early stopping và chọn mô hình không nhận chỉ số test; có `assert` và test.
-3. Ngưỡng, early stopping, HP, mô hình đại diện và trọng số ensemble chỉ dựa trên val (mục 6.2).
+3. Ngưỡng, early stopping, HP, mô hình đại diện và trọng số ensemble chỉ dựa trên clean_val (mục 4.1, 6.2).
 4. `scripts/check_leakage.py`: ba split rời nhau, dòng trùng trong và giữa các split, không có cột ID / thời gian, tỉ lệ nhãn theo khối.
 5. Danh sách đặc trưng bỏ đi trong E8 được định trước.
 6. E10 chỉ đọc dự đoán đã đóng băng theo frozen manifest.
@@ -222,12 +236,15 @@ AUC test của mọi run trong E3–E8 vẫn được báo cáo vì là đánh g
 ### 9.1 Kiểm tra dữ liệu (GĐ1, `config.json` → `data_audit`)
 
 - Mỗi dòng raw có đúng 29 trường số; nhãn thuộc {0, 1}; không NaN, không Inf.
-- Thứ tự 28 cột khớp `features` trong config và mô tả UCI; báo cáo thống kê từng cột.
+- **Schema 28 cột:** `features.low_level + features.high_level` phải bằng **chính xác** `btl7.config.CANONICAL_FEATURES`, một tuple độc lập theo mô tả UCI, cả tên lẫn thứ tự. `load_project_config()` validate điều này; đổi chỗ hai tên thì báo lỗi. `metadata.json` và `audit_report.json` ghi `feature_schema_sha256`; audit kiểm tra HARD. Thống kê từng cột nằm ở `feature_stats.csv`.
 - `X.npy`: float32 little-endian (`<f4`), shape (11.000.000, 28). `y.npy`: uint8, shape (11.000.000,).
 - So khớp chính xác raw với processed tại các dòng cố định {0, 1, 2, 999.999, 5.000.000, 9.999.999, 10.000.000, 10.499.999, 10.500.000, 10.999.999} và 1000 dòng ngẫu nhiên (seed 2026).
 - Giữ đúng thứ tự file gốc: test là 500.000 dòng cuối của raw, xác nhận trước mọi hoán vị.
-- Dòng trùng: hash blake2b 8 byte của từng dòng; đếm trùng trong và giữa các split.
+- **Dòng trùng:** BLAKE2b 8 byte của vector 28 đặc trưng float32 (không gồm nhãn), chỉ dùng để tìm ứng viên; sau đó xác minh trùng khít bằng so sánh bytes. Nhãn được kiểm tra riêng để phát hiện nhóm có nhãn mâu thuẫn. So sánh văn bản raw chỉ là kiểm tra mẫu bổ sung. Số liệu đầy đủ (kèm mẫu số và tỉ lệ) nằm trong `audit_report.json` → `duplicates`.
 - SHA256 của raw, `X.npy`, `y.npy`, `perm_seed*.npy` và `metadata.json`.
+- **Danh tính nguồn (cổng nghiệm thu GĐ1):** hàm dùng chung `btl7.data.verify_raw_file` cho download, prepare và audit. File `.gz` phải khớp `raw_bytes` + `raw_sha256`; file `.csv` đã giải nén phải khớp `raw_uncompressed_bytes` + `raw_uncompressed_sha256`, tức SHA256 của `gunzip -c` trên đúng bản `.gz` có `raw_sha256`. **Thiếu tham chiếu hoặc lệch thì audit HARD FAIL**; `prepare_data.py` từ chối chạy trừ khi có cờ `--allow-unverified` (chỉ dùng khi phát triển, metadata ghi `verified: false`).
+- **Kết quả GĐ1** (chi tiết ở `data/DATA_CARD.md`, `results/data_audit/`): mọi kiểm tra schema, split, hoán vị và mặt nạ đều PASS. Danh tính nguồn PASS: SHA256 nội dung giải nén của bản `.gz` (Colab) khớp `HIGGS.csv` local; 0 HARD FAIL. Dòng trùng được xử lý theo mục 4.1.
+- **EDA** (`notebooks/01_eda.ipynb`, `config.json` → `eda`): Phần A là QA toàn tập, chỉ dùng kết quả audit (nhãn, split, dòng trùng), không đọc giá trị đặc trưng. Phần B là EDA đặc trưng, chỉ dùng mẫu 500.000 dòng của train_pool (hoán vị seed 2026). `feature_stats.csv` (toàn tập) chỉ thuộc data audit.
 
 ## 10. Tái lập kết quả và hợp đồng artifact
 
@@ -256,13 +273,19 @@ Thư mục: `results/runs/<experiment>/<model>/<feature_set>/<preprocessing>/<va
 | File | Nội dung |
 |---|---|
 | `config.json` | Resolved config đầy đủ (HP sau clamp, cờ tất định, provenance) + config_hash |
-| `metrics.json` | Metric val/test; ngưỡng và nguồn chọn; best_epoch / best_iteration; chi phí; host |
+| `metrics.json` | Theo schema `artifacts.metrics_schema` (bên dưới) |
 | `train_log.csv`, `run.log` | Log huấn luyện |
-| `preds.npz` | `preds_val`, `preds_test` dạng **float32** (nén), không hạ xuống float16 |
+| `preds.npz` | `preds_val` (500.000 = toàn bộ val gốc, phần tử i ↔ dòng val.start + i) và `preds_test` (500.000 = toàn bộ test gốc), dạng **float32** (nén), không hạ xuống float16 |
 | `model.*` | Checkpoint: `.pt` (DL), `.txt` (LightGBM), joblib (LR) |
 | `preprocessor.joblib` | Transformer đã fit (nếu có) |
 | `rng_state.json` | Seed và trạng thái RNG lúc bắt đầu |
 | `artifacts.json` | sha256 của mọi file lớn |
+
+**Schema `metrics.json`** (`config.json` → `artifacts.metrics_schema`, phiên bản 1):
+- `eval_sets` **bắt buộc** có `clean_val`, `clean_test`, `test_original`; `val_original` là tùy chọn, chỉ để tham khảo. Mỗi tập ghi: `rows`, `label_counts`, `signal_ratio`, `index_digest`, `mask_sha256` (tập gốc ghi null) và `metrics` = {roc_auc, log_loss, brier, ece, accuracy_at_threshold, accuracy_at_0.5}.
+- **Quy tắc chỉ số:** metric của tập sạch tính trên `preds_split[clean_idx − split.start]`; tập gốc dùng toàn bộ `preds_split`.
+- `selection`: `selection_set = "clean_val"` (bắt buộc), metric early stopping, `best_epoch`/`best_iteration`, `threshold` = {value, source: "clean_val", objective, clean_val_accuracy}.
+- Không dùng khóa mơ hồ kiểu `val_auc` / `test_auc`.
 
 - Nhãn y_val, y_test và chỉ số dòng được lưu một lần trong `data/processed` (có sha256). Mỗi run lưu split digest và `subset_digest` (sha256 của chỉ số train đã sắp xếp).
 - **Ngoại lệ RF:** chỉ lưu mô hình khi n ≤ 100k hoặc khi run được chọn cho E10, vì file mô hình rất lớn. Các run khác tái tạo được từ config + seed; dự đoán vẫn lưu đầy đủ.
@@ -295,8 +318,8 @@ Thư mục: `results/runs/<experiment>/<model>/<feature_set>/<preprocessing>/<va
 ### 11.1 Protocol đo chi phí (`config.json` → `benchmark`)
 
 - **Điều kiện đo:** chỉ trên máy M2; cắm sạc; đóng ứng dụng nặng; mỗi lần một job; 8 thread.
-- **`fit_seconds`:** `time.perf_counter` bao quanh phần fit, **có tính** đánh giá val cho early stopping, **không tính** nạp dữ liệu và tiền xử lý (hai phần này đo riêng: `load_seconds`, `preprocess_seconds`). Với MPS, gọi `torch.mps.synchronize()` trước khi bắt đầu và trước khi dừng đồng hồ.
-- **`predict_seconds_per_100k`:** 1 lần warm-up + 5 lần lặp trên 100k dòng val; báo median và IQR; DL dùng batch 65536.
+- **`fit_seconds`:** `time.perf_counter` bao quanh phần fit, **có tính** đánh giá clean_val cho early stopping, **không tính** nạp dữ liệu và tiền xử lý (hai phần này đo riêng: `load_seconds`, `preprocess_seconds`). Với MPS, gọi `torch.mps.synchronize()` trước khi bắt đầu và trước khi dừng đồng hồ.
+- **`predict_seconds_per_100k`:** 1 lần warm-up + 5 lần lặp trên 100k dòng đầu của val gốc (chỉ để đo thời gian); báo median và IQR; DL dùng batch 65536.
 - **E1:** trong cùng tiến trình, 1 run warm-up ở n = 10k (không tính) rồi 3 run tính giờ ở n mục tiêu; báo median và min–max.
 - **RAM:** psutil lấy mẫu RSS mỗi 0,2 s; `peak_rss_gb` = max của các mẫu và `ru_maxrss`. Bộ nhớ MPS lấy bằng `torch.mps.driver_allocated_memory()` cùng nhịp. Do bộ nhớ hợp nhất, RSS và bộ nhớ MPS có thể chồng lấn; báo cả hai.
 - **Đường cong chi phí theo n:** từ các run E3 có host = M2 (median qua seed) và E1. Run chạy trên Colab không dùng cho phần chi phí.
@@ -350,6 +373,9 @@ Thư mục: `results/runs/<experiment>/<model>/<feature_set>/<preprocessing>/<va
 | 21/10 | Mỗi run một tiến trình; tách import `torch` / `lightgbm` (do xung đột libomp phát hiện ở GĐ0) |
 | 21/10 | Review vòng 1: đánh số lại thực nghiệm. Tách residual thành E6, tiền xử lý thành E7; LOO đặc trưng chuyển thành E8, probe thành E9, phân tích lỗi thành E10. E5 chỉ còn MLP; RF ≤ 1M trong mọi thực nghiệm; E1 bỏ RF ở 3M; dự đoán lưu dạng float32; thêm protocol chọn mô hình theo val, truy vết git, tất định, benchmark, thống kê, metric, probe, kiểm tra dữ liệu; đổi tên PDF đề sang ASCII |
 | 21/10 | Review vòng 2: quy tắc sạch/bẩn chỉ xét `provenance.code_paths` (output của run không chặn run tiếp theo); E6 chuyển thành ablation residual thực sự trên ResNet-MLP (bật/tắt skip connection), so sánh MLP với ResNet-MLP chỉ còn ở E3 như so sánh kiến trúc |
+| 21/10 | GĐ1: (a) nhận `HIGGS.csv` đã giải nén khi kích thước + SHA256 đối chiếu khớp, vì tải trực tiếp từ UCI bị server ngắt sau khoảng 75–80 phút, nên file được tải qua Colab → Google Drive và trình duyệt tự giải nén; (b) thay chỉ số `inexact_float32_cast` (đếm cả sai số ≤ 1 ulp float64 của parser) bằng `float32_cast_max_ulp`; (c) EDA chỉ trên train_pool; (d) notebook chạy bằng kernel `btl7` của `.venv` qua `python -m nbconvert` |
+| 21/10 | Re-review GĐ1: mọi trường quyết định lựa chọn ghi rõ clean_val; khóa schema `metrics.json` (bắt buộc clean_val, clean_test, test_original); khóa schema 28 cột bằng `CANONICAL_FEATURES` + digest |
+| 21/10 | Review GĐ1: **phương án C được duyệt có điều kiện** và áp dụng (mục 4.1: clean_val so với train_pool; clean_test so với train_pool + val; mặt nạ cố định trước E2; báo cả clean_test và test gốc). Danh tính nguồn thành cổng HARD; audit lưu đủ số liệu dòng trùng; EDA tách QA toàn tập / EDA train-only; mô tả hash sửa cho đúng implementation |
 | 21/10 | Review vòng 2 (3 Medium): phân tích slope H2/H3/n\* dùng seed {0, 1, 2} với bootstrap theo trajectory seed; H3 đòi slope_MLP < 0 và hiệu slope < 0; H1 dùng t-test một phía + Holm step-down; H5 thu hẹp thành phát biểu tương đối (Hướng B), báo kèm các contrast có hướng; thêm test so `run_matrix.csv` với ma trận sinh lại |
 
 ## 16. Cấu trúc thư mục
@@ -368,19 +394,19 @@ BTL_Chu_de_7_MASTER/
 │   ├── experiments/*.json             ✓ E0–E9
 │   └── run_matrix.csv                 ✓ sinh tự động (make matrix)
 ├── btl7/
-│   ├── __init__.py, config.py, repro.py, analysis.py ✓
-│   └── data.py, preprocessing.py, models_ml.py, models_dl.py, trainer.py,
+│   ├── __init__.py, config.py, repro.py, analysis.py, data.py ✓
+│   └── preprocessing.py, models_ml.py, models_dl.py, trainer.py,
 │       metrics.py, runner.py, tuning.py,
 │       plotting.py, probe.py, error_analysis.py           · (GĐ1–GĐ5)
 ├── scripts/
-│   ├── env_check.py, build_run_matrix.py                  ✓
-│   └── download_data.py, prepare_data.py, check_leakage.py, run_experiment.py,
+│   ├── env_check.py, build_run_matrix.py, download_data.py, prepare_data.py, check_leakage.py ✓
+│   └── run_experiment.py,
 │       tune.py, aggregate.py, make_figures.py, make_report_tables.py,
 │       run_error_analysis.py                              · (GĐ1–GĐ6)
-├── tests/test_configs.py, test_repro.py, test_analysis.py ✓ (thêm test dữ liệu, leakage, mô hình ở GĐ1–GĐ2)
-├── data/ (raw, processed, DATA_CARD.md)                   · (GĐ1)
-├── notebooks/ 01_eda, 02_results, 03_error_analysis, 04_colab_large_runs  · (GĐ1–GĐ5)
-├── results/ runs, tuning, frozen, tables, figures, env, manifest.csv       · (GĐ2–GĐ5)
+├── tests/test_configs.py, test_repro.py, test_analysis.py, test_data.py ✓ (thêm test dữ liệu, leakage, mô hình ở GĐ1–GĐ2)
+├── data/ DATA_CARD.md ✓; raw/, processed/ (sinh ra, không commit)
+├── notebooks/ 01_eda.ipynb ✓; 02_results, 03_error_analysis, 04_colab_large_runs · (GĐ4–GĐ5)
+├── results/ data_audit/, figures/eda_*, tables/eda_* ✓; runs, tuning, frozen, env, manifest.csv · (GĐ2–GĐ5)
 ├── docs/
 │   ├── EXPERIMENT_LOG.md                 ✓
 │   ├── lectures/                                          · (nhóm chép)

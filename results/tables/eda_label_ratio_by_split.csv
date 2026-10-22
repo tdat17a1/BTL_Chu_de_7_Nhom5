@@ -1,0 +1,4 @@
+split,ti_le_signal
+train_pool,0.5299505
+val,0.530222
+test,0.529014

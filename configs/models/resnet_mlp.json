@@ -131,9 +131,9 @@
         "patience": 5
       }
     ],
-    "eval_every": "1 epoch tren toan bo val",
-    "early_stopping": "val_auc",
-    "checkpoint_rule": "trong so cua epoch co val AUC cao nhat; hoa thi lay epoch som hon; khoi phuc truoc khi du doan",
+    "eval_every": "1 epoch tren toan bo clean_val (eval_sets)",
+    "early_stopping": "clean_val_auc",
+    "checkpoint_rule": "trong so cua epoch co clean_val AUC cao nhat; hoa thi lay epoch som hon; khoi phuc truoc khi du doan",
     "shuffle": "torch.Generator seed theo run, hoan vi lai moi epoch; num_workers=0",
     "dtype": "float32"
   }

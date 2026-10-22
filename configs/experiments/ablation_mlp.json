@@ -1,7 +1,7 @@
 {
   "id": "E5",
   "name": "ablation_mlp",
-  "description": "Ablation chi tren MLP; moi bien the doi dung MOT yeu to so voi cau hinh tuned (baseline). Voi optimizer: chon LR tot nhat trong 3 muc theo val AUC trung binh qua seed.",
+  "description": "Ablation chi tren MLP; moi bien the doi dung MOT yeu to so voi cau hinh tuned (baseline). Voi optimizer: chon LR tot nhat trong 3 muc theo clean_val AUC trung binh qua seed.",
   "official": true,
   "blocks": [
     {"models": ["mlp"], "feature_sets": ["all"], "train_sizes": [1000000], "seeds": [0, 1, 2],

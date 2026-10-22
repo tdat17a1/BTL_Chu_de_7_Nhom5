@@ -1,6 +1,6 @@
 {
   "project": "BTL Hoc sau - Chu de 7: ML hay DL cho du lieu bang quy mo lon (HIGGS)",
-  "spec_version": "0.4",
+  "spec_version": "0.7",
   "paths": {
     "raw_dir": "data/raw",
     "processed_dir": "data/processed",
@@ -19,12 +19,23 @@
       "https://archive.ics.uci.edu/ml/machine-learning-databases/00280/HIGGS.csv.gz"
     ],
     "raw_filename": "HIGGS.csv.gz",
-    "raw_sha256": null,
+    "raw_sha256": "ea302c18164d4e3d916a1e2e83a9a8d07069fa6ebc7771e4c0540d54e593b698",
     "expected_rows": 11000000,
     "expected_columns": 29,
     "label_column_index": 0,
     "dtype": "float32",
-    "note": "URL, so dong/cot va ten dac trung se duoc xac minh o GD1; raw_sha256 dien sau khi tai."
+    "note": "Da xac minh tren trang UCI 21/10/2026: 11.000.000 dong, 28 dac trung theo dung thu tu features, 7 cuoi la ham cua 21 dau, khong thieu gia tri, 500.000 dong cuoi la test, zip chua dung HIGGS.csv.gz (raw_bytes).",
+    "raw_bytes": 2816407858,
+    "license": "CC BY 4.0",
+    "doi": "10.24432/C5V312",
+    "citation": "Whiteson, D. (2014). HIGGS [Dataset]. UCI Machine Learning Repository. https://doi.org/10.24432/C5V312",
+    "test_rows": 500000,
+    "raw_uncompressed_filename": "HIGGS.csv",
+    "raw_uncompressed_bytes": 8035497980,
+    "raw_uncompressed_sha256": "9a7cf07203c2e348a261920a80179e42024b8c43cc6e39d4c42a7b0aa8114815",
+    "raw_accepted": "uu tien HIGGS.csv.gz (ban cong bo); chap nhan HIGGS.csv (da giai nen) neu kich thuoc khop raw_uncompressed_bytes va sha256 khop gia tri doi chieu tu ban .gz goc",
+    "raw_sha256_source": "sha256sum tren Colab sau khi wget tu .../00280/HIGGS.csv.gz (21/10/2026, 13:17 UTC); kich thuoc 2816407858 khop UCI",
+    "raw_uncompressed_sha256_source": "Colab 21/10/2026 tren /content/drive/MyDrive/HIGGS.csv.gz: gzip -t OK; sha256sum .gz = raw_sha256; gunzip -c | wc -c = 8035497980; gunzip -c | sha256sum = gia tri nay"
   },
   "features": {
     "low_level": [
@@ -126,9 +137,9 @@
     "sampler": "numpy.random.default_rng(seed=tune + zlib.crc32(model_name)); trial 0 = defaults; grid sampler duyet het values",
     "subset": "tap con anchor lay tu hoan vi train_pool cua seed tune (2026)",
     "feature_set": "all",
-    "objective": "val_roc_auc (cao hon tot hon)",
+    "objective": "clean_val roc_auc (cao hon tot hon)",
     "tie_break": [
-      "val_log_loss thap hon",
+      "clean_val log_loss thap hon",
       "trial index nho hon"
     ],
     "test_access": "cam: code tuning khong nhan chi so test"
@@ -194,7 +205,7 @@
         "random_state": "seed cua run"
       }
     },
-    "fit_scope": "chi fit tren tap train cua tung run; val/test chi transform",
+    "fit_scope": "chi fit tren tap train cua tung run; moi tap danh gia (clean_val, clean_test, val_original, test_original) chi transform",
     "dtype_after": "float32"
   },
   "experiments": {
@@ -202,14 +213,14 @@
     "run_matrix": "configs/run_matrix.csv (sinh bang scripts/build_run_matrix.py; khong sua tay)"
   },
   "selection_protocol": {
-    "rule": "moi lua chon (HP, checkpoint, nguong, mo hinh dai dien, trong so ensemble) chi dua tren val",
+    "rule": "moi lua chon (HP, checkpoint, nguong, mo hinh dai dien, trong so ensemble) chi dua tren clean_val (eval_sets)",
     "e10_models": {
       "tree": "lightgbm (co dinh truoc)",
-      "dl": "mlp hoac resnet_mlp: chon mo hinh co mean val AUC cao hon o n lon nhat cua E3; hoa thi chon mlp",
+      "dl": "mlp hoac resnet_mlp: chon mo hinh co mean clean_val AUC cao hon o n lon nhat cua E3; hoa thi chon mlp",
       "n": "n lon nhat da chay xong cho ca hai mo hinh trong E3",
       "seed": 0,
-      "checkpoint": "best_epoch / best_iteration theo val AUC da luu trong run",
-      "threshold": "nguong da chon tren val (metric_definitions.threshold)",
+      "checkpoint": "best_epoch / best_iteration theo clean_val AUC da luu trong run",
+      "threshold": "nguong da chon tren clean_val (metric_definitions.threshold)",
       "ensemble": "trung binh xac suat 0.5/0.5, co dinh truoc, khong tune trong so"
     },
     "frozen_manifest": "results/frozen/e10_selection.json ghi model, run_id, config_hash, checkpoint, threshold, ensemble_weights va sha256 cua preds; phai duoc commit TRUOC khi notebook E10 doc preds_test",
@@ -287,9 +298,9 @@
   "benchmark": {
     "host": "local_m2_only; cam sac, dong ung dung nang, 1 job tai mot thoi diem",
     "threads": 8,
-    "fit_seconds": "time.perf_counter quanh model fit, BAO GOM danh gia val cho early stopping; KHONG gom nap du lieu va tien xu ly (do rieng: load_seconds, preprocess_seconds)",
+    "fit_seconds": "time.perf_counter quanh model fit, BAO GOM danh gia clean_val cho early stopping; KHONG gom nap du lieu va tien xu ly (do rieng: load_seconds, preprocess_seconds)",
     "mps_sync": "torch.mps.synchronize() truoc khi bat dau va truoc khi dung dong ho",
-    "predict_seconds_per_100k": "1 lan warm-up + 5 lan lap tren 100k dong val; bao median va IQR; batch 65536 cho DL",
+    "predict_seconds_per_100k": "1 lan warm-up + 5 lan lap tren 100k dong dau cua val_original (chi do thoi gian, khong lua chon); bao median va IQR; batch 65536 cho DL",
     "e1_protocol": "trong cung tien trinh: 1 run warm-up o n=10000 (khong tinh) roi 3 run tinh gio o n muc tieu; bao median va min-max",
     "rss": "psutil sampling RSS cua tien trinh moi 0.2 s; peak_rss_gb = max mau va resource.getrusage ru_maxrss",
     "mps_memory": "torch.mps.driver_allocated_memory() lay mau cung nhip; luu y bo nho hop nhat nen RSS va MPS co the chong lan",
@@ -325,17 +336,17 @@
     "h5": "Phat bieu hep: theo bien do AUC qua 3 pipeline {none, standard, quantile} da dinh nghia, MLP nhay voi tien xu ly hon LightGBM. Voi moi n trong {10k, 100k, 1M} va seed s trong {0, 1, 2}: R_m,s = max_p AUC - min_p AUC; D_s = R_mlp,s - R_lightgbm,s; MLP nhay hon tai n neu can duoi t-CI 95% cua mean D_s > 0 (tham do). H5 xac nhan neu dung tai ca 3 muc n; neu khong thi bao tung muc n",
     "h5_reporting": "bao AUC tung pipeline (mean va t-CI) cho logreg, lightgbm, mlp; contrast co huong ghep cap theo seed standard-none, quantile-none, quantile-standard kem t-CI; khong chi bao range",
     "h5_forbidden_claims": "khong ket luan 'LightGBM/tree-based gan nhu khong nhay' (khong co bien tuong duong duoc khoa truoc)",
-    "decision_data": "quyet dinh H1-H5 dung AUC test cua cac run da dinh san trong run_matrix; khong co lua chon mo hinh/nguong/HP nao dua tren test"
+    "decision_data": "quyet dinh H1-H5 dung AUC tren clean_test (eval_sets) cua cac run dinh san trong run_matrix; AUC tren test_original bao kem; khong co lua chon nao dua tren test"
   },
   "metric_definitions": {
     "roc_auc": "sklearn.metrics.roc_auc_score tren xac suat float32 (hoa xu ly bang trung binh hang)",
     "threshold": {
-      "objective": "max accuracy tren val",
-      "candidates": "moi gia tri du doan duy nhat tren val",
+      "objective": "max accuracy tren clean_val",
+      "candidates": "moi gia tri du doan duy nhat tren clean_val",
       "rule": "y_hat = 1 neu p >= t",
       "tie_break": "nguong gan 0.5 nhat, roi nho hon"
     },
-    "accuracy": "tai nguong chon tren val; bao them accuracy@0.5 de tham chieu",
+    "accuracy": "tai nguong chon tren clean_val, tinh tren tung eval set; bao them accuracy@0.5 de tham chieu",
     "log_loss": "xac suat cat ve [1e-7, 1 - 1e-7]",
     "brier": "mean((p - y)^2)",
     "ece": {
@@ -345,7 +356,8 @@
       "formula": "sum_k |B_k|/N * |mean(y in B_k) - mean(p in B_k)|",
       "probability": "xac suat lop duong, khong hieu chinh"
     },
-    "calibration_curve": "cung 15 bin equal-width, xac suat chua hieu chinh; khong fit mo hinh calibration"
+    "calibration_curve": "cung 15 bin equal-width, xac suat chua hieu chinh; khong fit mo hinh calibration",
+    "generalization_gap": "AUC tren tap con train co dinh 100k (hoac toan bo train neu n < 100k) tru clean_val AUC"
   },
   "data_audit": {
     "raw_parse": "moi dong dung 29 truong so; cot 0 la nhan",
@@ -361,18 +373,32 @@
     },
     "raw_vs_processed": "so khop chinh xac float32 tai cac dong co dinh [0, 1, 2, 999999, 5000000, 9999999, 10000000, 10499999, 10500000, 10999999] va 1000 dong ngau nhien (seed 2026)",
     "row_order": "giu dung thu tu file goc; test = 500000 dong cuoi cua raw truoc moi hoan vi",
-    "duplicates": "blake2b 8 byte cua bytes tung dong; dem trung trong va giua cac split",
+    "duplicates": "blake2b 8 byte cua vector 28 dac trung float32 (khong gom nhan) chi de tim ung vien; sau do xac minh bang so sanh bytes; nhan kiem tra rieng de phat hien nhom mau thuan; so sanh van ban raw chi la kiem tra mau bo sung",
     "label_balance": "ti le nhan theo tung khoi 500000 dong",
-    "hashes": "sha256 cua raw, X.npy, y.npy, perm_seed*.npy va metadata.json"
+    "hashes": "sha256 cua raw, X.npy, y.npy, perm_seed*.npy va metadata.json",
+    "raw_vs_processed_fixed_rows": [
+      0,
+      1,
+      2,
+      999999,
+      5000000,
+      9999999,
+      10000000,
+      10499999,
+      10500000,
+      10999999
+    ],
+    "raw_vs_processed_random_rows": 1000,
+    "source_identity": "verify_raw_file: .gz -> raw_bytes + raw_sha256; .csv -> raw_uncompressed_bytes + raw_uncompressed_sha256. Thieu tham chieu hoac lech -> HARD FAIL trong audit (cong nghiem thu GD1)"
   },
   "artifacts": {
     "run_dir": "results/runs/<experiment>/<model>/<feature_set>/<preprocessing>/<variant>/n<N>/seed<S>/",
     "files": {
       "config.json": "resolved config day du (HP sau clamp, determinism, provenance) + config_hash",
-      "metrics.json": "metric val/test, threshold va nguon, best_epoch/best_iteration, chi phi, host",
+      "metrics.json": "theo artifacts.metrics_schema",
       "train_log.csv": "loss/AUC theo epoch hoac vong",
       "run.log": "log van ban",
-      "preds.npz": "preds_val va preds_test float32 (nen), khong ha xuong float16",
+      "preds.npz": "preds_val (float32, 500.000 = toan bo val goc, preds_val[i] <-> dong val.start + i) va preds_test (float32, 500.000 = toan bo test goc, preds_test[i] <-> dong test.start + i); nen, khong ha float16",
       "model.*": "checkpoint: state_dict .pt (DL) / model .txt (LightGBM) / joblib (LR)",
       "preprocessor.joblib": "transformer da fit (neu co)",
       "rng_state.json": "seed va trang thai RNG luc bat dau",
@@ -381,7 +407,59 @@
     "labels_and_ids": "y_val, y_test va chi so dong luu mot lan trong data/processed (co sha256); moi run luu split digest va subset_digest = sha256 cua chi so train da sap xep",
     "subset_indices": "data/processed/perm_seed<S>.npy (hoan vi train_pool, luu mot lan moi seed)",
     "random_forest_exception": "model RF chi luu khi n <= 100000 hoac run duoc chon cho E10 (kich thuoc lon); cac run khac tai tao bang config + seed, preds van luu day du",
-    "git": "preds.npz va model.* khong commit (qua lon); sha256 nam trong artifacts.json va manifest"
+    "git": "preds.npz va model.* khong commit (qua lon); sha256 nam trong artifacts.json va manifest",
+    "metrics_schema": {
+      "version": 1,
+      "eval_sets": {
+        "required": [
+          "clean_val",
+          "clean_test",
+          "test_original"
+        ],
+        "optional": [
+          "val_original"
+        ],
+        "index_rule": "metric cua tap sach tinh tren preds_split[clean_idx - split.start]; clean_idx doc tu eval_sets.files; tap goc dung toan bo preds_split",
+        "per_set_fields": {
+          "rows": "int",
+          "label_counts": {
+            "0": "int",
+            "1": "int"
+          },
+          "signal_ratio": "float",
+          "index_digest": "btl7.data.subset_digest(chi so tuyet doi cua tap)",
+          "mask_sha256": "sha256 file mat na (chi clean_val, clean_test; tap goc ghi null)",
+          "metrics": [
+            "roc_auc",
+            "log_loss",
+            "brier",
+            "ece",
+            "accuracy_at_threshold",
+            "accuracy_at_0.5"
+          ]
+        }
+      },
+      "selection": {
+        "selection_set": "clean_val (bat buoc; khoa khac -> loi)",
+        "early_stopping_metric": "clean_val roc_auc",
+        "best_epoch_or_iteration": "int hoac null (LR, RF)",
+        "threshold": {
+          "value": "float",
+          "source": "clean_val",
+          "objective": "max accuracy",
+          "clean_val_accuracy": "float"
+        }
+      },
+      "other_required": [
+        "run_id",
+        "config_hash",
+        "host",
+        "train_auc_subset",
+        "generalization_gap",
+        "cost"
+      ],
+      "forbidden_keys": "khong dung khoa mo ho kieu val_auc / test_auc; moi metric nam duoi eval_sets.<ten tap>.metrics"
+    }
   },
   "probe": {
     "encoder": "run E4 (mlp, low, n=1M, seed s), dong bang, che do eval",
@@ -394,5 +472,28 @@
       "raw_input": "21 dac trung low-level da chuan hoa"
     },
     "report": "R2 tren probe_test cho tung dac trung high-level, mean 7 dac trung, mean +- std qua 3 seed"
+  },
+  "eda": {
+    "scope": "chi train_pool",
+    "sample_rows": 500000,
+    "sample_seed": "tune (2026): n dong dau cua perm_seed2026",
+    "notebook": "notebooks/01_eda.ipynb"
+  },
+  "eval_sets": {
+    "definition": "clean_val = dong val co vector 28 dac trung KHONG xuat hien o bat ky dau trong train_pool; clean_test = dong test co vector 28 dac trung KHONG xuat hien trong train_pool HOAC val. Chi dua vao dac trung va split, khong dua vao du doan hay metric. Trung chi nam ben trong val/test KHONG bi loai.",
+    "files": {
+      "clean_val": "data/processed/clean_val_idx.npy",
+      "clean_test": "data/processed/clean_test_idx.npy"
+    },
+    "frozen_before": "E2 (tuning); sha256 trong data/processed/checksums.json va results/data_audit/eval_sets.json",
+    "usage": {
+      "clean_val": "tuning, early stopping, chon checkpoint, nguong, mo hinh dai dien",
+      "clean_test": "metric CHINH noi bo cho H1-H5",
+      "test_original": "benchmark goc (500.000 dong) bao kem moi bang ket qua",
+      "val_original": "chi bao cao, khong dung de lua chon"
+    },
+    "reporting": "moi bang ket qua bao ca clean_test va test_original; moi tap bao so dong, so nhan, ti le signal, digest",
+    "sensitivity_optional": "phan tich rieng bo trung ben trong test (khong phai metric chinh)",
+    "contamination_report": "results/data_audit/test_contamination_by_n.csv: so dong test goc co ban sao trong tap train (n, seed)"
   }
 }

@@ -1,5 +1,6 @@
 """Kiem tra cau hinh du an va ma tran run (khong can du lieu that)."""
 
+import json
 import subprocess
 import sys
 from collections import defaultdict
@@ -152,3 +153,102 @@ def test_spec_version_matches_project_spec(project):
     assert match, "PROJECT_SPEC.md thieu dong '> Phiên bản: X.Y'"
     assert project["spec_version"] == match.group(1), (
         f"config.json spec_version={project['spec_version']} != PROJECT_SPEC.md {match.group(1)}; cap nhat ca hai")
+
+
+def test_feature_schema_is_exactly_canonical(project):
+    from btl7.config import CANONICAL_FEATURES, validate_feature_schema
+
+    assert tuple(project["features"]["low_level"] + project["features"]["high_level"]) == CANONICAL_FEATURES
+    validate_feature_schema(project)
+
+
+@pytest.mark.parametrize("group, i", [("low_level", 0), ("low_level", 19), ("high_level", 5)])
+def test_swapping_two_adjacent_feature_names_is_rejected(project, group, i):
+    import copy
+
+    from btl7.config import SchemaError, validate_feature_schema
+
+    bad = copy.deepcopy(project)
+    names = bad["features"][group]
+    names[i], names[i + 1] = names[i + 1], names[i]           # van 28 ten, 21/7, khong trung
+    assert len(set(names)) == len(names)
+    with pytest.raises(SchemaError):
+        validate_feature_schema(bad)
+
+
+def _selection_fields(project, models):
+    """Moi truong quyet dinh lua chon (tuning, early stopping, checkpoint, nguong, mo hinh dai dien, LR ablation)."""
+    sel, md = project["selection_protocol"], project["metric_definitions"]
+    fields = {
+        "tuning.objective": project["tuning"]["objective"],
+        "tuning.tie_break": " ".join(project["tuning"]["tie_break"]),
+        "selection_protocol.rule": sel["rule"],
+        "e10.dl": sel["e10_models"]["dl"], "e10.checkpoint": sel["e10_models"]["checkpoint"],
+        "e10.threshold": sel["e10_models"]["threshold"],
+        "threshold.objective": md["threshold"]["objective"], "threshold.candidates": md["threshold"]["candidates"],
+        "accuracy": md["accuracy"],
+        "schema.selection_set": project["artifacts"]["metrics_schema"]["selection"]["selection_set"],
+        "schema.early_stopping_metric": project["artifacts"]["metrics_schema"]["selection"]["early_stopping_metric"],
+    }
+    for name, cfg in models.items():
+        tr = cfg["training"]
+        for key in ("early_stopping", "checkpoint_rule", "eval_every"):
+            if key in tr and tr[key] not in ("none", "final_fit"):
+                fields[f"{name}.{key}"] = tr[key]
+    for exp_file, key in (("ablation_mlp.json", "E5.description"), ("tuning.json", "E2.description")):
+        fields[key] = json.loads((ROOT / "configs/experiments" / exp_file).read_text(encoding="utf-8"))["description"]
+    fields["benchmark.fit_seconds"] = project["benchmark"]["fit_seconds"]
+    return fields
+
+
+def _bare_val(text):
+    import re
+    return re.search(r"(?<![a-z_])val(?![a-z_])", text) is not None   # "val" khong thuoc "clean_val" / "val_original"
+
+
+def test_every_selection_source_is_clean_val(project, models):
+    for key, text in _selection_fields(project, models).items():
+        assert "clean_val" in text, key
+        assert not _bare_val(text), f"{key} con 'val' mo ho: {text}"
+
+
+def test_bare_val_detector_catches_ambiguous_wording():
+    assert _bare_val("nguong da chon tren val") and _bare_val("theo val AUC")
+    assert not _bare_val("chon tren clean_val") and not _bare_val("val_original chi bao cao")
+
+
+def test_metrics_schema_requires_clean_and_original_sets(project):
+    schema = project["artifacts"]["metrics_schema"]
+    assert {"clean_val", "clean_test", "test_original"} <= set(schema["eval_sets"]["required"])
+    fields = schema["eval_sets"]["per_set_fields"]
+    assert {"rows", "label_counts", "signal_ratio", "index_digest", "mask_sha256", "metrics"} <= set(fields)
+    assert {"roc_auc", "log_loss", "brier", "ece", "accuracy_at_threshold"} <= set(fields["metrics"])
+    assert schema["selection"]["threshold"]["source"] == "clean_val"
+    assert set(project["eval_sets"]["files"]) == {"clean_val", "clean_test"}
+
+
+# Cho duy nhat duoc phep viet "val" tran: dinh nghia cac tap va mo ta file du doan cua TOAN BO split val goc.
+BARE_VAL_ALLOWED = {"config.json.eval_sets.definition", "config.json.artifacts.files.preds.npz"}
+
+
+def _all_config_strings():
+    from pathlib import Path
+
+    def walk(obj, path):
+        if isinstance(obj, dict):
+            for k, v in obj.items():
+                yield from walk(v, f"{path}.{k}")
+        elif isinstance(obj, list):
+            for i, v in enumerate(obj):
+                yield from walk(v, f"{path}[{i}]")
+        elif isinstance(obj, str):
+            yield path, obj
+
+    files = [ROOT / "config.json", *sorted((ROOT / "configs").rglob("*.json"))]
+    for f in files:
+        yield from walk(json.loads(f.read_text(encoding="utf-8")), str(f.relative_to(ROOT)))
+
+
+def test_no_ambiguous_val_anywhere_in_configs():
+    offenders = {p: s for p, s in _all_config_strings() if _bare_val(s) and p not in BARE_VAL_ALLOWED}
+    assert offenders == {}, offenders

@@ -74,3 +74,67 @@ make test          # 26 passed (thêm test_spec_version_matches_project_spec)
 # kiểm tra ma trận: 803/803, exact_match = True
 git commit         # snapshot trước run chính thức đầu tiên
 ```
+
+## 21/10/2026 — GĐ1: Dữ liệu
+
+**Tải dữ liệu** (server UCI không hỗ trợ Range, đã kiểm bằng request `-r 0-15`: trả về 200 và cả file):
+- 16:48: `scripts/download_data.py` (link zip), khoảng 0,3–0,5 MB/s. Dừng lúc 17:23 ở 0,32 GB theo yêu cầu, để chuyển sang link `.gz`.
+- 17:24: `curl --retry 5` với link `.gz`. Bị server ngắt 2 lần (`curl: (18) transfer closed with outstanding read data remaining`): lần 1 ở 2.594 MiB / khoảng 2.686 MiB sau 1 giờ 20 phút; lần 2 ở 1.537 MiB sau 1 giờ 15 phút. Dừng lúc khoảng 20:30, khi đã có file từ Colab.
+- File được tải trên Colab → Google Drive → trình duyệt. Trình duyệt tự giải nén thành `data/raw/HIGGS.csv` (8.035.497.980 byte; 11.000.000 dòng; 29 trường; SHA256 `9a7cf072…8114815`). **Chờ** SHA256 đối chiếu từ Colab.
+
+**Lệnh:**
+```bash
+python -I scripts/download_data.py --source-url "...HIGGS.csv.gz (Colab -> Drive -> trình duyệt giải nén)"
+python -I scripts/prepare_data.py     # 50 s, RAM cao nhất 1,65 GB; 11.000.000 dòng; 5.829.123 signal; float32_cast_max_ulp 3,7e-9
+python -I scripts/check_leakage.py    # 39 s, RAM cao nhất 2,0 GB; 0 HARD FAIL, 3 WARN
+make eda                              # notebook 01 chạy hết, 0 cell lỗi
+make test                             # 37 passed, 1 skipped (trước khi có dữ liệu thật)
+```
+
+**Sự cố và cách xử lý:**
+- Chỉ số `inexact_float32_cast` đếm cả sai số ≤ 1 ulp float64 của parser pandas (test dữ liệu giả phát hiện 147/644 giá trị bị đếm, dù float32 vẫn đúng). Đã thay bằng `float32_cast_max_ulp`, kèm test chiều ngược (nguồn float64 cho kết quả > 0,25).
+- Chạy thử toàn pipeline trên 30k dòng giả (bản sao trong scratchpad) phát hiện 3 lỗi hiển thị trong audit (thông báo ghi cứng "11M"/"500000"; kiểm tra "trùng trong cùng split" đếm cả nhóm trùng giữa các split). Đã sửa.
+- `python -m jupyter nbconvert` gọi `jupyter-nbconvert` đầu tiên trên PATH (thuộc conda env `dev`), nên không thấy gói `btl7`. Lần chạy thử không lộ lỗi này vì có đặt `PYTHONPATH`. Đã sửa: dùng `python -m nbconvert` + kernel `btl7` cài vào `.venv` (`ipykernel install --sys-prefix`).
+
+**Phát hiện:** 274.574 nhóm dòng trùng khít (đối chiếu văn bản raw giống hệt, tính cả nhãn), 100% nhãn background. 4,55% dòng test có bản sao trong train_pool; 4,57% dòng val cũng vậy. Cách xử lý chờ duyệt.
+
+## 21/10/2026 — GĐ1: Đối chiếu nguồn (phần 1/2)
+
+Output Colab (người dùng gửi): `HIGGS.csv.gz` 2.816.407.858 byte (khớp UCI), SHA256 `ea302c18…e593b698`, tải 4 phút 45 giây ở 8,44 MB/s. Đã ghi vào `config.json` → `dataset.raw_sha256`. Còn chờ SHA256 của nội dung giải nén để nối bản `.gz` với `data/raw/HIGGS.csv` local (`9a7cf072…8114815`).
+
+## 21/10/2026 — GĐ1: Sửa theo review GĐ1
+
+```bash
+# chạy thử (bản sao scratchpad, 30k dòng giả có bộ ba/cặp/trùng trong test): tham chiếu đúng -> PASS; sai -> download dừng, prepare từ chối, audit FAIL
+python -I scripts/download_data.py --source-url "..."   # CẢNH BÁO: chưa có sha256 tham chiếu cho HIGGS.csv
+python -I scripts/prepare_data.py --allow-unverified    # 71 s, RAM cao nhất 1,39 GB; thêm clean_val_idx/clean_test_idx
+python -I scripts/check_leakage.py                      # 65 s, RAM cao nhất 1,66 GB; HARD FAIL 1 (danh tính nguồn, đúng thiết kế), WARN 2
+make eda                                                # 9 cell, 0 lỗi
+make test
+```
+clean_val = 477.163, clean_test = 476.089; bảng nhiễm theo (n, seed) khớp số tính độc lập (kiểm chéo).
+
+## 21/10/2026 — GĐ1: Đối chiếu nguồn (phần 2/2), cổng nghiệm thu đạt
+
+Output Colab (người dùng gửi): `gzip -t` OK; `sha256sum HIGGS.csv.gz` = `ea302c18…e593b698`; `gunzip -c | wc -c` = 8035497980; `gunzip -c | sha256sum` = `9a7cf07203c2e348a261920a80179e42024b8c43cc6e39d4c42a7b0aa8114815`, bằng SHA256 của `data/raw/HIGGS.csv`.
+
+```bash
+python -I scripts/download_data.py --source-url "..."   # reference_sha256_verified: true
+python -I scripts/prepare_data.py                       # không cần --allow-unverified
+python -I scripts/check_leakage.py                      # 0 HARD FAIL, 2 WARN (dòng trùng, đã xử lý bằng phương án C)
+make eda
+```
+
+## 21/10/2026 — GĐ1: Sửa theo re-review (R5)
+
+```bash
+python -I scripts/prepare_data.py     # mặc định (không cờ): 100 s, RAM cao nhất 1,32 GB; metadata.source.verified = true; feature_schema_sha256 05f7956e…
+python -I scripts/check_leakage.py    # 65 s, RAM cao nhất 1,64 GB; exit 0; 0 HARD FAIL (thêm kiểm tra schema 28 cột), 2 WARN (dòng trùng)
+make eda                              # 9 cell, execution_count 1-9, 0 lỗi
+make test                             # 51 passed
+```
+SHA256 của X, y, row_hash, clean_val_idx, clean_test_idx không đổi so với các lần sinh trước.
+
+## 22/10/2026 — GĐ1: Sửa phần sót R5-H2, commit snapshot
+
+Sửa 4 chuỗi "val" mơ hồ trong config; thêm test quét mọi chuỗi config (`make test`: 52 passed). Commit snapshot GĐ1 sau khi reviewer xác nhận.

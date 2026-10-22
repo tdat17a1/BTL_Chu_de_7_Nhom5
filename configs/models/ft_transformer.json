@@ -36,9 +36,9 @@
     "batch_size_rule": [{"n_max": 30000, "batch_size": 256}, {"n_max": null, "batch_size": 512}],
     "max_epochs_rule": [{"n_max": 100000, "max_epochs": 100}, {"n_max": null, "max_epochs": 50}],
     "patience_rule": [{"n_max": 100000, "patience": 15}, {"n_max": null, "patience": 8}],
-    "eval_every": "1 epoch tren toan bo val",
-    "early_stopping": "val_auc",
-    "checkpoint_rule": "trong so cua epoch co val AUC cao nhat; hoa thi lay epoch som hon; khoi phuc truoc khi du doan",
+    "eval_every": "1 epoch tren toan bo clean_val (eval_sets)",
+    "early_stopping": "clean_val_auc",
+    "checkpoint_rule": "trong so cua epoch co clean_val AUC cao nhat; hoa thi lay epoch som hon; khoi phuc truoc khi du doan",
     "shuffle": "torch.Generator seed theo run, hoan vi lai moi epoch; num_workers=0",
     "dtype": "float32"
   }

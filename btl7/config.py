@@ -29,13 +29,47 @@ MATRIX_COLUMNS = [
 ]
 
 
+# Schema chuan, doc lap voi config.json: dung thu tu cot 1-28 theo mo ta UCI dataset 280
+# ("lepton pT, lepton eta, lepton phi, missing energy magnitude, missing energy phi, jet 1 pt, ..., m_wwbb"),
+# da doi chieu tren trang UCI ngay 21/10/2026.
+CANONICAL_FEATURES = (
+    "lepton_pT", "lepton_eta", "lepton_phi", "missing_energy_magnitude", "missing_energy_phi",
+    "jet1_pt", "jet1_eta", "jet1_phi", "jet1_btag",
+    "jet2_pt", "jet2_eta", "jet2_phi", "jet2_btag",
+    "jet3_pt", "jet3_eta", "jet3_phi", "jet3_btag",
+    "jet4_pt", "jet4_eta", "jet4_phi", "jet4_btag",
+    "m_jj", "m_jjj", "m_lv", "m_jlv", "m_bb", "m_wbb", "m_wwbb",
+)
+N_LOW_LEVEL = 21
+
+
+class SchemaError(ValueError):
+    """Danh sach dac trung trong config khac schema chuan."""
+
+
+def validate_feature_schema(project: dict) -> None:
+    """low_level + high_level phai bang CHINH XAC CANONICAL_FEATURES (ca ten lan thu tu)."""
+    feats = project["features"]
+    if tuple(feats["low_level"]) != CANONICAL_FEATURES[:N_LOW_LEVEL]:
+        raise SchemaError(f"features.low_level khac schema chuan: {feats['low_level']}")
+    if tuple(feats["high_level"]) != CANONICAL_FEATURES[N_LOW_LEVEL:]:
+        raise SchemaError(f"features.high_level khac schema chuan: {feats['high_level']}")
+
+
+def feature_schema_digest(names=CANONICAL_FEATURES) -> str:
+    """sha256 cua chuoi ten cot theo thu tu, dung de doi chieu schema giua metadata, audit va run."""
+    return hashlib.sha256(",".join(names).encode("ascii")).hexdigest()
+
+
 def load_json(path: Path | str) -> dict:
     with open(path, encoding="utf-8") as f:
         return json.load(f)
 
 
 def load_project_config() -> dict:
-    return load_json(ROOT / "config.json")
+    project = load_json(ROOT / "config.json")
+    validate_feature_schema(project)
+    return project
 
 
 def load_model_config(name: str) -> dict:

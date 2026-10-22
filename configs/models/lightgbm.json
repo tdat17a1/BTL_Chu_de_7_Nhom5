@@ -35,8 +35,8 @@
   },
   "tuning": {"sampler": "random", "trials": 16, "anchors": [10000, 1000000]},
   "training": {
-    "early_stopping": "val_auc, early_stopping_rounds=100",
-    "checkpoint_rule": "best_iteration theo val AUC; hoa thi lay vong som hon",
+    "early_stopping": "clean_val_auc, early_stopping_rounds=100",
+    "checkpoint_rule": "best_iteration theo clean_val AUC; hoa thi lay vong som hon",
     "clamp_rules": {"min_child_samples": "min(value, max(1, n // 20))"},
     "seed_params": ["seed", "bagging_seed", "feature_fraction_seed", "data_random_seed"]
   }
