@@ -48,3 +48,75 @@ def check_run_allowed(state: dict, official: bool) -> None:
         raise RuntimeError("Run chinh thuc can repository co commit (HEAD).")
     if state["git_dirty"]:
         raise RuntimeError(f"Run chinh thuc can code sach; dang thay doi: {state['git_dirty_files']}")
+
+
+def set_seeds(seed: int) -> None:
+    """Seed cho random va numpy toan cuc (torch / LightGBM / sklearn dat seed tai noi su dung)."""
+    import random
+
+    import numpy as np
+
+    random.seed(seed)
+    np.random.seed(seed % (2**32))
+
+
+def environment_snapshot() -> dict:
+    """Phien ban Python, nen tang va thu vien (khong import torch/lightgbm: doc metadata goi)."""
+    import platform
+    from importlib.metadata import PackageNotFoundError, version
+
+    pkgs = {}
+    for name in ("numpy", "pandas", "scipy", "scikit-learn", "lightgbm", "torch", "psutil"):
+        try:
+            pkgs[name] = version(name)
+        except PackageNotFoundError:
+            pkgs[name] = None
+    return {"python_version": platform.python_version(), "platform": platform.platform(), "machine": platform.machine(),
+            "processor": platform.processor(), "package_versions": pkgs}
+
+
+class PeakMemory:
+    """Lay mau RSS cua tien trinh moi `interval` giay trong mot luong nen (config.json -> benchmark.rss).
+
+    Neu duoc cung cap ham `extra` (vd. torch.mps.driver_allocated_memory) thi lay mau cung nhip.
+    """
+
+    def __init__(self, interval: float = 0.2, extra=None):
+        import threading
+
+        import psutil
+
+        self._proc = psutil.Process()
+        self._interval = interval
+        self._extra = extra
+        self._stop = threading.Event()
+        self._thread = threading.Thread(target=self._loop, daemon=True)
+        self.peak_rss = 0
+        self.peak_extra = 0
+
+    def _sample(self):
+        self.peak_rss = max(self.peak_rss, self._proc.memory_info().rss)
+        if self._extra is not None:
+            self.peak_extra = max(self.peak_extra, int(self._extra()))
+
+    def _loop(self):
+        while not self._stop.wait(self._interval):
+            self._sample()
+
+    def __enter__(self):
+        self._sample()
+        self._thread.start()
+        return self
+
+    def __exit__(self, *exc):
+        self._stop.set()
+        self._thread.join()
+        self._sample()
+        import resource
+
+        maxrss = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss  # byte tren macOS, KB tren Linux
+        import sys
+
+        maxrss_bytes = maxrss if sys.platform == "darwin" else maxrss * 1024
+        self.peak_rss = max(self.peak_rss, maxrss_bytes)
+        return False

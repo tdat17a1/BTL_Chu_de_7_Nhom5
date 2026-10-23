@@ -1,6 +1,21 @@
 {
   "project": "BTL Hoc sau - Chu de 7: ML hay DL cho du lieu bang quy mo lon (HIGGS)",
-  "spec_version": "0.7",
+  "spec_version": "0.8",
+  "experiment_overrides": {
+    "rule": "moi khoa trong variant.overrides phai thuoc mot trong ba nhom; khoa la hoac gia tri ngoai danh sach -> ValueError khi resolve",
+    "hp": "khoa thuoc search_space cua mo hinh (gia tri duoc phep nam ngoai khong gian tuning, vd. width 64, lr SGD)",
+    "fixed": {
+      "optimizer": {"models": ["mlp", "resnet_mlp"], "choice": ["AdamW", "Adam", "SGD", "RMSprop"]},
+      "momentum": {"models": ["mlp", "resnet_mlp"], "float_range": [0.0, 1.0], "requires": {"optimizer": "SGD"}},
+      "scheduler": {"models": ["mlp", "resnet_mlp"], "choice": ["warmup_cosine", "cosine", "constant"]},
+      "init": {"models": ["mlp", "resnet_mlp"], "choice": ["pytorch_default", "xavier_normal"]},
+      "batch_norm": {"models": ["mlp", "resnet_mlp"], "choice": [true, false]},
+      "residual": {"models": ["resnet_mlp"], "choice": [true, false]}
+    },
+    "training": {
+      "early_stopping": {"models": ["mlp", "resnet_mlp"], "choice": ["off"]}
+    }
+  },
   "paths": {
     "raw_dir": "data/raw",
     "processed_dir": "data/processed",
@@ -291,7 +306,7 @@
       "device": "cpu",
       "repeats": 2,
       "max_abs_pred_diff": 1e-06,
-      "max_abs_auc_diff": 1e-06
+      "max_abs_auc_diff": 1e-06, "max_epochs": 20
     },
     "record_in_resolved_config": true
   },
@@ -441,7 +456,8 @@
       },
       "selection": {
         "selection_set": "clean_val (bat buoc; khoa khac -> loi)",
-        "early_stopping_metric": "clean_val roc_auc",
+        "early_stopping_metric": "clean_val roc_auc (LightGBM, DL bat early stopping) | disabled (LR, RF, DL tat early stopping)",
+        "checkpoint_rule": "best_clean_val_auc (DL) | best_iteration_clean_val_auc (LightGBM) | last_epoch (DL tat early stopping) | final_fit (LR, RF)",
         "best_epoch_or_iteration": "int hoac null (LR, RF)",
         "threshold": {
           "value": "float",
@@ -458,7 +474,13 @@
         "generalization_gap",
         "cost"
       ],
-      "forbidden_keys": "khong dung khoa mo ho kieu val_auc / test_auc; moi metric nam duoi eval_sets.<ten tap>.metrics"
+      "forbidden_keys": "khong dung khoa mo ho kieu val_auc / test_auc; moi metric nam duoi eval_sets.<ten tap>.metrics",
+      "tuning_exception": {
+        "experiments": ["E2"],
+        "required": ["clean_val"],
+        "forbidden": ["clean_test", "test_original"],
+        "rule": "run tuning khong nhan chi so test: eval_sets chi gom clean_val (+ val_original), preds.npz chi co preds_val"
+      }
     }
   },
   "probe": {

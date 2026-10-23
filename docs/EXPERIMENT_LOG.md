@@ -138,3 +138,84 @@ SHA256 của X, y, row_hash, clean_val_idx, clean_test_idx không đổi so vớ
 ## 22/10/2026 — GĐ1: Sửa phần sót R5-H2, commit snapshot
 
 Sửa 4 chuỗi "val" mơ hồ trong config; thêm test quét mọi chuỗi config (`make test`: 52 passed). Commit snapshot GĐ1 sau khi reviewer xác nhận.
+
+## 22/10/2026 — GĐ2: Code lõi, runner, test, E0 smoke, kiểm thử tái lập
+
+**Module mới:** `btl7/metrics.py`, `preprocessing.py`, `tuning.py`, `models_ml.py`, `models_dl.py`, `trainer.py`, `runner.py`; `scripts/run_experiment.py`, `scripts/repro_check.py`. Chi tiết quyết định: PROJECT_SPEC mục 15 (22/10).
+
+**Đính chính kết luận GĐ0 về OpenMP.** Mục "Sự cố" của GĐ0 ghi "import `lightgbm` trước `torch` rồi fit: OK". Điều đó đúng với fit LightGBM, nhưng kết luận rút ra ("import lightgbm trước là an toàn") là **sai**: khi viết test GĐ2, huấn luyện torch đa luồng bị crash trong tiến trình đã nạp lightgbm. Probe (scratchpad, mỗi tổ hợp 3 lần, mỗi lần một tiến trình `python -I`; exit code):
+
+| Tổ hợp | Exit code |
+|---|---|
+| chỉ torch, huấn luyện 8 luồng | 0, 0, 0 |
+| chỉ lightgbm, fit | 0, 0, 0 |
+| import lightgbm → torch; huấn luyện torch 8 luồng | −11, −11, −11 |
+| import torch → lightgbm; huấn luyện torch 8 luồng | 0, 0, 0 |
+| import lightgbm → torch; huấn luyện torch 1 luồng | 0, 0, 0 |
+| import lightgbm → torch; fit LightGBM | 0, 0, 0 |
+| import torch → lightgbm; fit LightGBM | −11, −11, −11 |
+| import sklearn → torch; huấn luyện torch 8 luồng | 0, 0, 0 |
+
+Kết luận: thư viện import **sau** crash khi chạy song song OpenMP; không thứ tự nào an toàn cho cả hai. Xử lý: test LightGBM chuyển sang `tests/lightgbm_cases.py`, chạy bằng subprocess; `tests/conftest.py` làm phiên pytest thất bại nếu cả hai cùng được nạp (đã chứng minh bằng một file probe tạm import cả hai: pytest "1 passed" nhưng exit 1); test tách import theo họ module; runner import lười theo họ mô hình.
+
+**Lệnh đã chạy:**
+```bash
+make test                                         # 91 passed
+python -I scripts/repro_check.py lightgbm         # passed
+python -I scripts/repro_check.py dl               # passed (20 epoch)
+python -I scripts/run_experiment.py --experiment E0   # 10/10 ok, 3 phút 16 giây (lần chạy cuối, trên code cuối cùng)
+python -I scripts/run_experiment.py --run-id E0/lightgbm/all/none/default/n1000/seed0   # status skipped (trùng config_hash)
+```
+E0 chạy 2 lần; lần đầu runner/config bị sửa giữa chừng (thêm kiểm tra schema, ngoại lệ tuning, `spec_version` 0.8), nên kết quả lần đầu đã bị xóa và chạy lại toàn bộ.
+
+**Kiểm thử tái lập** (n = 10.000, seed 0, HP mặc định, đánh giá trên clean_val; `results/env/repro_check_{dl,lightgbm}.json`):
+
+| Mô hình | CPU vs CPU: max \|Δ pred\| / \|Δ AUC\| | MPS vs MPS | MPS vs CPU: \|Δ AUC\| (best epoch) |
+|---|---|---|---|
+| LightGBM (best_iteration 132 cả 2 lần) | 0 / 0 | — | — |
+| MLP (≤ 20 epoch) | 0 / 0 | 0 / 0 | 0,00072 (MPS 12, CPU 15) |
+| ResNet-MLP (≤ 20 epoch) | 0 / 0 | 0 / 0 | 0,00107 (MPS 12, CPU 14) |
+
+MPS vs CPU có max \|Δ pred\| 0,76–0,78 vì hai thiết bị chọn checkpoint ở epoch khác nhau; đây là độ lệch theo thiết bị, không phải giữa các lần chạy.
+
+**E0 smoke** (không chính thức, code chưa commit; HP mặc định; seed 0; `results/runs/E0/`):
+
+| Mô hình | n | AUC clean_val | AUC clean_test | AUC test gốc | best epoch/iter | fit (s) | RSS đỉnh (GB) | MPS đỉnh (GB) |
+|---|---|---|---|---|---|---|---|---|
+| logreg | 1.000 | 0,6707 | 0,6694 | 0,6698 | — | 0,1 | 0,57 | — |
+| logreg | 10.000 | 0,6837 | 0,6828 | 0,6832 | — | 0,1 | 0,70 | — |
+| random_forest | 1.000 | 0,7150 | 0,7150 | 0,7150 | — | 0,3 | 0,49 | — |
+| random_forest | 10.000 | 0,7683 | 0,7690 | 0,7688 | — | 0,5 | 0,62 | — |
+| lightgbm | 1.000 | 0,7493 | 0,7495 | 0,7492 | 86 | 3,3 | 0,45 | — |
+| lightgbm | 10.000 | 0,7879 | 0,7885 | 0,7883 | 132 | 6,5 | 0,63 | — |
+| mlp (MPS) | 1.000 | 0,6691 | 0,6696 | 0,6697 | 4 | 17,7 | 0,85 | 1,33 |
+| mlp (MPS) | 10.000 | 0,7337 | 0,7338 | 0,7340 | 6 | 24,5 | 1,00 | 1,33 |
+| resnet_mlp (MPS) | 1.000 | 0,6780 | 0,6781 | 0,6783 | 5 | 27,2 | 0,98 | 1,25 |
+| resnet_mlp (MPS) | 10.000 | 0,7540 | 0,7539 | 0,7539 | 12 | 53,6 | 1,04 | 1,25 |
+
+Kiểm tra đầu ra: AUC tính lại độc lập bằng `sklearn.metrics.roc_auc_score` từ `preds.npz` + mặt nạ khớp `metrics.json` (< 1e-9) ở cả 10 run và 3 tập; sha256 trong `artifacts.json` khớp file thật. Số E0 chỉ để kiểm tra pipeline (HP chưa tune, 1 seed), **không dùng cho kết luận**. Ghi chú: thời gian fit DL ở n nhỏ chủ yếu là đánh giá clean_val (477.163 dòng) sau mỗi epoch, đúng định nghĩa `benchmark.fit_seconds`; MLP dừng sớm (best epoch 4–6) ở n nhỏ.
+
+## 22/10/2026 — GĐ2: Sửa theo review R6
+
+
+
+```bash
+python -O scratchpad/r6_repro.py                      # trước sửa: tái hiện H1, M1, M2; sau sửa: cả 3 bị từ chối
+python -O - < lệnh tái hiện R6-H1           # exit 1, RuntimeError
+python -I scripts/repro_check.py dl --max-epochs 21   # exit 2
+make test                                             # 103 passed
+python -I scripts/run_experiment.py --experiment E0   # 10/10 ok (config_hash đổi do determinism.repro_test.max_epochs)
+python -I scripts/repro_check.py dl                   # passed; results trùng khít lần trước
+python -I scripts/repro_check.py lightgbm             # passed; results trùng khít lần trước
+```
+E0 chạy lại: mọi metric của 10 run trùng khít lần trước (max |Δ| = 0); chỉ `selection.early_stopping_metric` và `checkpoint_rule` (mới) thay đổi.
+
+## 23/10/2026 — GĐ2: Sửa theo re-review R7
+
+```bash
+BTL7_HOST=colab pytest -q tests/test_runner.py::test_e1_warmup_uses_rules_of_warmup_n   # trước sửa: FAILED (host)
+# bản sao scratchpad không có data/processed: trước sửa 10 failed; sau sửa 102 passed, 2 skipped (BTL7_HOST=colab)
+make test                                    # 104 passed
+BTL7_HOST=colab .venv/bin/python -m pytest -q   # 104 passed
+python -I scripts/run_experiment.py --run-id E0/{logreg,mlp}/all/standard/default/n1000/seed0   # chạy lại: metric trùng khít
+```

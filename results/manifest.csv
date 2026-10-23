@@ -1,0 +1,13 @@
+run_id,experiment,model,status,config_hash,git_head,git_dirty,host,started_utc,seconds,error
+E0/logreg/all/standard/default/n1000/seed0,E0,logreg,ok,4e29d73b1a8692c7229e0ebd35d21a40b28dff605c5f7e0b9aaad8d55305ff96,9763aabab1044fb3fc0375436f79f5bb08bd2319,True,local_m2,2026-10-22T07:37:07.677374+00:00,1.35,
+E0/logreg/all/standard/default/n10000/seed0,E0,logreg,ok,05473ff433e4e5bec08fbe5b4f5740baffaf538a992bf635a471c0592adb93ed,9763aabab1044fb3fc0375436f79f5bb08bd2319,True,local_m2,2026-10-22T07:37:09.973069+00:00,2.09,
+E0/random_forest/all/none/default/n1000/seed0,E0,random_forest,ok,bf6a561e936421930019021dc74170d40cbd03c7db4c99684740bd6061eb0eb4,9763aabab1044fb3fc0375436f79f5bb08bd2319,True,local_m2,2026-10-22T07:37:13.035551+00:00,2.61,
+E0/random_forest/all/none/default/n10000/seed0,E0,random_forest,ok,322599b37d2f97998ba6476a1a04591105538d2c2f3cdbe2eceabbf3fbf57bce,9763aabab1044fb3fc0375436f79f5bb08bd2319,True,local_m2,2026-10-22T07:37:16.615986+00:00,3.71,
+E0/lightgbm/all/none/default/n1000/seed0,E0,lightgbm,ok,267999b6e0852e4592263d7b2676aedfeda92106f8c1bb2e4fe6ad5c5f9e5572,9763aabab1044fb3fc0375436f79f5bb08bd2319,True,local_m2,2026-10-22T07:37:21.309354+00:00,4.96,
+E0/lightgbm/all/none/default/n10000/seed0,E0,lightgbm,ok,3a4269ce89acabf6f2adce6ebe8d20cba59f6b8201dd3f1b00aaa7dfed4c5774,9763aabab1044fb3fc0375436f79f5bb08bd2319,True,local_m2,2026-10-22T07:37:27.876611+00:00,13.78,
+E0/mlp/all/standard/default/n1000/seed0,E0,mlp,ok,ef8dd371a2f1675d2af969df540d741c96ab291342f7bb9fce28256607c4e835,9763aabab1044fb3fc0375436f79f5bb08bd2319,True,local_m2,2026-10-22T07:37:43.059269+00:00,21.93,
+E0/mlp/all/standard/default/n10000/seed0,E0,mlp,ok,979cc37277089bd9c534a196abc09a0e30e38629546c92adff8b1ff7197c3806,9763aabab1044fb3fc0375436f79f5bb08bd2319,True,local_m2,2026-10-22T07:38:06.849944+00:00,28.18,
+E0/resnet_mlp/all/standard/default/n1000/seed0,E0,resnet_mlp,ok,fcd73acfdbb4b4be257aa3cc5b64c1d4e93148cccde8b36a404f7af0e65785b3,9763aabab1044fb3fc0375436f79f5bb08bd2319,True,local_m2,2026-10-22T07:38:36.840484+00:00,29.21,
+E0/resnet_mlp/all/standard/default/n10000/seed0,E0,resnet_mlp,ok,851e4dddae91ebda12323a2d82a6473f4701f43f939d66bad2cb0eabaf489faa,9763aabab1044fb3fc0375436f79f5bb08bd2319,True,local_m2,2026-10-22T07:39:07.855687+00:00,45.09,
+E0/logreg/all/standard/default/n1000/seed0,E0,logreg,ok,4e29d73b1a8692c7229e0ebd35d21a40b28dff605c5f7e0b9aaad8d55305ff96,9763aabab1044fb3fc0375436f79f5bb08bd2319,True,local_m2,2026-10-22T23:34:43.949089+00:00,1.48,
+E0/mlp/all/standard/default/n1000/seed0,E0,mlp,ok,ef8dd371a2f1675d2af969df540d741c96ab291342f7bb9fce28256607c4e835,9763aabab1044fb3fc0375436f79f5bb08bd2319,True,local_m2,2026-10-22T23:34:46.364189+00:00,22.0,

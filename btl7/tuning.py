@@ -1,0 +1,55 @@
+"""Sinh cau hinh HP cho tuning (config.json -> tuning; configs/models/*.json -> search_space, tuning).
+
+Trial 0 = defaults. Sampler random: numpy default_rng(tune_seed + crc32(ten mo hinh)); grid: duyet het values.
+Cung chuoi ung vien cho moi anchor cua mot mo hinh. Module nay khong import torch/lightgbm.
+"""
+
+from __future__ import annotations
+
+import zlib
+
+import numpy as np
+
+
+def _draw(spec: dict, rng: np.random.Generator):
+    dist = spec["dist"]
+    if dist == "choice":
+        v = spec["values"][int(rng.integers(len(spec["values"])))]
+        return v.item() if hasattr(v, "item") else v
+    lo, hi = spec["low"], spec["high"]
+    if dist == "uniform":
+        return float(rng.uniform(lo, hi))
+    if dist == "loguniform":
+        return float(np.exp(rng.uniform(np.log(lo), np.log(hi))))
+    if dist == "int":
+        return int(rng.integers(lo, hi + 1))
+    if dist == "logint":
+        return int(min(hi, max(lo, round(float(np.exp(rng.uniform(np.log(lo), np.log(hi))))))))
+    raise ValueError(f"dist khong hop le: {dist}")
+
+
+def trial_configs(model_cfg: dict, tune_seed: int) -> list[dict]:
+    """Danh sach HP cho moi trial (do dai = tuning.trials)."""
+    space, trials = model_cfg["search_space"], model_cfg["tuning"]["trials"]
+    if model_cfg["tuning"]["sampler"] == "grid":
+        (key, spec), = space.items()                          # grid hien chi dung cho mot tham so (logreg.C)
+        values = list(spec["values"])
+        default = model_cfg["defaults"][key]
+        ordered = [default] + [v for v in values if v != default]
+        return [{**model_cfg["defaults"], key: v} for v in ordered[:trials]]
+    rng = np.random.default_rng(tune_seed + zlib.crc32(model_cfg["name"].encode()))
+    configs = [dict(model_cfg["defaults"])]
+    while len(configs) < trials:
+        configs.append({k: _draw(spec, rng) for k, spec in space.items()})
+    return configs
+
+
+def select_best(results: list[dict]) -> dict:
+    """results: [{trial, clean_val_auc, clean_val_log_loss, hp}]. Cao AUC; hoa -> log-loss thap; roi trial nho."""
+    return sorted(results, key=lambda r: (-r["clean_val_auc"], r["clean_val_log_loss"], r["trial"]))[0]
+
+
+def anchor_for(n: int, model_cfg: dict) -> int:
+    """n <= 100000 dung anchor nho; n > 100000 dung anchor lon (config.json -> tuning.anchor_rule)."""
+    small, large = model_cfg["tuning"]["anchors"]
+    return small if n <= 100_000 else large

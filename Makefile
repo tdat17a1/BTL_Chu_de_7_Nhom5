@@ -2,7 +2,7 @@
 PY := .venv/bin/python
 PYTHON ?= python3.12
 
-.PHONY: env env-check matrix test data audit eda
+.PHONY: env env-check matrix test data audit eda smoke repro pilot
 
 # GD0: tao moi truong ao (Python 3.12), cai thu vien da ghim va goi btl7 (editable)
 env:
@@ -34,3 +34,15 @@ audit:
 
 eda:
 	$(PY) -m nbconvert --to notebook --execute --inplace --ExecutePreprocessor.kernel_name=btl7 notebooks/01_eda.ipynb
+
+# GD2: moi run mot tien trinh con python -I (scripts/run_experiment.py); repro moi ho mot tien trinh
+smoke:
+	$(PY) -I scripts/run_experiment.py --experiment E0
+
+repro:
+	$(PY) -I scripts/repro_check.py dl
+	$(PY) -I scripts/repro_check.py lightgbm
+
+# E1 official: can code sach (git commit truoc)
+pilot:
+	$(PY) -I scripts/run_experiment.py --experiment E1

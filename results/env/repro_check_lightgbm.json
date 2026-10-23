@@ -1,0 +1,29 @@
+{
+  "n": 10000,
+  "seed": 0,
+  "eval_set": "clean_val",
+  "tolerance": {
+    "device": "cpu",
+    "repeats": 2,
+    "max_abs_pred_diff": 1e-06,
+    "max_abs_auc_diff": 1e-06,
+    "max_epochs": 20
+  },
+  "passed": true,
+  "results": {
+    "lightgbm": {
+      "cpu_vs_cpu": {
+        "max_abs_pred_diff": 0.0,
+        "abs_auc_diff": 0.0
+      },
+      "best_iteration": [
+        132,
+        132
+      ],
+      "clean_val_auc": [
+        0.7878707240291065,
+        0.7878707240291065
+      ]
+    }
+  }
+}

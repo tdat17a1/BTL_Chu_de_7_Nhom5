@@ -1,7 +1,7 @@
 # PROJECT_SPEC — BTL Học sâu, Chủ đề 7
 
 > Tài liệu này là nguồn chân lý của dự án. Mọi thay đổi thiết kế phải được ghi vào mục 15 (Nhật ký quyết định) trước khi áp dụng.
-> Phiên bản: 0.7 (GĐ1 dữ liệu, sửa theo re-review GĐ1, 21/10/2026). Hạn hoàn thiện: 07/11/2026.
+> Phiên bản: 0.8 (GĐ2 code lõi: runner, ngoại lệ schema cho tuning, đính chính quy tắc OpenMP, 22/10/2026). Hạn hoàn thiện: 07/11/2026.
 > Các tham số máy đọc được nằm ở `config.json`, `configs/models/*.json` và `configs/experiments/*.json`. Khi tài liệu này và file cấu hình khác nhau, **file cấu hình là chuẩn**.
 
 ## 1. Đầu vào được phép sử dụng
@@ -132,6 +132,8 @@ Baseline là cấu hình MLP đã tune; mỗi dòng dưới đây đổi đúng 
 | Regularization | không có, chỉ dropout, chỉ weight decay; baseline có cả hai; early stopping tắt (chạy đủ số epoch tối đa, lấy epoch cuối) | Bài 2–3 |
 | Độ sâu / độ rộng | sâu {2, 4, 8} ở width tuned; rộng {64, 256, 1024} ở depth tuned | Bài 3 |
 | BatchNorm | tắt | — |
+
+**Override của variant** (`config.json` → `experiment_overrides`, kiểm tra ở `btl7.runner.override_group`): khóa thuộc `search_space` → HP; `optimizer`, `momentum` (trong thiết kế E5 và implementation hiện tại chỉ áp dụng cho SGD: `make_optimizer` chỉ đọc momentum ở nhánh SGD, nên override momentum cho optimizer khác sẽ bị bỏ qua âm thầm), `scheduler`, `init`, `batch_norm`, `residual` (chỉ ResNet-MLP) → tham số cố định, với tập giá trị cho phép; `early_stopping` chỉ nhận `"off"`. Khóa lạ, lỗi chính tả hoặc giá trị ngoài danh sách bị từ chối ngay khi resolve (fail-closed).
 
 Tiền xử lý (E7) liên quan đến nhiều mô hình nên được tách thành thực nghiệm riêng. Residual (E6) là ablation trên ResNet-MLP: chỉ skip connection thay đổi, nên chênh lệch quy được cho residual. So sánh MLP với ResNet-MLP (mỗi mô hình một HP tuned, khác cấu trúc khối) là **so sánh kiến trúc** ở E3, không được trình bày như ablation residual.
 
@@ -264,7 +266,7 @@ AUC test của mọi run trong E3–E8 vẫn được báo cáo vì là đánh g
 - **sklearn:** `random_state = seed`.
 - **Biến môi trường:** `OMP_NUM_THREADS = MKL_NUM_THREADS = 8`.
 - Tất cả các cờ trên được lưu trong resolved config của run.
-- **Kiểm thử tái lập (GĐ2):** chạy 2 lần trên CPU cùng seed; yêu cầu max |Δ dự đoán| ≤ 1e-6 và |Δ AUC| ≤ 1e-6; báo cả hai giá trị. Trên MPS chỉ đo và báo độ lệch.
+- **Kiểm thử tái lập (GĐ2):** chạy 2 lần trên CPU cùng seed; yêu cầu max |Δ dự đoán| ≤ 1e-6 và |Δ AUC| ≤ 1e-6; báo cả hai giá trị. Trên MPS chỉ đo và báo độ lệch. DL tối đa `repro_test.max_epochs` = 20 epoch (CLI chỉ được giảm, 1–20).
 
 ### 10.3 Artifact của mỗi run (`config.json` → `artifacts`)
 
@@ -284,8 +286,9 @@ Thư mục: `results/runs/<experiment>/<model>/<feature_set>/<preprocessing>/<va
 **Schema `metrics.json`** (`config.json` → `artifacts.metrics_schema`, phiên bản 1):
 - `eval_sets` **bắt buộc** có `clean_val`, `clean_test`, `test_original`; `val_original` là tùy chọn, chỉ để tham khảo. Mỗi tập ghi: `rows`, `label_counts`, `signal_ratio`, `index_digest`, `mask_sha256` (tập gốc ghi null) và `metrics` = {roc_auc, log_loss, brier, ece, accuracy_at_threshold, accuracy_at_0.5}.
 - **Quy tắc chỉ số:** metric của tập sạch tính trên `preds_split[clean_idx − split.start]`; tập gốc dùng toàn bộ `preds_split`.
-- `selection`: `selection_set = "clean_val"` (bắt buộc), metric early stopping, `best_epoch`/`best_iteration`, `threshold` = {value, source: "clean_val", objective, clean_val_accuracy}.
+- `selection`: `selection_set = "clean_val"` (bắt buộc), `early_stopping_metric` (`"clean_val roc_auc"` với LightGBM và DL bật early stopping; `"disabled"` với LR, RF và DL `early_stopping_off`), `checkpoint_rule` (`best_clean_val_auc` / `best_iteration_clean_val_auc` / `last_epoch` / `final_fit`, phải khớp với `early_stopping_metric`), `best_epoch`/`best_iteration`, `threshold` = {value, source: "clean_val", objective, clean_val_accuracy}.
 - Không dùng khóa mơ hồ kiểu `val_auc` / `test_auc`.
+- **Ngoại lệ cho run tuning (E2)** (`metrics_schema.tuning_exception`): run tuning không nhận chỉ số test (cổng runtime `RuntimeError` trong `eval_indices`, chạy trước khi tạo chỉ số test hay mở mặt nạ; không dùng `assert` vì `python -O` bỏ qua), nên `eval_sets` chỉ gồm `clean_val` (bắt buộc) và `val_original`; `clean_test`, `test_original` bị cấm; `preds.npz` chỉ có `preds_val`. `btl7.runner.validate_metrics` kiểm tra schema trước khi ghi `metrics.json` (có test).
 
 - Nhãn y_val, y_test và chỉ số dòng được lưu một lần trong `data/processed` (có sha256). Mỗi run lưu split digest và `subset_digest` (sha256 của chỉ số train đã sắp xếp).
 - **Ngoại lệ RF:** chỉ lưu mô hình khi n ≤ 100k hoặc khi run được chọn cho E10, vì file mô hình rất lớn. Các run khác tái tạo được từ config + seed; dự đoán vẫn lưu đầy đủ.
@@ -320,7 +323,7 @@ Thư mục: `results/runs/<experiment>/<model>/<feature_set>/<preprocessing>/<va
 - **Điều kiện đo:** chỉ trên máy M2; cắm sạc; đóng ứng dụng nặng; mỗi lần một job; 8 thread.
 - **`fit_seconds`:** `time.perf_counter` bao quanh phần fit, **có tính** đánh giá clean_val cho early stopping, **không tính** nạp dữ liệu và tiền xử lý (hai phần này đo riêng: `load_seconds`, `preprocess_seconds`). Với MPS, gọi `torch.mps.synchronize()` trước khi bắt đầu và trước khi dừng đồng hồ.
 - **`predict_seconds_per_100k`:** 1 lần warm-up + 5 lần lặp trên 100k dòng đầu của val gốc (chỉ để đo thời gian); báo median và IQR; DL dùng batch 65536.
-- **E1:** trong cùng tiến trình, 1 run warm-up ở n = 10k (không tính) rồi 3 run tính giờ ở n mục tiêu; báo median và min–max.
+- **E1:** trong cùng tiến trình, 1 run warm-up ở n = 10k (không tính; 10k dòng đầu của tập con đã sắp xếp, **resolve với n = 10k**, nên batch/epoch/patience theo quy tắc của 10k) rồi 3 run tính giờ ở n mục tiêu; báo median và min–max.
 - **RAM:** psutil lấy mẫu RSS mỗi 0,2 s; `peak_rss_gb` = max của các mẫu và `ru_maxrss`. Bộ nhớ MPS lấy bằng `torch.mps.driver_allocated_memory()` cùng nhịp. Do bộ nhớ hợp nhất, RSS và bộ nhớ MPS có thể chồng lấn; báo cả hai.
 - **Đường cong chi phí theo n:** từ các run E3 có host = M2 (median qua seed) và E1. Run chạy trên Colab không dùng cho phần chi phí.
 
@@ -352,11 +355,11 @@ Thư mục: `results/runs/<experiment>/<model>/<feature_set>/<preprocessing>/<va
 | Rủi ro | Giảm thiểu |
 |---|---|
 | RAM 8 GB | Memmap, nạp từng tập con, chạy tuần tự, giới hạn RF; dùng Colab cho n ≥ 3M |
-| MPS không tất định hoặc thiếu op | Dùng float32, fallback CPU, ghi lại độ lệch |
+| MPS không tất định hoặc thiếu op | Dùng float32, fallback CPU, ghi lại độ lệch. Đo ở GĐ2 (`results/env/repro_check_dl.json`, n = 10k, 20 epoch): MPS lặp 2 lần trùng khít; MPS so với CPU chọn checkpoint khác (epoch 12 so với 15), \|Δ AUC\| clean_val = 0,0007 (MLP) và 0,0011 (ResNet-MLP). Thiết bị được ghi trong mỗi run; mọi run DL local dùng cùng thiết bị (MPS) |
 | Thiếu thời gian | Pilot E1, điểm quyết định 25/10, thứ tự cắt giảm ở mục 11 |
 | Tuning không công bằng | Ngân sách và sampler cố định trong config; seed tuning riêng; công bố không gian tìm kiếm |
 | Môi trường Colab khác máy local | Ghim phiên bản (trừ `torch`: Colab dùng bản CUDA sẵn có, phiên bản được ghi lại); ghi `host`; so sánh AUC của một run 1M chạy ở cả hai nơi |
-| **Xung đột OpenMP (đã xác nhận ở GĐ0):** `torch` và `lightgbm` mỗi thư viện mang một `libomp` riêng; import `torch` rồi mới fit LightGBM trong cùng tiến trình gây segfault (exit 139) | **Quy tắc thiết kế:** mỗi run chạy trong một tiến trình riêng; `torch` chỉ được import trong module DL, `lightgbm` chỉ trong module ML; không module dùng chung nào import cả hai (có test). Phân tích lỗi đọc dự đoán đã lưu, không nạp lại mô hình |
+| **Xung đột OpenMP (GĐ0; đính chính ở GĐ2):** `torch` và `lightgbm` mỗi thư viện mang một `libomp` riêng. Probe GĐ2 (mỗi tổ hợp 3 lần, mỗi lần một tiến trình): import `lightgbm` rồi `torch` → huấn luyện torch 8 luồng segfault (−11), fit LightGBM vẫn OK; import `torch` rồi `lightgbm` → fit LightGBM segfault, torch OK; torch 1 luồng hoặc sklearn + torch: OK. **Không có thứ tự import nào an toàn cho cả hai** (kết luận GĐ0 "import lightgbm trước là an toàn" là sai) | **Quy tắc thiết kế:** không bao giờ nạp cả hai trong một tiến trình. Mỗi run một tiến trình con (`scripts/run_experiment.py`); `torch` chỉ import trong `models_dl`/`trainer`, `lightgbm` chỉ import bên trong `fit_lightgbm`; `runner` import lười theo họ mô hình; test LightGBM chạy trong subprocess, `conftest.py` làm phiên pytest thất bại nếu cả hai cùng được nạp (có test). Phân tích lỗi đọc dự đoán đã lưu, không nạp lại mô hình |
 | Kết luận Q2 bị khái quát quá mức | Nêu rõ high-level là hàm của low-level; dùng SUSY để lặp lại nếu kịp |
 | Số seed ít (3 ở n lớn) | Gắn nhãn thăm dò; báo riêng CI theo seed và CI theo dòng test |
 
@@ -377,6 +380,8 @@ Thư mục: `results/runs/<experiment>/<model>/<feature_set>/<preprocessing>/<va
 | 21/10 | Re-review GĐ1: mọi trường quyết định lựa chọn ghi rõ clean_val; khóa schema `metrics.json` (bắt buộc clean_val, clean_test, test_original); khóa schema 28 cột bằng `CANONICAL_FEATURES` + digest |
 | 21/10 | Review GĐ1: **phương án C được duyệt có điều kiện** và áp dụng (mục 4.1: clean_val so với train_pool; clean_test so với train_pool + val; mặt nạ cố định trước E2; báo cả clean_test và test gốc). Danh tính nguồn thành cổng HARD; audit lưu đủ số liệu dòng trùng; EDA tách QA toàn tập / EDA train-only; mô tả hash sửa cho đúng implementation |
 | 21/10 | Review vòng 2 (3 Medium): phân tích slope H2/H3/n\* dùng seed {0, 1, 2} với bootstrap theo trajectory seed; H3 đòi slope_MLP < 0 và hiệu slope < 0; H1 dùng t-test một phía + Holm step-down; H5 thu hẹp thành phát biểu tương đối (Hướng B), báo kèm các contrast có hướng; thêm test so `run_matrix.csv` với ma trận sinh lại |
+| 22/10 | GĐ2: (a) `logreg` không truyền `penalty` (deprecated từ scikit-learn 1.8; L2 là mặc định, ghi ở `penalty_note`); (b) run tuning E2 chỉ có clean_val + val_original (`metrics_schema.tuning_exception`), `preds.npz` chỉ có `preds_val`; (c) đính chính quy tắc OpenMP (mục 14): không thứ tự import nào an toàn, test LightGBM chạy trong subprocess, conftest chặn phiên pytest nạp cả hai; (d) kiểm thử tái lập DL trên dữ liệu thật giới hạn 20 epoch cho nhanh (đây là kiểm thử tái lập, không phải đánh giá hiệu năng; số epoch được ghi trong file kết quả); (e) runner kiểm tra `host_policy` của ma trận (E1 và n < 3M chỉ chạy trên M2) |
+| 22/10 | Review GĐ2 (R6): cổng E2 chuyển từ `assert` sang `RuntimeError`; warm-up E1 resolve với n = 10k; override fail-closed theo `experiment_overrides`; `metrics.json` ghi `early_stopping_metric = "disabled"` + `checkpoint_rule` khi không có early stopping; `repro_test.max_epochs = 20` |
 
 ## 16. Cấu trúc thư mục
 

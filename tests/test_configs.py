@@ -252,3 +252,10 @@ def _all_config_strings():
 def test_no_ambiguous_val_anywhere_in_configs():
     offenders = {p: s for p, s in _all_config_strings() if _bare_val(s) and p not in BARE_VAL_ALLOWED}
     assert offenders == {}, offenders
+
+
+@pytest.mark.parametrize("module, forbidden", [("btl7.trainer", "lightgbm"), ("btl7.models_ml", "lightgbm"),
+                                               ("btl7.models_ml", "torch"), ("btl7.metrics", "torch")])
+def test_family_modules_do_not_pull_the_other_library(module, forbidden):
+    code = f"import sys, {module}; sys.exit(1 if {forbidden!r} in sys.modules else 0)"
+    assert subprocess.run([sys.executable, "-c", code], cwd=ROOT).returncode == 0, (module, forbidden)

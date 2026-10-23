@@ -12,7 +12,7 @@ So sánh tree-based ML (LightGBM, Random Forest) với Deep Learning (MLP, ResNe
 |---|---|
 | GĐ0. Đặc tả, môi trường | Hoàn thành (review 3 vòng; C1 mở cho GĐ1–GĐ8) |
 | GĐ1. Dữ liệu | Nguồn đã xác minh; audit 0 HARD FAIL; phương án C đã chốt (clean_val/clean_test); đã sửa re-review (R5); **hoàn thành**, snapshot đã commit |
-| GĐ2. Code lõi + test | Chưa bắt đầu |
+| GĐ2. Code lõi + test | Code lõi, runner, 104 test, E0 smoke và kiểm thử tái lập xong; review R6 + R7 đã đóng; snapshot đã commit; E1 (pilot thời gian/RAM) chạy sau commit |
 | GĐ3. Tuning | Chưa bắt đầu |
 | GĐ4. Thực nghiệm Q1, Q2 | Chưa bắt đầu |
 | GĐ5. Ablation, probe, phân tích lỗi | Chưa bắt đầu |
@@ -33,7 +33,7 @@ make matrix     # sinh configs/run_matrix.csv từ configs/experiments/*.json
 
 Nếu `python3.12` không có trên PATH: `make env PYTHON=/đường/dẫn/python3.12`.
 
-**Lưu ý:** trên macOS, `torch` và `lightgbm` dùng hai bản OpenMP khác nhau. Không import cả hai rồi fit LightGBM trong cùng một tiến trình (gây segfault). Code của dự án chạy mỗi run trong một tiến trình riêng (xem PROJECT_SPEC mục 14).
+**Lưu ý:** trên macOS, `torch` và `lightgbm` mang hai bản OpenMP khác nhau. Trong một tiến trình đã nạp cả hai, thư viện được import **sau** bị segfault khi chạy đa luồng, với **mọi** thứ tự import. Vì vậy không bao giờ nạp cả hai trong cùng một tiến trình: mỗi run chạy trong một tiến trình con riêng, test LightGBM chạy trong subprocess (xem PROJECT_SPEC mục 14).
 
 ## Tái lập kết quả
 
@@ -43,11 +43,21 @@ make audit   # kiểm tra dữ liệu và leakage -> results/data_audit/
 make eda     # chạy notebooks/01_eda.ipynb -> results/figures/eda_*, results/tables/eda_*
 ```
 
-Các lệnh chạy thực nghiệm và sinh bảng/hình sẽ được bổ sung theo từng giai đoạn.
+Chạy thực nghiệm (GĐ2; mỗi run một tiến trình con `python -I`, ghi `results/runs/...` và `results/manifest.csv`):
+
+```bash
+make smoke   # E0: 5 mô hình × n ∈ {1k, 10k} (không chính thức, chạy được khi code chưa commit)
+make repro   # kiểm thử tái lập CPU (mục 10.2) -> results/env/repro_check_{dl,lightgbm}.json
+make pilot   # E1: đo thời gian và RAM (chính thức: cần code sạch)
+.venv/bin/python -I scripts/run_experiment.py --run-id E0/mlp/all/standard/default/n1000/seed0   # một run
+.venv/bin/python -I scripts/run_experiment.py --experiment E3 --models lightgbm --max-n 100000    # lọc
+```
+
+Các lệnh sinh bảng/hình sẽ được bổ sung theo từng giai đoạn.
 
 ## Cấu trúc thư mục
 
-Hiện có (GĐ0):
+Hiện có (đến GĐ2):
 
 ```
 Chu_de_BTL.pdf      đề bài
@@ -56,12 +66,15 @@ config.json         cấu hình toàn cục và các protocol
 configs/models/     cấu hình + không gian tuning của 6 mô hình
 configs/experiments/ định nghĩa thực nghiệm E0–E9
 configs/run_matrix.csv  ma trận run sinh tự động
-btl7/               gói Python (config.py, repro.py, analysis.py, data.py)
-scripts/            env_check.py, build_run_matrix.py, download_data.py, prepare_data.py, check_leakage.py
-tests/              test_configs.py, test_repro.py, test_analysis.py, test_data.py
+btl7/               gói Python (config, repro, analysis, data, metrics, preprocessing, tuning,
+                    models_ml, models_dl, trainer, runner)
+scripts/            env_check.py, build_run_matrix.py, download_data.py, prepare_data.py, check_leakage.py,
+                    run_experiment.py, repro_check.py
+tests/              test_configs, test_repro, test_analysis, test_data, test_metrics, test_preprocessing_tuning,
+                    test_models_ml (+ lightgbm_cases.py chạy trong subprocess), test_models_dl, test_runner
 data/DATA_CARD.md   mô tả dữ liệu, toàn vẹn, kết quả audit, dòng trùng
 notebooks/01_eda.ipynb  EDA (đã chạy)
-results/            data_audit/, figures/eda_*, tables/eda_*
+results/            data_audit/, figures/eda_*, tables/eda_*, env/repro_check_*.json, runs/E0/, manifest.csv
 docs/               EXPERIMENT_LOG.md
 ```
 

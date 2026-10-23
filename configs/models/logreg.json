@@ -5,7 +5,7 @@
   "default_preprocessing": "standard",
   "limits": {"n_max": 10000000},
   "fixed": {
-    "penalty": "l2",
+    "penalty_note": "L2 la mac dinh; khong truyen 'penalty' vi tham so nay deprecated tu scikit-learn 1.8",
     "solver": "lbfgs",
     "max_iter": 1000,
     "tol": 0.0001,

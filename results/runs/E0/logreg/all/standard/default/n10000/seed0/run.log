@@ -1,0 +1,2 @@
+2026-10-22 14:37:10,032 INFO run E0/logreg/all/standard/default/n10000/seed0 | hash 05473ff433e4 | git 9763aabab1044fb3fc0375436f79f5bb08bd2319 dirty=True
+2026-10-22 14:37:12,056 INFO xong: clean_val AUC 0.68373 | clean_test AUC 0.68277 | fit 0.1s
