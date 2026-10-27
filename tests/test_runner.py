@@ -261,7 +261,8 @@ def _recording_train_dl(monkeypatch, warmup_sleep=0.0):
         rng = np.random.default_rng(len(calls))
         return FittedModel(lambda Z: rng.uniform(size=len(Z)).astype(np.float32),
                            {"best_epoch": 1, "epochs_run": 1, "early_stopping_enabled": True,
-                            "checkpoint_rule": "best_clean_val_auc"}, lambda d: [])
+                            "checkpoint_rule": "best_clean_val_auc", "determinism": {"device": device.type}},
+                           lambda d: [])
 
     monkeypatch.setattr(trainer, "train_dl", fake_train_dl)
     return calls
@@ -304,14 +305,15 @@ def test_e1_warmup_uses_rules_of_warmup_n(monkeypatch, tmp_path):
 
     calls = _recording_train_dl(monkeypatch)
     monkeypatch.setattr(runner, "detect_host", lambda: "local_m2")      # R7-L1: van chay check_host_allowed
-    monkeypatch.setattr(runner, "check_run_allowed", lambda state, official: None)   # tree dang ban; cong da co test rieng
-    monkeypatch.setattr(runner, "run_dir_for", lambda r: tmp_path)
+    clean = {"git_head": "c" * 40, "git_dirty": False, "git_dirty_files": [], "git_diff_sha256": None, "code_paths": []}
+    monkeypatch.setattr(runner, "git_code_state", lambda root, paths: clean)   # tree dang ban; cong da co test rieng
+    monkeypatch.setattr(runner, "run_dir_for", lambda r: tmp_path / "run")
     res = runner.execute("E1/mlp/all/standard/default/n1000000/seed0")
     assert res["status"] == "ok"
     assert calls[0] == {"n": 10_000, "rows": 10_000, "pid": os.getpid(), **WARM}
     assert len(calls) == 4 and all(c == {"n": 1_000_000, "rows": 1_000_000, "pid": os.getpid(), **TARGET}
                                    for c in calls[1:])
-    m = json.loads((tmp_path / "metrics.json").read_text())
+    m = json.loads((tmp_path / "run" / "metrics.json").read_text())
     assert len(m["cost"]["fit_seconds"]) == 3 and m["cost"]["benchmark_protocol"] == {"warmup_n": 10000,
                                                                                        "timed_repeats": 3}
 
@@ -325,3 +327,41 @@ def test_repro_check_rejects_more_than_configured_epochs():
                              timeout=60)
         assert out.returncode == 2 and "--max-epochs phai trong [1, 20]" in out.stderr
         assert not out.stdout
+
+
+CLEAN_STATE = {"git_head": "c" * 40, "git_dirty": False, "git_dirty_files": [], "git_diff_sha256": None,
+               "code_paths": []}
+
+
+def test_legacy_dir_is_kept_when_code_state_clean(monkeypatch, tmp_path):
+    """R9-H1/H2: code sach, thu muc cuoi co metrics.json nhung khong co complete.json (legacy) -> dung, khong xoa."""
+    legacy = tmp_path / "run"
+    legacy.mkdir()
+    (legacy / "metrics.json").write_text('{"config_hash": "goc"}')
+    monkeypatch.setattr(runner, "git_code_state", lambda root, paths: CLEAN_STATE)
+    monkeypatch.setattr(runner, "detect_host", lambda: "local_m2")
+    monkeypatch.setattr(runner, "run_dir_for", lambda r: legacy)
+    with pytest.raises(RuntimeError, match="legacy"):
+        runner.execute("E1/lightgbm/all/none/default/n100000/seed0")
+    assert (legacy / "metrics.json").read_text() == '{"config_hash": "goc"}' and len(list(legacy.iterdir())) == 1
+
+
+@pytest.mark.skipif(not all((PROCESSED / f).exists() for f in ("X.npy", "y.npy", "perm_seed0.npy", "checksums.json",
+                                                                 "clean_val_idx.npy", "clean_test_idx.npy")),
+                    reason="du lieu that chua duoc chuan bi (data/processed)")
+def test_stale_inprogress_dir_is_rerun(monkeypatch, tmp_path):
+    """R9-H1 cua so 2: bi ngat sau khi ghi metrics.json nhung truoc complete.json -> chi con .inprogress; lan chay
+    lai xoa ban do dang, chay lai va promote thu muc cuoi hop le."""
+    from btl7.artifacts import validate_run
+
+    _recording_train_dl(monkeypatch)
+    monkeypatch.setattr(runner, "detect_host", lambda: "local_m2")
+    final = tmp_path / "run"
+    monkeypatch.setattr(runner, "run_dir_for", lambda r: final)
+    stale = tmp_path / ".run.inprogress"
+    stale.mkdir()
+    (stale / "metrics.json").write_text('{"do_dang": true}')
+    rid = "E0/mlp/all/standard/default/n1000/seed0"
+    assert runner.execute(rid)["status"] == "ok"
+    assert not stale.exists() and validate_run(final, rid, PROJECT) is None
+    assert runner.execute(rid)["status"] == "skipped"

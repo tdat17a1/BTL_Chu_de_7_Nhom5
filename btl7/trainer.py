@@ -6,6 +6,7 @@ Early stopping va checkpoint theo AUC tren clean_val. Chi module DL duoc import 
 from __future__ import annotations
 
 import math
+import os
 import time
 
 import numpy as np
@@ -29,6 +30,8 @@ def rule_value(rules: list[dict], n: int, key: str):
 
 def pick_device(preference: list[str]) -> torch.device:
     for name in preference:
+        if name == "cuda" and torch.cuda.is_available():
+            return torch.device("cuda")
         if name == "mps" and torch.backends.mps.is_available():
             return torch.device("mps")
         if name == "cpu":
@@ -38,15 +41,36 @@ def pick_device(preference: list[str]) -> torch.device:
 
 def seed_torch(seed: int, device: torch.device, threads: int) -> dict:
     """Dat seed va che do tat dinh theo config.json -> determinism; tra ve cac co da dat."""
+    if device.type == "cuda":                                        # kiem TRUOC moi lenh seed/CUDA (review R8-L1)
+        from btl7.config import load_project_config
+        want = load_project_config()["determinism"]["torch_cuda"]["CUBLAS_WORKSPACE_CONFIG"]
+        if os.environ.get("CUBLAS_WORKSPACE_CONFIG") != want:
+            raise RuntimeError(f"CUDA can CUBLAS_WORKSPACE_CONFIG={want} (config.json -> determinism.torch_cuda), "
+                               f"dang la {os.environ.get('CUBLAS_WORKSPACE_CONFIG')!r}")
     torch.manual_seed(seed)
     torch.set_num_threads(threads)
+    flags = {}
     if device.type == "mps":
         torch.mps.manual_seed(seed)
         torch.use_deterministic_algorithms(True, warn_only=True)
+    elif device.type == "cuda":
+        torch.cuda.manual_seed_all(seed)
+        torch.backends.cudnn.deterministic, torch.backends.cudnn.benchmark = True, False
+        torch.use_deterministic_algorithms(True)
+        flags = {"cudnn_deterministic": True, "cudnn_benchmark": False,
+                 "CUBLAS_WORKSPACE_CONFIG": os.environ["CUBLAS_WORKSPACE_CONFIG"], "gpu": torch.cuda.get_device_name()}
     else:
         torch.use_deterministic_algorithms(True)
     return {"torch_seed": seed, "device": device.type, "num_threads": threads,
-            "use_deterministic_algorithms": True, "warn_only": device.type == "mps"}
+            "use_deterministic_algorithms": True, "warn_only": device.type == "mps", **flags}
+
+
+def synchronize(device: torch.device) -> None:
+    """Cho GPU chay xong truoc khi doc dong ho (benchmark.mps_sync)."""
+    if device.type == "mps":
+        torch.mps.synchronize()
+    elif device.type == "cuda":
+        torch.cuda.synchronize()
 
 
 def make_optimizer(params, name: str, lr: float, weight_decay: float, fixed: dict):
@@ -136,8 +160,7 @@ def train_dl(name: str, hp: dict, fixed: dict, training: dict, X: np.ndarray, y:
         chosen = best["epoch"]
     else:
         chosen = log[-1]["epoch"]                            # tat early stopping: lay epoch cuoi
-    if device.type == "mps":
-        torch.mps.synchronize()
+    synchronize(device)
 
     def save(d):
         torch.save(model.state_dict(), d / "model.pt")

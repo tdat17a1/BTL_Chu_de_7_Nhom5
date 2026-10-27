@@ -219,3 +219,91 @@ make test                                    # 104 passed
 BTL7_HOST=colab .venv/bin/python -m pytest -q   # 104 passed
 python -I scripts/run_experiment.py --run-id E0/{logreg,mlp}/all/standard/default/n1000/seed0   # chạy lại: metric trùng khít
 ```
+
+## 23/10/2026 — GĐ2: Snapshot `c3b2bf1`, E1 pilot thời gian và RAM
+
+Reviewer xác nhận đóng R7-L1. Commit `c3b2bf1`; `git_code_state` → `git_dirty = False`, `dirty_files = []`.
+
+```bash
+make pilot                        # 14:38:28 -> 17:26:05 (2 giờ 48 phút); 11/11 run ok, 0 lỗi; exit 0
+python -I scripts/summarize_e1.py # -> results/tables/e1_pilot.csv
+```
+Mọi run: `host = local_m2`, `git_head = c3b2bf1`, `git_dirty = False`. HP mặc định, seed 0, F_all. Điều kiện đo: swap của máy dùng khoảng 4,2–4,8 GB trong suốt E1 (ứng dụng khác đang mở), nên thời gian ở 3M có thể bị nhiễu.
+
+| Mô hình | n | fit median (min–max), s | dự đoán, s/100k | RSS đỉnh, GB | MPS đỉnh, GB | best / đã chạy / tối đa | AUC clean_test |
+|---|---|---|---|---|---|---|---|
+| LightGBM | 100k | 19,3 (19,3–19,5) | 0,64 | 1,24 | — | vòng 246 | 0,8164 |
+| LightGBM | 1M | 151,8 (131,9–152,8) | 3,17 | 1,14 | — | vòng 1818 | 0,8380 |
+| LightGBM | 3M | 667,7 (608,6–678,3) | 8,68 | 1,47 | — | vòng 4069 (giới hạn 5000) | 0,8466 |
+| RF | 100k | 7,1 (6,7–7,6) | 0,29 | 1,59 | — | 200 cây | 0,7919 |
+| RF | 1M | 110,0 (108,3–111,4) | 0,50 | 2,66 | — | 200 cây | 0,8089 |
+| MLP | 100k | 64,4 (64,2–65,4) | 0,22 | 1,52 | 1,34 | 15 / 35 / 200 | 0,8116 |
+| MLP | 1M | 271,6 (270,1–315,5) | 0,14 | 2,10 | 1,34 | 33 / 43 / 100 | 0,8506 |
+| MLP | 3M | 622,7 (525,3–667,0) | 0,19 | 2,64 | 1,34 | **30 / 30 / 30** | 0,8627 |
+| ResNet-MLP | 100k | 88,3 (87,5–94,0) | 0,27 | 1,90 | 1,26 | 15 / 35 / 200 | 0,8192 |
+| ResNet-MLP | 1M | 406,0 (395,6–421,9) | 0,21 | 2,17 | 1,26 | 29 / 39 / 100 | 0,8535 |
+| ResNet-MLP | 3M | 759,0 (684,3–837,2) | 0,20 | 2,68 | 1,25 | **30 / 30 / 30** | 0,8674 |
+
+**Nhận xét (chỉ từ số đo trên):** (1) MLP và ResNet-MLP ở 3M có best epoch = `max_epochs` = 30, tức vẫn cải thiện khi bị dừng bởi giới hạn số epoch; LightGBM 3M dừng ở vòng 4069, gần `num_boost_round_max` = 5000. (2) RSS đỉnh lớn nhất 2,68 GB (ResNet-MLP 3M), dưới ngân sách 6 GB. (3) Độ lệch thời gian giữa 3 lần đo ở 3M tới 27% (MLP), 22% (ResNet-MLP). Số liệu chỉ để ra điểm quyết định, không dùng cho kết luận Q1.
+
+## 26/10/2026 — Điểm quyết định sau E1
+
+Người dùng chọn **(a)**: giữ nguyên `max_epochs` = 30 (DL, n > 1M) và `num_boost_round_max` = 5000 (LightGBM). Cùng với đó: giữ n_max = 10M, không cắt giảm. Ghi vào PROJECT_SPEC mục 11 và 15. Hệ quả: Q1 trình bày là so sánh dưới ngân sách huấn luyện cố định; bảng E3/E4 báo kèm số run bị giới hạn ràng buộc. Không có config nào thay đổi.
+
+## 26/10/2026 — Chuẩn bị chạy E2 trên Colab (phương án 2)
+
+Người dùng chọn chạy toàn bộ E2 trên Colab. Phát hiện khi chuẩn bị: `compute.local_device_preference = [mps, cpu]` và trainer không có nhánh CUDA, nên trên Colab DL sẽ chạy bằng CPU (ảnh hưởng cả phương án C cho n ≥ 3M). Thay đổi: hỗ trợ CUDA (seed, tất định, `CUBLAS_WORKSPACE_CONFIG`, đồng bộ khi đo giờ, `peak_cuda_max_allocated_gb`); `host_policy` E2 = local_or_colab (168 dòng ma trận, các thực nghiệm khác không đổi); `assert_single_host`; `--sync-dir`; `scripts/merge_results.py`, `scripts/verify_processed.py`; `results/data_audit/processed_checksums.json` (bản sao `data/processed/checksums.json`); `notebooks/colab_e2.ipynb`.
+
+```bash
+make matrix                                   # 803 run; chỉ host_policy của 168 dòng E2 đổi
+python -I scripts/verify_processed.py         # local: PASS (12 file)
+make test                                     # 110 passed
+python -I scripts/run_experiment.py --run-id E0/{mlp/all/standard,lightgbm/all/none}/default/n1000/seed0
+```
+Hai run E0 chạy lại (config_hash đổi vì `determinism.torch_cuda`): metric trùng khít lần trước (max |Δ| = 0), best epoch/iteration không đổi, DL vẫn chạy trên MPS. Chưa chạy gì trên Colab.
+
+## 26/10/2026 — Sửa theo review R8 (Colab E2)
+
+Người dùng báo Colab chạy Python 3.13.16 → notebook dùng venv Python 3.12 + đúng `requirements.txt` (torch 2.14.1 CUDA).
+
+```bash
+make matrix                                   # E2: host_policy = colab_only (168 dòng)
+make test                                     # 133 passed
+python -I scripts/verify_processed.py         # PASS
+python -I scripts/run_experiment.py --run-id E0/{mlp/all/standard,lightgbm/all/none}/default/n1000/seed0   # ok, rồi skipped
+```
+Hai run E0 cũ được chuyển ra scratchpad trước khi chạy lại (runner không tự xóa run có `metrics.json`). Metric mới trùng khít bản cũ. Một lần thử chạy lại E1 trên code bẩn bị cổng code sạch chặn (dòng `error` trong manifest); thư mục E1 không bị đụng tới.
+
+## 26/10/2026 — Sửa theo re-review R9
+
+```bash
+python -I scripts/grandfather_legacy.py --experiment E1 --git-head c3b2bf1089149c2fb0d2e03a7f2fc6001e6d3a9b   # ghim 11 run
+python -I scripts/check_complete.py --experiment E1      # 11/11 hop le
+make test                                                # 145 passed
+python -I scripts/run_experiment.py --run-id E0/{mlp/all/standard,lightgbm/all/none}/default/n1000/seed0      # skipped
+```
+Không có run nào được chạy lại; E1 không bị sửa.
+
+## 27/10/2026 — Sửa theo re-review R10 (trước commit)
+
+```bash
+# snapshot dung theo noi dung Git se commit (git ls-files --cached --others --exclude-standard)
+pytest -q   # truoc sua: 1 failed, 141 passed, 3 skipped; sau sua: 161 passed, 4 skipped
+make test   # workspace day du: 165 passed
+python -I scripts/check_complete.py --experiment E1                                   # 11/11
+python -I scripts/run_experiment.py --run-id E0/{mlp/all/standard,lightgbm/all/none}/default/n1000/seed0   # ok, roi skipped
+```
+Hai run E0 (hợp đồng R8, thiếu `fingerprint_version`) được chuyển ra scratchpad và chạy lại; metric trùng khít.
+
+## 27/10/2026 — Sao lưu E1 và sửa theo re-review R11
+
+Tạo `E1_artifact_store.zip` (scratchpad của phiên): 27 file lớn E1 (`preds.npz`, `model.*`, `preprocessor.joblib`), 224 MB, lưu nguyên (zip `-0`), kèm `results/runs/E1_artifact_store_sha256.txt`; `unzip -t` không lỗi; giải nén thử 27/27 khớp SHA256. Upload lên `MyDrive/btl7/artifact_store/` do người dùng làm; **chưa xác nhận**.
+
+```bash
+make test                                                # 173 passed
+# snapshot dung noi dung Git: 169 passed, 4 skipped
+python -I scripts/check_complete.py --experiment E1      # 11/11
+python -I scripts/run_experiment.py --run-id E0/{mlp/all/standard,lightgbm/all/none}/default/n1000/seed0   # skipped
+```
+
+27/10/2026: người dùng báo đã upload `E1_artifact_store.zip` lên `MyDrive/btl7/artifact_store/`. Chưa đối chiếu SHA256 của bản trên Drive (bản local đã kiểm 27/27); đối chiếu khi phục hồi bằng `results/runs/E1_artifact_store_sha256.txt` trong zip.

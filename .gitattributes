@@ -1,0 +1,2 @@
+# CSV do module csv cua Python ghi xuong dong CRLF (RFC 4180): khong coi CR cuoi dong la loi whitespace
+*.csv whitespace=cr-at-eol

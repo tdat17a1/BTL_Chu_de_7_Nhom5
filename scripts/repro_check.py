@@ -2,11 +2,13 @@
 
 Dung: python -I scripts/repro_check.py dl | lightgbm      (moi ho mot tien trinh, muc 14)
 dl      : MLP va ResNet-MLP, n = 10000, seed 0, HP mac dinh; CPU lap 2 lan (yeu cau |d pred|, |d AUC| <= 1e-6),
-          MPS lap 2 lan va so voi CPU (chi do, bao cao). So epoch toi da = determinism.repro_test.max_epochs (20);
+          CUDA (neu co) lap 2 lan: cong nhu CPU (nguong + cung best epoch); MPS lap 2 lan va <gpu>_vs_cpu: chi
+          bao cao. So epoch toi da = determinism.repro_test.max_epochs (20);
           --max-epochs chi duoc giam (1..20) de chay nhanh;
           day la kiem thu tai lap, khong phai danh gia hieu nang.
 lightgbm: LightGBM, n = 10000, seed 0, HP mac dinh; lap 2 lan tren CPU.
-Ket qua: results/env/repro_check_<ho>.json; thoat 1 neu CPU khong dat nguong.
+Ket qua: results/env/repro_check_<ho>[_<host>].json (host khac local_m2 ghi them hau to, vd. _colab); thoat 1 neu
+`gate` co ly do FAIL (CPU hoac CUDA vuot nguong / khac checkpoint, LightGBM khac best_iteration, Colab DL thieu CUDA).
 """
 
 import argparse
@@ -51,7 +53,8 @@ def check_dl(project, models, max_epochs):
         fixed = {**cfg["fixed"], "init": cfg["architecture"].get("init", "pytorch_default")}
         threads = project["determinism"]["torch_cpu"]["num_threads"]
         runs = {}
-        devices = ["cpu"] + (["mps"] if torch.backends.mps.is_available() else [])
+        devices = (["cpu"] + (["mps"] if torch.backends.mps.is_available() else [])
+                   + (["cuda"] if torch.cuda.is_available() else []))
         for dev in devices:
             for rep in (1, 2):
                 fm = train_dl(name, dict(cfg["defaults"]), fixed, training, X_tr, y_tr, X_cv, y_cv, seed=SEED, n=N,
@@ -60,9 +63,9 @@ def check_dl(project, models, max_epochs):
         res = {"cpu_vs_cpu": compare(runs["cpu_1"][0], runs["cpu_2"][0], y_cv),
                "best_epoch": {k: v[1] for k, v in runs.items()},
                "clean_val_auc": {k: roc_auc(y_cv, v[0]) for k, v in runs.items()}}
-        if "mps" in devices:
-            res["mps_vs_mps"] = compare(runs["mps_1"][0], runs["mps_2"][0], y_cv)
-            res["mps_vs_cpu"] = compare(runs["mps_1"][0], runs["cpu_1"][0], y_cv)
+        for dev in devices[1:]:                                      # cuda_vs_cuda la cong (gate); mps_vs_mps, *_vs_cpu chi bao cao
+            res[f"{dev}_vs_{dev}"] = compare(runs[f"{dev}_1"][0], runs[f"{dev}_2"][0], y_cv)
+            res[f"{dev}_vs_cpu"] = compare(runs[f"{dev}_1"][0], runs["cpu_1"][0], y_cv)
         out[name] = res
     return out
 
@@ -81,6 +84,34 @@ def check_lightgbm(project, models):
                          "clean_val_auc": [roc_auc(y_cv, p) for p in preds]}}
 
 
+HARD_DEVICES = ("cpu", "cuda")      # PROJECT_SPEC muc 10.2: CPU, CUDA la cong; MPS khong dam bao tat dinh -> chi bao cao
+
+
+def gate(results: dict, tol: dict, family: str, host: str) -> list[str]:
+    """Danh sach ly do FAIL (rong = dat), theo PROJECT_SPEC muc 10.2 (review R9-M1):
+    - CPU va CUDA lap 2 lan: |d pred|, |d AUC| trong nguong VA cung checkpoint (best epoch DL / best_iteration LightGBM);
+    - MPS lap 2 lan va <gpu>_vs_cpu: chi bao cao (khong lam FAIL);
+    - tren Colab, DL bat buoc co cuda_vs_cuda."""
+    fails = []
+    within = lambda c: c["max_abs_pred_diff"] <= tol["max_abs_pred_diff"] and c["abs_auc_diff"] <= tol["max_abs_auc_diff"]
+    for model, r in results.items():
+        for dev in HARD_DEVICES:
+            key = f"{dev}_vs_{dev}"
+            if key not in r:
+                continue
+            if not within(r[key]):
+                fails.append(f"{model}: {key} vuot nguong")
+            if family == "dl" and r["best_epoch"][f"{dev}_1"] != r["best_epoch"][f"{dev}_2"]:
+                fails.append(f"{model}: {dev} best epoch khac nhau giua 2 lan")
+        if family == "lightgbm" and len(set(r["best_iteration"])) != 1:
+            fails.append(f"{model}: best_iteration khac nhau giua 2 lan: {r['best_iteration']}")
+        if "cpu_vs_cpu" not in r:
+            fails.append(f"{model}: thieu cpu_vs_cpu")
+        if family == "dl" and host == "colab" and "cuda_vs_cuda" not in r:
+            fails.append(f"{model}: tren Colab can CUDA nhung khong co")
+    return fails
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("family", choices=["dl", "lightgbm"])
@@ -91,12 +122,22 @@ def main() -> int:
     args = ap.parse_args()
     if not 1 <= args.max_epochs <= tol["max_epochs"]:                 # kiem tra truoc khi nap du lieu/huan luyen
         ap.error(f"--max-epochs phai trong [1, {tol['max_epochs']}], nhan {args.max_epochs}")
+    from btl7.repro import runtime_fingerprint
+    from btl7.runner import detect_host
+    host = detect_host()
+    if args.family == "dl" and host == "colab":
+        import torch
+        if not torch.cuda.is_available():                            # kiem truoc khi nap du lieu / huan luyen
+            print("FAIL: tren Colab can CUDA (torch.cuda.is_available() = False)")
+            return 1
     res = check_dl(project, models, args.max_epochs) if args.family == "dl" else check_lightgbm(project, models)
-    ok = all(r["cpu_vs_cpu"]["max_abs_pred_diff"] <= tol["max_abs_pred_diff"]
-             and r["cpu_vs_cpu"]["abs_auc_diff"] <= tol["max_abs_auc_diff"] for r in res.values())
-    report = {"n": N, "seed": SEED, "eval_set": "clean_val", "tolerance": tol, "passed": ok, "results": res,
+    fails = gate(res, tol, args.family, host)
+    ok = not fails
+    device = "cuda" if args.family == "dl" and host == "colab" else None
+    report = {"n": N, "seed": SEED, "eval_set": "clean_val", "tolerance": tol, "passed": ok, "fails": fails,
+              "results": res, "host": host, "runtime": runtime_fingerprint(device),
               **({"max_epochs": args.max_epochs} if args.family == "dl" else {})}
-    out = ROOT / project["paths"]["env_dir"] / f"repro_check_{args.family}.json"
+    out = ROOT / project["paths"]["env_dir"] / f"repro_check_{args.family}{'' if host == 'local_m2' else '_' + host}.json"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(report, indent=2))
     print(json.dumps(report, indent=2))

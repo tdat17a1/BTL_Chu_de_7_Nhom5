@@ -46,3 +46,4 @@ repro:
 # E1 official: can code sach (git commit truoc)
 pilot:
 	$(PY) -I scripts/run_experiment.py --experiment E1
+	$(PY) -I scripts/summarize_e1.py

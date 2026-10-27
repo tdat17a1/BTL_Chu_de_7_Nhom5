@@ -18,6 +18,7 @@ from pathlib import Path
 
 import numpy as np
 
+from btl7.artifacts import MANIFEST_COLUMNS, group_fingerprints, validate_run, write_completion
 from btl7.config import (
     ROOT, config_hash, feature_schema_digest, load_all_experiments, load_all_model_configs,
     load_project_config, resolve_feature_set,
@@ -25,11 +26,11 @@ from btl7.config import (
 from btl7.data import feature_indices, load_processed, sha256_file, subset_digest, train_indices
 from btl7.metrics import choose_threshold, eval_metrics, roc_auc
 from btl7.preprocessing import fit_transform_sets
-from btl7.repro import PeakMemory, check_run_allowed, environment_snapshot, git_code_state, set_seeds
+from btl7.repro import (
+    PeakMemory, check_run_allowed, environment_snapshot, git_code_state, runtime_fingerprint, set_seeds,
+)
 from btl7.tuning import anchor_for, trial_configs
 
-MANIFEST_COLUMNS = ["run_id", "experiment", "model", "status", "config_hash", "git_head", "git_dirty", "host",
-                    "started_utc", "seconds", "error"]
 FORBIDDEN_KEYS = {"val_auc", "test_auc", "val_loss", "test_loss", "val_accuracy", "test_accuracy"}
 
 
@@ -65,13 +66,15 @@ def tuned_hp(model: str, feature_set: str, anchor: int) -> dict:
 
 
 def detect_host() -> str:
-    if os.environ.get("BTL7_HOST"):
-        return os.environ["BTL7_HOST"]
-    if "COLAB_RELEASE_TAG" in os.environ or "COLAB_GPU" in os.environ:
-        return "colab"
+    """Host tu dau hieu runtime that, KHONG tu bien moi truong tuy y (review R8-H1).
+    local_m2: macOS arm64. colab: Linux + /content + (bien COLAB_RELEASE_TAG hoac goi google.colab cua runtime)."""
     if platform.system() == "Darwin" and platform.machine() == "arm64":
         return "local_m2"
-    return platform.node()
+    if platform.system() == "Linux" and Path("/content").is_dir():
+        colab_pkg = any(Path("/usr/local/lib").glob("python3*/dist-packages/google/colab"))
+        if os.environ.get("COLAB_RELEASE_TAG") or colab_pkg:
+            return "colab"
+    return f"unknown:{platform.node()}"
 
 
 def is_tuning(row: dict, project: dict | None = None) -> bool:
@@ -113,9 +116,18 @@ def validate_metrics(m: dict, project: dict, tuning: bool) -> None:
     walk(m)
 
 
+def check_dl_device(host: str, device: str, project: dict) -> None:
+    """DL phai chay dung thiet bi cua host (compute.required_dl_device); khong am tham roi ve CPU."""
+    need = project["compute"]["required_dl_device"].get(host)
+    if need and device != need:
+        raise RuntimeError(f"DL tren host {host} can thiet bi {need}, dang co {device}")
+
+
 def check_host_allowed(policy: str, host: str) -> None:
-    """host_policy trong ma tran: local / local_m2_only chi chay tren M2; local_or_colab (n >= 3M) them Colab."""
-    allowed = {"local": {"local_m2"}, "local_m2_only": {"local_m2"}, "local_or_colab": {"local_m2", "colab"}}[policy]
+    """host_policy trong ma tran: local / local_m2_only chi chay tren M2; local_or_colab (n >= 3M) them Colab;
+    colab_only (E2) chi Colab."""
+    allowed = {"local": {"local_m2"}, "local_m2_only": {"local_m2"}, "local_or_colab": {"local_m2", "colab"},
+               "colab_only": {"colab"}}[policy]
     if host not in allowed:
         raise RuntimeError(f"host {host} khong duoc phep cho host_policy={policy}")
 
@@ -234,25 +246,35 @@ def fit_model(r: dict, X_tr, y_tr, X_sel, y_sel, project: dict):
         cfg = load_all_model_configs()[r["model"]]
         return FITTERS[r["model"]](hp=r["hp"], cfg={**cfg, "fixed": r["fixed"]}, X=X_tr, y=y_tr, seed=r["seed"],
                                    n=r["n"], X_val=X_sel, y_val=y_sel)
-    from btl7.trainer import pick_device, train_dl
-    device = pick_device(project["compute"]["local_device_preference"])
+    from btl7.trainer import train_dl
+    device = _device(project)
     return train_dl(r["model"], r["hp"], r["fixed"], r["training"], X_tr, y_tr, X_sel, y_sel, seed=r["seed"],
                     n=r["n"], device=device, threads=project["determinism"]["torch_cpu"]["num_threads"],
                     instrumentation=tuple(r["instrumentation"]))
 
 
-def _mps_memory_fn(r: dict):
+def _device(project: dict):
+    from btl7.trainer import pick_device
+    return pick_device(project["compute"]["device_preference"])
+
+
+def _device_memory_fn(r: dict, project: dict):
+    """(loai, ham doc bo nho thiet bi) cho DL: MPS driver memory hoac CUDA max allocated; ML -> (None, None)."""
     if r["family"] != "dl":
-        return None
+        return None, None
     import torch
-    return torch.mps.driver_allocated_memory if torch.backends.mps.is_available() else None
+    kind = _device(project).type
+    if kind == "mps":
+        return "mps", torch.mps.driver_allocated_memory
+    if kind == "cuda":
+        return "cuda", torch.cuda.max_memory_allocated
+    return None, None
 
 
 def _timed_fit(r, X_tr, y_tr, X_sel, y_sel, project):
     if r["family"] == "dl":
-        import torch
-        if torch.backends.mps.is_available():
-            torch.mps.synchronize()
+        from btl7.trainer import synchronize
+        synchronize(_device(project))
     t0 = time.perf_counter()
     fitted = fit_model(r, X_tr, y_tr, X_sel, y_sel, project)        # trainer dong bo MPS truoc khi tra ve
     return fitted, time.perf_counter() - t0
@@ -272,20 +294,60 @@ def fit_with_protocol(r, X_tr, y_tr, X_sel, y_sel, project, bench):
     return fitted, fit_times
 
 
+def existing_run_action(out: Path, run_id: str, project: dict, cfg_hash: str, expected_git_head) -> str:
+    """'absent' (chua co, chay) | 'skip' (da hoan tat, hop le, cung config_hash, run chinh thuc cung commit dang chay);
+    moi truong hop khac -> RuntimeError, khong ghi de (review R9-H1/H2, R10-H1)."""
+    if not out.exists():
+        return "absent"
+    if not (out / "complete.json").exists():
+        # Run moi khong bao gio de thu muc cuoi do dang (ghi o .inprogress roi rename), nen thu muc cuoi khong co
+        # complete.json la run legacy (truoc hop dong nay, vd. E0/E1): giu nguyen, khong xoa.
+        raise RuntimeError(f"{out} khong co complete.json (run legacy truoc hop dong complete.json); khong xoa, "
+                           f"can xu ly tay (E1: configs/legacy/E1.json)")
+    reason = validate_run(out, run_id, project, expected_git_head)
+    if reason:
+        raise RuntimeError(f"{out} da hoan tat nhung khong dung lai duoc ({reason}); can xu ly tay, khong ghi de")
+    old = json.loads((out / "metrics.json").read_text())["config_hash"]
+    if old != cfg_hash:
+        raise RuntimeError(f"{out} da co run hop le voi config_hash khac ({old[:12]}); khong ghi de")
+    return "skip"
+
+
+def check_tuning_group(existing: dict, current: tuple) -> None:
+    """Moi trial da hoan tat cua nhom phai cung (fingerprint, git_head) voi run sap chay."""
+    other = {k for k in existing.values() if k != current}
+    if other:
+        raise RuntimeError(f"nhom tuning da co run tren runtime/commit khac: {sorted(map(str, other))}; "
+                           f"hien tai {current}")
+
+
 # ----------------------------------------------------------------------------------------------- run
 def execute(run_id: str) -> dict:
     project, models = load_project_config(), load_all_model_configs()
     row = load_matrix_row(run_id)
     state = git_code_state(ROOT, project["provenance"]["code_paths"])
     check_run_allowed(state, official=row["official"])
-    check_host_allowed(row["host_policy"], detect_host())
+    host = detect_host()
+    check_host_allowed(row["host_policy"], host)
     r = resolve(row, project, models)
     r["config_hash"] = config_hash(r)
+    device = _device(project).type if r["family"] == "dl" else None
+    if device:
+        check_dl_device(host, device, project)
+    runtime = runtime_fingerprint(device)
     out = run_dir_for(r)
-    done = out / "metrics.json"
-    if done.exists() and json.loads(done.read_text())["config_hash"] == r["config_hash"]:
+    expected_head = state["git_head"] if row["official"] else None
+    if existing_run_action(out, run_id, project, r["config_hash"], expected_head) == "skip":
         return {"status": "skipped", "config_hash": r["config_hash"], "state": state}
-    out.mkdir(parents=True, exist_ok=True)
+    if is_tuning(r, project):                                          # mot nhom tuning = mot runtime + mot commit
+        check_tuning_group(group_fingerprints(ROOT / "results", run_id, project),
+                           (runtime["fingerprint_digest"], state["git_head"]))
+    final, out = out, out.parent / f".{out.name}.inprogress"            # ghi vao thu muc tam, rename khi hoan tat
+    if out.exists():                                                   # do dang cua lan chay truoc (bi ngat): xoa
+        import shutil
+        shutil.rmtree(out)
+    out.mkdir(parents=True)
+    done = out / "metrics.json"
     log = logging.getLogger(run_id)
     log.handlers.clear()
     handler = logging.FileHandler(out / "run.log", mode="w", encoding="utf-8")
@@ -319,7 +381,8 @@ def execute(run_id: str) -> dict:
     X_sel, y_sel = ev["val"][cv_local], np.asarray(y[clean["clean_val"]], dtype=np.int8)
 
     bench = next((e.get("benchmark") for e in load_all_experiments() if e["id"] == r["experiment"]), None)
-    with PeakMemory(interval=0.2, extra=_mps_memory_fn(r)) as mem:
+    mem_kind, mem_fn = _device_memory_fn(r, project)
+    with PeakMemory(interval=0.2, extra=mem_fn) as mem:
         fitted, fit_times = fit_with_protocol(r, X_tr_t, y_tr, X_sel, y_sel, project, bench)
     preds = {s: fitted.predict_proba(ev[s]) for s in split_rows}
     t_pred = []
@@ -358,9 +421,11 @@ def execute(run_id: str) -> dict:
                  "predict_seconds_per_100k": statistics.median(t_pred),
                  "predict_seconds_per_100k_iqr": float(np.subtract(*np.percentile(t_pred, [75, 25]))),
                  "peak_rss_gb": mem.peak_rss / 1e9,
-                 "peak_mps_driver_gb": mem.peak_extra / 1e9 if _mps_memory_fn(r) else None,
+                 "peak_mps_driver_gb": mem.peak_extra / 1e9 if mem_kind == "mps" else None,
+                 "peak_cuda_max_allocated_gb": mem.peak_extra / 1e9 if mem_kind == "cuda" else None,
                  "benchmark_protocol": bench},
         "model_info": info,
+        "runtime": {"host": host, "fingerprint_digest": runtime["fingerprint_digest"]},
     }
 
     np.savez_compressed(out / "preds.npz", **{f"preds_{s}": preds[s] for s in split_rows})
@@ -382,7 +447,7 @@ def execute(run_id: str) -> dict:
     (out / "rng_state.json").write_text(json.dumps({"seed": r["seed"], "subset_permutation_seed": perm_seed,
                                                     "subset_digest": subset_digest(idx)}, indent=2))
     resolved = {**r, "provenance": {**state, "subset_digest": subset_digest(idx), "host": metrics["host"],
-                                    **environment_snapshot()}}
+                                    **environment_snapshot(), "runtime": runtime}}
     (out / "config.json").write_text(json.dumps(resolved, indent=2, ensure_ascii=False, default=str), encoding="utf-8")
     big = ["preds.npz", *saved]
     (out / "artifacts.json").write_text(json.dumps({f: sha256_file(out / f) for f in big if (out / f).exists()}, indent=2))
@@ -391,6 +456,13 @@ def execute(run_id: str) -> dict:
     log.info("xong: clean_val AUC %.5f | clean_test AUC %s | fit %.1fs",
              eval_out["clean_val"]["metrics"]["roc_auc"],
              f"{eval_out['clean_test']['metrics']['roc_auc']:.5f}" if "clean_test" in eval_out else "n/a", fit_times[-1])
+    handler.close()
+    log.removeHandler(handler)
+    write_completion(out, run_id, r["config_hash"])                   # CUOI CUNG: danh dau run hoan tat
+    reason = validate_run(out, run_id, project)
+    if reason:
+        raise RuntimeError(f"run vua ghi khong hop le: {reason}")
+    os.replace(out, final)                                             # thu muc cuoi chi xuat hien khi da hoan tat
     return {"status": "ok", "config_hash": r["config_hash"], "state": state, "host": metrics["host"]}
 
 

@@ -3,6 +3,7 @@
   "name": "tuning",
   "description": "Random/grid search chi dung clean_val (eval_sets); trial 0 = cau hinh defaults; sampler va tie-break o config.json muc tuning.",
   "official": true,
+  "host": "colab_only",
   "blocks": [
     {"models": ["logreg", "random_forest", "lightgbm", "mlp", "resnet_mlp"], "feature_sets": ["all"],
      "train_sizes": "anchors", "seeds": "tune", "preprocessing": "model_default", "variants": "trials"},

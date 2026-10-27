@@ -1,0 +1,154 @@
+{
+  "experiment": "E1",
+  "git_head": "c3b2bf1089149c2fb0d2e03a7f2fc6001e6d3a9b",
+  "runs": {
+    "E1/lightgbm/all/none/default/n100000/seed0": {
+      "config_hash": "6ac7cb531ac79538e3f97b102c72c48ebfc07c27577dd0d22c11611c40c47e8c",
+      "files": {
+        "artifacts.json": "38b2ce21efec661baf2fc28defbca176488ab24a78ada2d9921306646b0ab81f",
+        "config.json": "7460aa7567ab789607d7c9038ff14554c2e0ce968074252396f11734eb1e00bf",
+        "metrics.json": "c36c555c181646610e0c53d026a66947e66c2f170e0a6328299b623ab5ac906c",
+        "model.txt": "b720507adc1b93f72e41592de766057b29c5656761225b5850e7f31c4e685555",
+        "preds.npz": "e7ba9ad7e7e566cc4d8089df6cee974b4cf561645deb773938795e27a2ae07c1",
+        "rng_state.json": "9ccb522236885bb70fd1250032071a6bd6d9637ac42cf70aca599a2da2002371",
+        "run.log": "773ce1b7fba57b895ff83725ba82eb5dbd685780a250ba37e37c0b368d2a54cd",
+        "train_log.csv": "a1db9423629087ad11bdb2050396780ccd32755a1229336361161b697542da43"
+      }
+    },
+    "E1/lightgbm/all/none/default/n1000000/seed0": {
+      "config_hash": "aaf5f44a237beddede8f998f14b51d5005abb51fe9c76a17047afe9143e40828",
+      "files": {
+        "artifacts.json": "42b172875d1fc0d58e234e99633e8874af55e1e8bc7c393da77f8fbb4fda18d2",
+        "config.json": "dbd76e5e24e4ac0b2e610489862d517cf0a1b0e896550fc07aed6f2873403348",
+        "metrics.json": "d3b8a6e66b8025acb8652dcce95da49776b7a3398269afb110ab78d2875411f2",
+        "model.txt": "0c336a913d197eb1fb797eba277056aeb410e156edd55948a59845e07b02f804",
+        "preds.npz": "3471963e02ea8c80d1edd1ba2ce03b6ca7f3318390cfd2ac896cf2154d5c0e2a",
+        "rng_state.json": "8729061393c9cada55b5ae71d6b228dfe31c728195e877cc28637354d487c5a8",
+        "run.log": "6f611d5f8d89cf2856a92405154951edeaf77cd8065840a575d649da17862b74",
+        "train_log.csv": "49a2f9b4edc6526de17ff4e6867be38e49e0312ddb30fd63463d3eee0faafd22"
+      }
+    },
+    "E1/lightgbm/all/none/default/n3000000/seed0": {
+      "config_hash": "e58c88af409e159d82a838e879494655d19ab9bfdbb17caa2c2305427f3ed443",
+      "files": {
+        "artifacts.json": "53473d01497cbcd359480162168618a55328824f8a1caad075976641bd650c71",
+        "config.json": "a59e6c62f51a6766741d5c86b7048218c7aecc19a1d8bf3cab5923872866607e",
+        "metrics.json": "5fb05e179dbad48b9a740e942440b251b3f3f87b2c63c6298d981d6c5778ea4a",
+        "model.txt": "4b267c3d73468321acefdffd30c4d5d419061319969d87679a9fdddf801bed78",
+        "preds.npz": "eb66455418e21c6552d807d061d3a4959653dbcff5abd27997307d53e21300fc",
+        "rng_state.json": "7e3d5dd258657080f0fd660f6182b4424ee79c2b0fc1bfb2aa1ca838ea871067",
+        "run.log": "4aa3341161e82b226b5ac9d45925b8abb8632df20a2b40f774520acea61bafdd",
+        "train_log.csv": "0e3f234869e245c1a9929dd47c39a10684a934c31d42f725d761d442f9b96b57"
+      }
+    },
+    "E1/mlp/all/standard/default/n100000/seed0": {
+      "config_hash": "1f02571609c614a60af2a21d619a1bd0ee1be8c9c3e03fc38e3ee603e1590c49",
+      "files": {
+        "artifacts.json": "d3fc78b81e85e9a346a5f1eacec4a1ed8616dbc7b5d43060a5bd6e21c606e4f6",
+        "config.json": "a8ff861053300227a70230f286027a0b2c9dabc724c402741fdc4fad006ad5e0",
+        "metrics.json": "0b7c84a078097b01e7c1ae9959d9ee15a61f37a1be8f180c4380ae3638525ba6",
+        "model.pt": "db87843e4585c8aa37c1f16b592e63aa2a169e4f54dd69ed657150c178c839eb",
+        "preds.npz": "e116af8ef634e70e756db5f9ab5ccc99837c21664af6a432ce43446a52a04a50",
+        "preprocessor.joblib": "7e61c8b3fcbde2f27ac3191bf9ec6fca6bb714b36b2a34f09c102afe0e293ecd",
+        "rng_state.json": "9ccb522236885bb70fd1250032071a6bd6d9637ac42cf70aca599a2da2002371",
+        "run.log": "b55145cf37f1cc0376e1563ad89f09a759415ffa32bde4e685a59f2b58d9458b",
+        "train_log.csv": "66fe6d649967f10219ce399e1f59eff828934b957bfefca315b8ec181391bea6"
+      }
+    },
+    "E1/mlp/all/standard/default/n1000000/seed0": {
+      "config_hash": "2f5be41212f1c6db3ea23a4331e33e79e6f8a5226f88fd011b1fb4ec391bbc64",
+      "files": {
+        "artifacts.json": "95935728661d4d16757b6cfc5b7ad334d3a97a50ac116fa681ccb461fd53ff98",
+        "config.json": "b1f48303509d6125175cc2570a23b6a67b01be9b51b0dad3f04d0d64e0bc7bd9",
+        "metrics.json": "05ebf5277386430d2cdafd1df18739a4646fe4910fc8677750f78625883b9366",
+        "model.pt": "7c84b9c1e410717b21500814f00e1a50f932bfb407438d1ca0833c39071e5620",
+        "preds.npz": "6f57986ea079cccc1eaa8f52df3991c66afaa75771e7345b74123e41b23e94c7",
+        "preprocessor.joblib": "6b0f665ec0932d96ffc71a1fd95c6f373dff72965764ff9123c2d6fbd72d91c8",
+        "rng_state.json": "8729061393c9cada55b5ae71d6b228dfe31c728195e877cc28637354d487c5a8",
+        "run.log": "ef2a10e244d1ad476903163a2f9589713653d4cc0ac3134b4a418649b36cc622",
+        "train_log.csv": "8d65629130a72c255a202bb8f33b44b7d0f3b04f66e05518fc86fa0e6730d718"
+      }
+    },
+    "E1/mlp/all/standard/default/n3000000/seed0": {
+      "config_hash": "af4f6f0e14100cdf341763623d2ec47692873c90a3d129f364254f7efe973f21",
+      "files": {
+        "artifacts.json": "c114d3febb2210c0880b3d58fab3efefcc1568b87ab73b27e592d00deda0057b",
+        "config.json": "de9212059cc304e2248ef136f943296f7c7058fb048ed745d52949e57af8de14",
+        "metrics.json": "77abcf5d782b95effd12c0193f3bf8af2f54c482b8bb1f1a6f8f9c03e5ab36c7",
+        "model.pt": "9297ed371664cd82519c17567575064d73c5edfcf170a3862ef2d4369e7cddd8",
+        "preds.npz": "67811b74f368a1354ad411f709f74e1c62d9963069183721c5b993abe2def23f",
+        "preprocessor.joblib": "efa8fc951bbe5cd1cfe74df54c163d8f228aedb1ecf5d45741cee89f2c7c155e",
+        "rng_state.json": "7e3d5dd258657080f0fd660f6182b4424ee79c2b0fc1bfb2aa1ca838ea871067",
+        "run.log": "d066b5e4ce4551281b83128394ce4899653ccf4e1d587123e5e7bd6186738d4e",
+        "train_log.csv": "3c39a8710dfce2b1daf991085477583b265593f48c03d928501d4e7752b3f279"
+      }
+    },
+    "E1/resnet_mlp/all/standard/default/n100000/seed0": {
+      "config_hash": "908e109be575dfee2f529e25534742300bc3779bc48c23684b8a9eac47fd8f24",
+      "files": {
+        "artifacts.json": "c88b927ba27fbf6549f50252c412ceedc8459a5a1064f28bf784f690611deef3",
+        "config.json": "b8296ca5b570bfb5fef9176e87b22a65ae4fca9a22e605d69f265cf52bb3a7bf",
+        "metrics.json": "a2bf6968ea31caa075ed0f7520ceb3d55236a921d49aeafd69bcc174df605ec6",
+        "model.pt": "b957eaa230e2538067270c432f7b77df8881dfdfbf72c94c858a2337b6905e32",
+        "preds.npz": "2df5e78426b23d828a71b15616a6eaf75c69b8cf79b7bc61b1c41882fcab7d12",
+        "preprocessor.joblib": "7e61c8b3fcbde2f27ac3191bf9ec6fca6bb714b36b2a34f09c102afe0e293ecd",
+        "rng_state.json": "9ccb522236885bb70fd1250032071a6bd6d9637ac42cf70aca599a2da2002371",
+        "run.log": "9643d507c7962dc0774ed096b4280e5c2c84227ce9b1d962817647d4183e3a35",
+        "train_log.csv": "7f80a4cff0c5911f17530c3b94928bba31dc2486ab46662bb49a6ba5df94c38b"
+      }
+    },
+    "E1/resnet_mlp/all/standard/default/n1000000/seed0": {
+      "config_hash": "62c69aa11d5f0ca1967c22cb8097c6aaabda0413a332f989ac95c4f5eb1d5983",
+      "files": {
+        "artifacts.json": "71a792f2af0dc875a4a05e280afc22e16f566d26e4e251a7116f46edbe24f55e",
+        "config.json": "734ba90970ec774469ee694d1d7ecb0e8238e9d50ddc61ad21fcbb337782f690",
+        "metrics.json": "9ad39a798ab966aa9b88cb832ae8ad54e3bc7feec0d80834427b7641b53bac45",
+        "model.pt": "f0ab55c15eea2436fa1c18def19c2cf00e4a9970c980bc6186e36436b692f25a",
+        "preds.npz": "42ef7352f65c2ec10b93027c91afea4f4cfdfbcfa6c1bbe769909ec04f0db8f3",
+        "preprocessor.joblib": "6b0f665ec0932d96ffc71a1fd95c6f373dff72965764ff9123c2d6fbd72d91c8",
+        "rng_state.json": "8729061393c9cada55b5ae71d6b228dfe31c728195e877cc28637354d487c5a8",
+        "run.log": "dc41dbd1ffe6c7832d77d6b72557845fb8137cbef2ad2a18b67a77e8afd6b8b2",
+        "train_log.csv": "1cec67dde50e0e2f002b0f855a8b339a27421b10616d09af3e035c2181f51c33"
+      }
+    },
+    "E1/resnet_mlp/all/standard/default/n3000000/seed0": {
+      "config_hash": "6b467ec580c71d78031928dbecafd5a0a673e9e9755a61fb699e57ad55f010d1",
+      "files": {
+        "artifacts.json": "690f15297ccd4851ea811371debdc08b089bf6819a8443c93207f29b8fd4b010",
+        "config.json": "a9aa55cf7b29125a1e5dd427ec23f105a3d5e823b8bbcb55473165c7f68e8107",
+        "metrics.json": "7701dc1b9857f2563fbde4d209ec446fc21220cfca9ca43bfe49d05b7d89178d",
+        "model.pt": "3da4e35dde0542bb334a0ea6aea94cb830d935724ee9c8be2a42a2788b7baf54",
+        "preds.npz": "0dc28e7faf50b9ee56e88c10d381764b09d9e82f83b9bb389a40622adb9a547e",
+        "preprocessor.joblib": "efa8fc951bbe5cd1cfe74df54c163d8f228aedb1ecf5d45741cee89f2c7c155e",
+        "rng_state.json": "7e3d5dd258657080f0fd660f6182b4424ee79c2b0fc1bfb2aa1ca838ea871067",
+        "run.log": "848e84c7a01abf6c99a191596ec550fbeb69bcb12bd832fbd46bd7b11746dcd4",
+        "train_log.csv": "31ad2fc09d7dc5d26c9d7334460c80d57ece902e9edbdf2a0043fef6c204bc8e"
+      }
+    },
+    "E1/random_forest/all/none/default/n100000/seed0": {
+      "config_hash": "2df13217647d6a6e4fb9931ff82f115abaf0c5c65253cbc4d4982b444eb9ee9b",
+      "files": {
+        "artifacts.json": "cb6825d0399976d72a5a051502f2891019cf3aecc160fd38a1859f0177ecbb95",
+        "config.json": "ad7f0b53898f3226508ec774849fdce05527390404701d7e149f940f6679bb09",
+        "metrics.json": "f5278e59a30f2f6609cbba642c569ec857c7e48c893750e405874d4618156fe2",
+        "model.joblib": "de5fe8629b7765065a7c912e262ca59d440797c786ff167930705a21169653dc",
+        "preds.npz": "cea13a5d1af998f882ac0f171e06fa4b462b8303c7af91faa6c8d472685fa8f5",
+        "rng_state.json": "9ccb522236885bb70fd1250032071a6bd6d9637ac42cf70aca599a2da2002371",
+        "run.log": "a9b0ec7453e85d3f87ddffe3b2dc19a0d573bf60f476f256850401ff5d6ad9bf"
+      }
+    },
+    "E1/random_forest/all/none/default/n1000000/seed0": {
+      "config_hash": "f20e098276e270069835be8f5d65f82fbefea6028e190fe053009fe0c5db5e95",
+      "files": {
+        "artifacts.json": "e2ebcfa48cec8c01bf90b2288a8eca7458213d7ce997ea911661cc80e97e213c",
+        "config.json": "c7f86a39508615007dbe6c7f656c1a01055595b49aefef5d5257d25f6d9e7d87",
+        "metrics.json": "e9e5e7c66d0ab180041d817122c2d4623e8c6ceab0322313196ba2a3098c43c6",
+        "preds.npz": "ae73918e0eb7e0249f68f7f671510a46fcc1fc9a1a11528deb5cedea8d65598f",
+        "rng_state.json": "8729061393c9cada55b5ae71d6b228dfe31c728195e877cc28637354d487c5a8",
+        "run.log": "93e80981e801b305f1855da4c0183cb2035ae7a598e19d33cee0361b695e0bd6"
+      }
+    }
+  },
+  "rule": "run legacy truoc hop dong complete.json; cong nhan theo snapshot goc, khong resolve lai bang config hien tai (btl7.artifacts.validate_legacy_run)",
+  "created_utc": "2026-10-26T16:51:40.851189+00:00"
+}

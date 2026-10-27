@@ -200,7 +200,7 @@ def expand_experiment(exp: dict, project: dict, models: dict[str, dict]) -> list
                                     "hp_source": var["hp_source"],
                                     "official": exp.get("official", True),
                                     "optional": bool(block.get("optional") or mcfg.get("optional")),
-                                    "host_policy": ("local_m2_only" if exp.get("host") == "local_m2_only"
+                                    "host_policy": (exp["host"] if exp.get("host") in ("local_m2_only", "colab_only")
                                                     else "local_or_colab" if n >= colab_min else "local"),
                                 })
     for pb in exp.get("probe_blocks", []):

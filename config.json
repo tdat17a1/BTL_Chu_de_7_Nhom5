@@ -195,11 +195,15 @@
   "compute": {
     "ram_budget_gb": 6.0,
     "max_parallel_jobs": 1,
-    "local_device_preference": [
+    "device_preference": [
+      "cuda",
       "mps",
       "cpu"
     ],
     "colab_allowed_min_n": 3000000,
+    "colab_allowed_experiments": ["E2"],
+    "required_dl_device": {"local_m2": "mps", "colab": "cuda"},
+    "colab_rules": "E2 (chi chon HP) duoc chay tren Colab o moi n; moi trial cua cung (mo hinh, feature_set, anchor) phai cung mot host (btl7.tuning.assert_single_host); thoi gian/RAM cua run Colab khong dung cho chi phi; du lieu tren Colab dung lai tu HIGGS.csv.gz va phai khop results/data_audit/processed_checksums.json",
     "timing_reported_from": "local_m2_only"
   },
   "preprocessing": {
@@ -251,7 +255,8 @@
       "config.json",
       "requirements.txt",
       "pyproject.toml",
-      "Makefile"
+      "Makefile",
+      "results/data_audit/processed_checksums.json"
     ],
     "dirty_definition": "chi xet code_paths (file da sua hoac file moi chua track); output cua run (results/, data/) va tai lieu (docs/, report/, slides/, *.md) KHONG lam ban",
     "implementation": "btl7.repro.git_code_state + check_run_allowed",
@@ -278,6 +283,13 @@
       "use_deterministic_algorithms": true,
       "num_threads": 8
     },
+    "torch_cuda": {
+      "manual_seed_all": true,
+      "use_deterministic_algorithms": true,
+      "cudnn_deterministic": true,
+      "cudnn_benchmark": false,
+      "CUBLAS_WORKSPACE_CONFIG": ":4096:8"
+    },
     "torch_mps": {
       "mps_manual_seed": true,
       "use_deterministic_algorithms": "warn_only=True (MPS khong dam bao tat dinh)",
@@ -300,7 +312,8 @@
     },
     "env_vars": {
       "OMP_NUM_THREADS": "8",
-      "MKL_NUM_THREADS": "8"
+      "MKL_NUM_THREADS": "8",
+      "CUBLAS_WORKSPACE_CONFIG": ":4096:8"
     },
     "repro_test": {
       "device": "cpu",
@@ -314,11 +327,12 @@
     "host": "local_m2_only; cam sac, dong ung dung nang, 1 job tai mot thoi diem",
     "threads": 8,
     "fit_seconds": "time.perf_counter quanh model fit, BAO GOM danh gia clean_val cho early stopping; KHONG gom nap du lieu va tien xu ly (do rieng: load_seconds, preprocess_seconds)",
-    "mps_sync": "torch.mps.synchronize() truoc khi bat dau va truoc khi dung dong ho",
+    "mps_sync": "torch.mps.synchronize() (hoac torch.cuda.synchronize() tren CUDA) truoc khi bat dau va truoc khi dung dong ho",
     "predict_seconds_per_100k": "1 lan warm-up + 5 lan lap tren 100k dong dau cua val_original (chi do thoi gian, khong lua chon); bao median va IQR; batch 65536 cho DL",
     "e1_protocol": "trong cung tien trinh: 1 run warm-up o n=10000 (khong tinh) roi 3 run tinh gio o n muc tieu; bao median va min-max",
     "rss": "psutil sampling RSS cua tien trinh moi 0.2 s; peak_rss_gb = max mau va resource.getrusage ru_maxrss",
     "mps_memory": "torch.mps.driver_allocated_memory() lay mau cung nhip; luu y bo nho hop nhat nen RSS va MPS co the chong lan",
+    "cuda_memory": "torch.cuda.max_memory_allocated() (peak_cuda_max_allocated_gb; chi bao cao, run Colab khong dung cho chi phi)",
     "cost_curve_source": "E3 cac run host=local_m2 (median qua seed) + E1; run chay tren Colab khong dung cho chi phi"
   },
   "statistics": {

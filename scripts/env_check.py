@@ -1,6 +1,6 @@
 """Kiem tra moi truong thuc su chay duoc, moi phan trong mot tien trinh rieng.
 
-Dung: python scripts/env_check.py mps | lightgbm
+Dung: python scripts/env_check.py mps | cuda | lightgbm
 Hai phan khong duoc chay chung tien trinh (xung dot libomp, PROJECT_SPEC muc 14).
 Thoat voi ma khac 0 neu kiem tra that bai.
 """
@@ -24,6 +24,21 @@ def check_mps() -> None:
     print(f"mps ok: torch {torch.__version__}, max|mps-cpu| = {(out_mps - out_cpu).abs().max().item():.2e}")
 
 
+def check_cuda() -> None:
+    import torch
+
+    assert torch.cuda.is_available(), "CUDA khong kha dung"
+    gen = torch.Generator().manual_seed(0)
+    x = torch.randn(1024, 28, generator=gen)
+    w = torch.randn(28, 64, generator=gen)
+    out_gpu = (x.to("cuda") @ w.to("cuda")).cpu()
+    out_cpu = x @ w
+    assert torch.isfinite(out_gpu).all(), "ket qua CUDA co NaN/Inf"
+    assert torch.allclose(out_gpu, out_cpu, atol=1e-3), "CUDA lech CPU"
+    print(f"cuda ok: torch {torch.__version__}, {torch.cuda.get_device_name()}, "
+          f"max|cuda-cpu| = {(out_gpu - out_cpu).abs().max().item():.2e}")
+
+
 def check_lightgbm() -> None:
     import lightgbm
 
@@ -39,7 +54,7 @@ def check_lightgbm() -> None:
 
 
 if __name__ == "__main__":
-    checks = {"mps": check_mps, "lightgbm": check_lightgbm}
+    checks = {"mps": check_mps, "cuda": check_cuda, "lightgbm": check_lightgbm}
     if len(sys.argv) != 2 or sys.argv[1] not in checks:
-        sys.exit("Dung: python scripts/env_check.py mps|lightgbm")
+        sys.exit("Dung: python scripts/env_check.py mps|cuda|lightgbm")
     checks[sys.argv[1]]()

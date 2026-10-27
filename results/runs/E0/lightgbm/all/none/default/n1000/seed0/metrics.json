@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
   "run_id": "E0/lightgbm/all/none/default/n1000/seed0",
-  "config_hash": "267999b6e0852e4592263d7b2676aedfeda92106f8c1bb2e4fe6ad5c5f9e5572",
+  "config_hash": "d5ad94237cdd82ca8e8ef294a0e01939a7e22c465b44dcf3ac54f6476f3febd9",
   "host": "local_m2",
-  "finished_utc": "2026-10-22T07:37:26.099154+00:00",
+  "finished_utc": "2026-10-27T02:09:45.590820+00:00",
   "eval_sets": {
     "clean_val": {
       "rows": 477163,
@@ -97,15 +97,16 @@
   "generalization_gap": 0.20405954032649265,
   "cost": {
     "fit_seconds": [
-      2.9958174999337643
+      2.944300416857004
     ],
-    "fit_seconds_median": 2.9958174999337643,
-    "load_seconds": 0.02773895813152194,
-    "preprocess_seconds": 1.1541880667209625e-05,
-    "predict_seconds_per_100k": 0.07332195900380611,
-    "predict_seconds_per_100k_iqr": 0.00293104094453156,
-    "peak_rss_gb": 0.550617088,
+    "fit_seconds_median": 2.944300416857004,
+    "load_seconds": 0.3553311671130359,
+    "preprocess_seconds": 1.579197123646736e-05,
+    "predict_seconds_per_100k": 0.07106170896440744,
+    "predict_seconds_per_100k_iqr": 0.003467375412583351,
+    "peak_rss_gb": 0.552779776,
     "peak_mps_driver_gb": null,
+    "peak_cuda_max_allocated_gb": null,
     "benchmark_protocol": null
   },
   "model_info": {
@@ -121,5 +122,9 @@
     },
     "early_stopping_enabled": true,
     "checkpoint_rule": "best_iteration_clean_val_auc"
+  },
+  "runtime": {
+    "host": "local_m2",
+    "fingerprint_digest": "24eb516c172b885d5f2f8e01e83a163b839091e604cba3229f5b90cf6d72a2c5"
   }
 }

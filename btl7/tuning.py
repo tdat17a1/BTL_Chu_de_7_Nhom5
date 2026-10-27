@@ -49,6 +49,16 @@ def select_best(results: list[dict]) -> dict:
     return sorted(results, key=lambda r: (-r["clean_val_auc"], r["clean_val_log_loss"], r["trial"]))[0]
 
 
+def assert_single_host(results: list[dict]) -> str:
+    """Moi trial cua cung (mo hinh, feature_set, anchor) phai chay tren cung host VA cung runtime fingerprint
+    (config.json -> compute.colab_rules; review R8-H1): lech thiet bi (vd. MPS vs CPU ~1e-3 AUC) khong duoc lam
+    doi trial thang. results: [{host, fingerprint_digest}]. Tra ve host; lech -> ValueError."""
+    runtimes = sorted({(r["host"], r["fingerprint_digest"]) for r in results})
+    if len(runtimes) != 1:
+        raise ValueError(f"trial tuning chay tren nhieu host/runtime: {runtimes}")
+    return runtimes[0][0]
+
+
 def anchor_for(n: int, model_cfg: dict) -> int:
     """n <= 100000 dung anchor nho; n > 100000 dung anchor lon (config.json -> tuning.anchor_rule)."""
     small, large = model_cfg["tuning"]["anchors"]

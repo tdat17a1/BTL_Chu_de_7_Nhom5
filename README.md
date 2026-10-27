@@ -12,7 +12,7 @@ So sánh tree-based ML (LightGBM, Random Forest) với Deep Learning (MLP, ResNe
 |---|---|
 | GĐ0. Đặc tả, môi trường | Hoàn thành (review 3 vòng; C1 mở cho GĐ1–GĐ8) |
 | GĐ1. Dữ liệu | Nguồn đã xác minh; audit 0 HARD FAIL; phương án C đã chốt (clean_val/clean_test); đã sửa re-review (R5); **hoàn thành**, snapshot đã commit |
-| GĐ2. Code lõi + test | Code lõi, runner, 104 test, E0 smoke và kiểm thử tái lập xong; review R6 + R7 đã đóng; snapshot đã commit; E1 (pilot thời gian/RAM) chạy sau commit |
+| GĐ2. Code lõi + test | Hoàn thành: 104 test, E0, kiểm thử tái lập, snapshot `c3b2bf1`; E1 11/11 run (`results/tables/e1_pilot.csv`); điểm quyết định: giữ 10M, giữ giới hạn epoch/vòng |
 | GĐ3. Tuning | Chưa bắt đầu |
 | GĐ4. Thực nghiệm Q1, Q2 | Chưa bắt đầu |
 | GĐ5. Ablation, probe, phân tích lỗi | Chưa bắt đầu |
@@ -52,6 +52,15 @@ make pilot   # E1: đo thời gian và RAM (chính thức: cần code sạch)
 .venv/bin/python -I scripts/run_experiment.py --run-id E0/mlp/all/standard/default/n1000/seed0   # một run
 .venv/bin/python -I scripts/run_experiment.py --experiment E3 --models lightgbm --max-n 100000    # lọc
 ```
+
+E2 (tuning) chạy **chỉ** trên Google Colab: `notebooks/colab_e2.ipynb` (venv Python 3.12 + đúng `requirements.txt`; cần `MyDrive/btl7/btl7.bundle` tạo bằng `git bundle create btl7.bundle --all` và `MyDrive/HIGGS.csv.gz`; mọi bước dừng khi lỗi). Tải `MyDrive/btl7/results` về rồi gộp và kiểm đủ:
+
+```bash
+.venv/bin/python -I scripts/merge_results.py <thư_mục_results_tải_về> --experiment E2 --expected-commit <EXPECTED_COMMIT>
+.venv/bin/python -I scripts/check_complete.py --experiment E2 --expected-commit <EXPECTED_COMMIT>
+```
+
+**Lưu ý artifact lớn:** `preds.npz`, `model.*`, `preprocessor.joblib` không nằm trong Git (xem PROJECT_SPEC mục 10.3, hai lớp lưu trữ). Clean checkout chỉ có metadata; muốn chạy `check_complete` cho E1 cần phục hồi các file này vào `results/runs/E1/` từ artifact store.
 
 Các lệnh sinh bảng/hình sẽ được bổ sung theo từng giai đoạn.
 

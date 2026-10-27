@@ -3,6 +3,10 @@
 --run-id ID      : chay MOT run trong tien trinh hien tai (chi import thu vien cua ho mo hinh do).
 --experiment EX  : dieu phoi; moi run mot tien trinh con `python -I ... --run-id ID` (khong bao gio
                    nap torch va lightgbm trong cung tien trinh), tuan tu (compute.max_parallel_jobs = 1).
+--sync-dir DIR   : (Colab, chi cung --experiment) truoc khi chay, gop DIR/results ve repo; sau MOI run, gop run do +
+                   dong manifest cua no len DIR (vd. Google Drive). Ca hai chieu dung btl7.artifacts.merge_runs:
+                   chi run co complete.json hop le, chep qua staging + rename, khong ghi de run hop le khac noi dung
+                   (xung dot -> dung), manifest gop theo dong. Run hoan tat moi duoc bo qua khi chay lai.
 """
 
 import argparse
@@ -35,6 +39,10 @@ def run_one(run_id: str) -> int:
         append_manifest({**base, "status": res["status"], "config_hash": res["config_hash"],
                          "git_head": res["state"]["git_head"], "git_dirty": res["state"]["git_dirty"],
                          "seconds": round(time.perf_counter() - t0, 2)})
+    else:                                                            # bi ngat sau complete.json, truoc manifest
+        from btl7.artifacts import ensure_manifest_ok
+        if ensure_manifest_ok(ROOT / "results", run_id, ROOT / "results" / "runs" / run_id):
+            print(f"phuc hoi dong manifest ok cho {run_id}", flush=True)
     print(json.dumps({"run_id": run_id, "status": res["status"], "config_hash": res["config_hash"]}))
     return 0
 
@@ -50,12 +58,46 @@ def matrix_rows(experiment: str, models: list[str] | None, max_n: int | None, in
     return rows
 
 
-def orchestrate(rows: list[dict]) -> int:
+def _expected_head(experiment: str):
+    """Experiment co run chinh thuc: chi dong bo run tu dung HEAD dang chay (review R10-H1)."""
+    from btl7.repro import git_code_state
+
+    with open(ROOT / "configs" / "run_matrix.csv", newline="", encoding="utf-8") as f:
+        official = any(r["official"] == "True" for r in csv.DictReader(f) if r["experiment"] == experiment)
+    project = load_project_config()
+    return git_code_state(ROOT, project["provenance"]["code_paths"])["git_head"] if official else None
+
+
+def _sync(src, dst, experiment: str, run_ids=None) -> dict:
+    from btl7.artifacts import merge_runs
+
+    stats = merge_runs(src, dst, experiment, load_project_config(), run_ids=run_ids,
+                       expected_git_head=_expected_head(experiment))
+    if stats["conflicts"]:
+        raise RuntimeError(f"xung dot khi dong bo {src} -> {dst}: {stats['conflicts'][:5]}")
+    for rid, reason in stats["rejected"]:
+        print(f"CANH BAO: bo qua run khong hop le {rid}: {reason}", flush=True)
+    return stats
+
+
+def pull(sync_dir, experiment: str) -> dict:
+    """DIR/results -> repo. Run tren DIR khong hop le bi bo qua (se duoc chay lai roi day len thay the)."""
+    return _sync(sync_dir / "results", ROOT / "results", experiment)
+
+
+def push(sync_dir, run_id: str) -> dict:
+    """Run vua chay + dong manifest cua no -> DIR/results."""
+    return _sync(ROOT / "results", sync_dir / "results", run_id.split("/")[0], run_ids={run_id})
+
+
+def orchestrate(rows: list[dict], sync_dir=None) -> int:
     from btl7.runner import append_manifest, detect_host
 
     project = load_project_config()
     env = {**os.environ, **project["determinism"]["env_vars"]}
     failed = 0
+    if sync_dir and rows:
+        pull(sync_dir, rows[0]["experiment"])
     for i, row in enumerate(rows, 1):
         print(f"[{i}/{len(rows)}] {row['run_id']}", flush=True)
         t0 = time.perf_counter()
@@ -67,6 +109,8 @@ def orchestrate(rows: list[dict]) -> int:
                              "started_utc": datetime.now(timezone.utc).isoformat(),
                              "seconds": round(time.perf_counter() - t0, 2), "error": f"signal {-proc.returncode}"})
         failed += proc.returncode != 0
+        if sync_dir:
+            push(sync_dir, row["run_id"])
     print(f"Xong {len(rows)} run, {failed} loi")
     return 1 if failed else 0
 
@@ -79,10 +123,15 @@ def main() -> int:
     ap.add_argument("--models", nargs="*", help="chi chay cac mo hinh nay (voi --experiment)")
     ap.add_argument("--max-n", type=int, help="chi chay run co n <= gia tri nay (voi --experiment)")
     ap.add_argument("--include-optional", action="store_true")
+    ap.add_argument("--sync-dir", help="thu muc dong bo ket qua (voi --experiment), vd. tren Google Drive")
     args = ap.parse_args()
+    if args.sync_dir and not args.experiment:
+        ap.error("--sync-dir chi dung cung --experiment")
     if args.run_id:
         return run_one(args.run_id)
-    return orchestrate(matrix_rows(args.experiment, args.models, args.max_n, args.include_optional))
+    from pathlib import Path
+    sync_dir = Path(args.sync_dir) if args.sync_dir else None
+    return orchestrate(matrix_rows(args.experiment, args.models, args.max_n, args.include_optional), sync_dir)
 
 
 if __name__ == "__main__":

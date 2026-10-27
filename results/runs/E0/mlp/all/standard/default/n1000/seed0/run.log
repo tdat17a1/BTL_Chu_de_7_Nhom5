@@ -1,2 +1,2 @@
-2026-10-23 06:34:46,421 INFO run E0/mlp/all/standard/default/n1000/seed0 | hash ef8dd371a2f1 | git 9763aabab1044fb3fc0375436f79f5bb08bd2319 dirty=True
-2026-10-23 06:35:08,350 INFO xong: clean_val AUC 0.66913 | clean_test AUC 0.66965 | fit 18.2s
+2026-10-27 09:09:15,236 INFO run E0/mlp/all/standard/default/n1000/seed0 | hash ccc142284cd8 | git c3b2bf1089149c2fb0d2e03a7f2fc6001e6d3a9b dirty=True
+2026-10-27 09:09:35,694 INFO xong: clean_val AUC 0.66913 | clean_test AUC 0.66965 | fit 17.3s

@@ -1,0 +1,130 @@
+{
+  "schema_version": 1,
+  "run_id": "E1/lightgbm/all/none/default/n1000000/seed0",
+  "config_hash": "aaf5f44a237beddede8f998f14b51d5005abb51fe9c76a17047afe9143e40828",
+  "host": "local_m2",
+  "finished_utc": "2026-10-23T07:48:20.764814+00:00",
+  "eval_sets": {
+    "clean_val": {
+      "rows": 477163,
+      "label_counts": {
+        "0": 212052,
+        "1": 265111
+      },
+      "signal_ratio": 0.5555984013848517,
+      "index_digest": "794f4b164fc3aed0ebe3bc496dd5dedce413b1e6989ae6b8dbfcdbb7a02d2d17",
+      "mask_sha256": "9451710cbdb6e1bf74c1ec14f4d004dbe184cd39a75f5701fd925c6f0ae5fb8c",
+      "metrics": {
+        "roc_auc": 0.8381919188604436,
+        "log_loss": 0.4903381877955568,
+        "brier": 0.1629219062652933,
+        "ece": 0.017660341830872284,
+        "accuracy_at_threshold": 0.7572653370022403,
+        "accuracy_at_0.5": 0.7562216684864501
+      }
+    },
+    "val_original": {
+      "rows": 500000,
+      "label_counts": {
+        "0": 234889,
+        "1": 265111
+      },
+      "signal_ratio": 0.530222,
+      "index_digest": "dbc6977f6bce94533f0e0a35915dee90af3337e82b87d796abee4ecef48ba7b2",
+      "mask_sha256": null,
+      "metrics": {
+        "roc_auc": 0.8386805923686257,
+        "log_loss": 0.4917601374362782,
+        "brier": 0.1634658919658205,
+        "ece": 0.0037649326911676907,
+        "accuracy_at_threshold": 0.75502,
+        "accuracy_at_0.5": 0.75543
+      }
+    },
+    "clean_test": {
+      "rows": 476089,
+      "label_counts": {
+        "0": 211582,
+        "1": 264507
+      },
+      "signal_ratio": 0.5555830947574928,
+      "index_digest": "2e88d37b70fce4f7c0da370aca20ea397dc1becb213de940aefa32cb0c65e828",
+      "mask_sha256": "57d0435bc8a2aa7ade8f38b4cb83f212f8a2c3c927a61a9d961fe274e6d761eb",
+      "metrics": {
+        "roc_auc": 0.83802877079045,
+        "log_loss": 0.49057465153378665,
+        "brier": 0.16303179749230626,
+        "ece": 0.017404439684439575,
+        "accuracy_at_threshold": 0.7565875288023878,
+        "accuracy_at_0.5": 0.7556633318560185
+      }
+    },
+    "test_original": {
+      "rows": 500000,
+      "label_counts": {
+        "0": 235493,
+        "1": 264507
+      },
+      "signal_ratio": 0.529014,
+      "index_digest": "7a703d10eedc8b8d10a84c7dd40ef7f1a058acfbe4bc5dae10a6d2400f85e598",
+      "mask_sha256": null,
+      "metrics": {
+        "roc_auc": 0.8385332074511334,
+        "log_loss": 0.4920371620850048,
+        "brier": 0.16360123291298528,
+        "ece": 0.004032784572457342,
+        "accuracy_at_threshold": 0.754294,
+        "accuracy_at_0.5": 0.754862
+      }
+    }
+  },
+  "selection": {
+    "selection_set": "clean_val",
+    "early_stopping_metric": "clean_val roc_auc",
+    "checkpoint_rule": "best_iteration_clean_val_auc",
+    "best_epoch_or_iteration": 1818,
+    "threshold": {
+      "value": 0.47097089886665344,
+      "source": "clean_val",
+      "objective": "max accuracy",
+      "clean_val_accuracy": 0.7572653370022403
+    }
+  },
+  "train_auc_subset": {
+    "rows": 100000,
+    "roc_auc": 0.9457055531502048
+  },
+  "generalization_gap": 0.10751363428976113,
+  "cost": {
+    "fit_seconds": [
+      131.89643329195678,
+      151.78245683410205,
+      152.83283829200082
+    ],
+    "fit_seconds_median": 151.78245683410205,
+    "load_seconds": 5.749199625104666,
+    "preprocess_seconds": 7.762503810226917e-05,
+    "predict_seconds_per_100k": 3.167795332847163,
+    "predict_seconds_per_100k_iqr": 0.08170770900323987,
+    "peak_rss_gb": 1.136754688,
+    "peak_mps_driver_gb": null,
+    "benchmark_protocol": {
+      "warmup_n": 10000,
+      "timed_repeats": 3
+    }
+  },
+  "model_info": {
+    "best_iteration": 1818,
+    "n_trees": 1818,
+    "effective_hp": {
+      "learning_rate": 0.05,
+      "num_leaves": 255,
+      "min_child_samples": 100,
+      "feature_fraction": 0.8,
+      "bagging_fraction": 0.8,
+      "lambda_l2": 1.0
+    },
+    "early_stopping_enabled": true,
+    "checkpoint_rule": "best_iteration_clean_val_auc"
+  }
+}
