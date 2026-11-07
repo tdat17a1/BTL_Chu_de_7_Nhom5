@@ -398,3 +398,19 @@ python -I scripts/check_complete.py --experiment E2 --expected-commit $C --confi
 python -I scripts/aggregate_tuning.py --expected-commit $C --config-commit $C                 # x2: exit 0, 13 output khong doi
 make matrix                                          # trung byte
 ```
+
+## 07/11/2026 — Commit GĐ3 và khởi chạy E3–E8 trên M2
+
+Người dùng cho bắt đầu ngay (không chờ re-review bản sửa GD3-E2; re-review chạy song song). Commit `82bd1abde8fd5abfa8eb40b2bc5fd795ca388b4b` (1042 file; chỉ metadata run, không có artifact lớn); `git_code_state` → `git_dirty = False`.
+
+**Chạy trong worktree riêng** để cây code luôn sạch suốt khoảng 40 giờ (mọi run chính thức kiểm `git_dirty`; VS Code từng tự lưu output vào `notebooks/colab_e2.ipynb`, và E9/phân tích cần viết code song song):
+
+```bash
+git worktree add --detach ../BTL_Chu_de_7_RUN 82bd1ab
+ln -s <MASTER>/data/processed ../BTL_Chu_de_7_RUN/data/processed
+cp -a .venv ../BTL_Chu_de_7_RUN/.venv     # sửa MAPPING của finder editable -> ../BTL_Chu_de_7_RUN/btl7
+# kiểm: btl7.__file__ và ROOT trong RUN; git_dirty False; pytest trong RUN: 186 passed, 4 skipped (cần preds E1/E2)
+cd ../BTL_Chu_de_7_RUN && nohup caffeinate -ims sh -c 'for e in E3 E4 E7 E8 E5 E6; do ...run_experiment.py --experiment $e; done' > run_e3_e8.log 2>&1 &
+```
+
+Bắt đầu 07/11 khoảng 17:50 (giờ máy), cắm sạc. Run đầu `E3/logreg/all/standard/tuned/n1000/seed0`: `validate_run(..., 82bd1ab)` hợp lệ; manifest `ok`, `git_dirty False`, host `local_m2`. Kết quả nằm trong `../BTL_Chu_de_7_RUN/results`; gộp về repo chính bằng `merge_results.py ../BTL_Chu_de_7_RUN/results --experiment <EX> --expected-commit 82bd1ab…` (có thể gộp từng phần khi một experiment xong). E9 (probe) chưa có code (`btl7/probe.py`), viết sau ở repo chính.

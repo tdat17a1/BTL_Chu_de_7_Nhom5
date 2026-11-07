@@ -7,8 +7,9 @@
                    dong manifest cua no len DIR (vd. Google Drive). Ca hai chieu dung btl7.artifacts.merge_runs:
                    chi run co complete.json hop le, chep qua staging + rename, khong ghi de run hop le khac noi dung
                    (xung dot -> dung), manifest gop theo dong. Run hoan tat moi duoc bo qua khi chay lai.
-Run trong config.json -> tuning.budget_exceptions.runs mac dinh KHONG duoc len lich (da quyet dinh khong chay; review
-GD3-E2-M2); --include-budget-exceptions de chay co chu dich (phai cap nhat quyet dinh mien tru truoc nghiem thu).
+Run trong config.json -> tuning.budget_exceptions.runs KHONG duoc len lich CHI KHI HEAD hien tai = budget_exceptions.git_head
+(cung pham vi voi check_complete; review GD3-E2-M2, R13-M1); o commit khac len lich du (vd. E2 152), vi nghiem thu o
+commit do cung doi du. --include-budget-exceptions: luon len lich du.
 """
 
 import argparse
@@ -49,13 +50,20 @@ def run_one(run_id: str) -> int:
     return 0
 
 
+def _head() -> str | None:
+    from btl7.repro import git_code_state
+
+    return git_code_state(ROOT, load_project_config()["provenance"]["code_paths"])["git_head"]
+
+
 def matrix_rows(experiment: str, models: list[str] | None, max_n: int | None, include_optional: bool,
-                include_budget_exceptions: bool = False) -> list[dict]:
+                include_budget_exceptions: bool = False, head: str | None = None) -> list[dict]:
     with open(ROOT / "configs" / "run_matrix.csv", newline="", encoding="utf-8") as f:
         rows = [r for r in csv.DictReader(f) if r["experiment"] == experiment]
     rows = [r for r in rows if include_optional or r["optional"] != "True"]
-    if not include_budget_exceptions:
-        exempt = load_project_config()["tuning"]["budget_exceptions"]["runs"]
+    budget = load_project_config()["tuning"]["budget_exceptions"]
+    if not include_budget_exceptions and (head or _head()) == budget["git_head"]:
+        exempt = budget["runs"]
         skipped = [r for r in rows if r["run_id"] in exempt]
         if skipped:
             print(f"Bo qua {len(skipped)} run mien tru (config.json -> tuning.budget_exceptions)", flush=True)

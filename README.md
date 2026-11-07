@@ -13,8 +13,8 @@ So sánh tree-based ML (LightGBM, Random Forest) với Deep Learning (MLP, ResNe
 | GĐ0. Đặc tả, môi trường | Hoàn thành (review 3 vòng; C1 mở cho GĐ1–GĐ8) |
 | GĐ1. Dữ liệu | Nguồn đã xác minh; audit 0 HARD FAIL; phương án C đã chốt (clean_val/clean_test); đã sửa re-review (R5); **hoàn thành**, snapshot đã commit |
 | GĐ2. Code lõi + test | Hoàn thành: 104 test, E0, kiểm thử tái lập, snapshot `c3b2bf1`; E1 11/11 run (`results/tables/e1_pilot.csv`); điểm quyết định: giữ 10M, giữ giới hạn epoch/vòng |
-| GĐ3. Tuning | Chưa bắt đầu |
-| GĐ4. Thực nghiệm Q1, Q2 | Chưa bắt đầu |
+| GĐ3. Tuning | Hoàn thành: E2 trên Colab (`94574c9`), nghiệm thu 146/146 + 6 miễn trừ ngân sách; tuning gộp vào `results/tuning/`; cắt giảm phạm vi S0 + S1; snapshot `82bd1ab` |
+| GĐ4. Thực nghiệm Q1, Q2 | Đang chạy: E3–E8 (390 run) trên M2 ở worktree riêng `../BTL_Chu_de_7_RUN` @ `82bd1ab`, từ 07/11 khoảng 17:50 |
 | GĐ5. Ablation, probe, phân tích lỗi | Chưa bắt đầu |
 | GĐ6. Báo cáo (Word) | Chưa bắt đầu |
 | GĐ7. Slide (PowerPoint), vấn đáp | Chưa bắt đầu |

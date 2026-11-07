@@ -392,10 +392,15 @@ def test_budget_exceptions_are_e2_matrix_runs():
     assert set(EXEMPT) <= e2 and PROJECT["tuning"]["budget_exceptions"]["git_head"] == E2_COMMIT
 
 
-def test_orchestrator_skips_budget_exceptions_by_default():
-    rows = _script("run_experiment").matrix_rows
-    assert len(rows("E2", None, None, False)) == 152 - len(EXEMPT)
-    assert len(rows("E2", None, None, False, include_budget_exceptions=True)) == 152
+def test_orchestrator_and_validator_agree_on_budget_scope(tmp_path):
+    """R13-M1: runner va check_complete cung pham vi mien tru: chi o commit budget_exceptions.git_head."""
+    rows, cc = _script("run_experiment").matrix_rows, _script("check_complete")
+    for head, n in ((E2_COMMIT, 152 - len(EXEMPT)), ("b" * 40, 152)):
+        scheduled = {r["run_id"] for r in rows("E2", None, None, False, head=head)}
+        res = cc.check("E2", tmp_path, expected_commit=head)
+        assert len(scheduled) == n == res["expected"]
+        assert scheduled == set(res["problems"])                      # dung tap run validator doi
+    assert len(rows("E2", None, None, False, include_budget_exceptions=True, head=E2_COMMIT)) == 152
 
 
 def test_float_tolerance_only_for_loguniform_hp_and_finite():
