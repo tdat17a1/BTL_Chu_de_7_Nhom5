@@ -1,0 +1,2 @@
+2026-10-30 04:57:29,151 INFO run E2/lightgbm/all/none/trial_06/n1000000/seed2026 | hash 6ba0c7b80f5e | git 94574c9f9a36363ae0cdf72350648b300f771800 dirty=False
+2026-10-30 05:02:15,710 INFO xong: clean_val AUC 0.83106 | clean_test AUC n/a | fit 206.2s

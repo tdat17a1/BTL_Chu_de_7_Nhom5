@@ -1,0 +1,74 @@
+{
+  "model": "logreg",
+  "feature_set": "all",
+  "preprocessing": "standard",
+  "anchor": 10000,
+  "seed": 2026,
+  "selection_set": "clean_val",
+  "best": {
+    "trial": 3,
+    "run_id": "E2/logreg/all/standard/trial_03/n10000/seed2026",
+    "hp": {
+      "C": 10.0
+    },
+    "clean_val_auc": 0.6800505750212333,
+    "clean_val_log_loss": 0.6359464837220798
+  },
+  "host": "colab",
+  "fingerprint_digest": "1fc8087dae637e33cc785cac1ddd126e0f7623e36b0f594fc5f8e9d7fdaff1e3",
+  "git_head": "94574c9f9a36363ae0cdf72350648b300f771800",
+  "trials_planned": 4,
+  "trials_used": 4,
+  "trials_exempt": [],
+  "trials": [
+    {
+      "trial": 0,
+      "run_id": "E2/logreg/all/standard/trial_00/n10000/seed2026",
+      "clean_val_auc": 0.6799825131650004,
+      "clean_val_log_loss": 0.6359694094267704,
+      "hp": {
+        "C": 1.0
+      },
+      "host": "colab",
+      "fingerprint_digest": "1fc8087dae637e33cc785cac1ddd126e0f7623e36b0f594fc5f8e9d7fdaff1e3",
+      "git_head": "94574c9f9a36363ae0cdf72350648b300f771800"
+    },
+    {
+      "trial": 1,
+      "run_id": "E2/logreg/all/standard/trial_01/n10000/seed2026",
+      "clean_val_auc": 0.6745789706528513,
+      "clean_val_log_loss": 0.638744498026583,
+      "hp": {
+        "C": 0.01
+      },
+      "host": "colab",
+      "fingerprint_digest": "1fc8087dae637e33cc785cac1ddd126e0f7623e36b0f594fc5f8e9d7fdaff1e3",
+      "git_head": "94574c9f9a36363ae0cdf72350648b300f771800"
+    },
+    {
+      "trial": 2,
+      "run_id": "E2/logreg/all/standard/trial_02/n10000/seed2026",
+      "clean_val_auc": 0.6793370611506022,
+      "clean_val_log_loss": 0.6361952722080321,
+      "hp": {
+        "C": 0.1
+      },
+      "host": "colab",
+      "fingerprint_digest": "1fc8087dae637e33cc785cac1ddd126e0f7623e36b0f594fc5f8e9d7fdaff1e3",
+      "git_head": "94574c9f9a36363ae0cdf72350648b300f771800"
+    },
+    {
+      "trial": 3,
+      "run_id": "E2/logreg/all/standard/trial_03/n10000/seed2026",
+      "clean_val_auc": 0.6800505750212333,
+      "clean_val_log_loss": 0.6359464837220798,
+      "hp": {
+        "C": 10.0
+      },
+      "host": "colab",
+      "fingerprint_digest": "1fc8087dae637e33cc785cac1ddd126e0f7623e36b0f594fc5f8e9d7fdaff1e3",
+      "git_head": "94574c9f9a36363ae0cdf72350648b300f771800"
+    }
+  ],
+  "exempt_reasons": {}
+}

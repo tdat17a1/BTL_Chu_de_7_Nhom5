@@ -1,0 +1,54 @@
+{
+  "n": 10000,
+  "seed": 0,
+  "eval_set": "clean_val",
+  "tolerance": {
+    "device": "cpu",
+    "repeats": 2,
+    "max_abs_pred_diff": 1e-06,
+    "max_abs_auc_diff": 1e-06,
+    "max_epochs": 20
+  },
+  "passed": true,
+  "fails": [],
+  "results": {
+    "lightgbm": {
+      "cpu_vs_cpu": {
+        "max_abs_pred_diff": 0.0,
+        "abs_auc_diff": 0.0
+      },
+      "best_iteration": [
+        132,
+        132
+      ],
+      "clean_val_auc": [
+        0.7878707240291065,
+        0.7878707240291065
+      ]
+    }
+  },
+  "host": "colab",
+  "runtime": {
+    "fingerprint_version": 1,
+    "system": "Linux",
+    "machine": "x86_64",
+    "cpu_model": "Intel(R) Xeon(R) CPU @ 2.00GHz",
+    "cpu_count": 2,
+    "python_version": "3.12.3",
+    "package_versions": {
+      "numpy": "2.5.4",
+      "pandas": "3.0.6",
+      "scipy": "1.18.1",
+      "scikit-learn": "1.9.1",
+      "lightgbm": "4.7.0",
+      "torch": "2.14.1",
+      "psutil": "7.2.2"
+    },
+    "device": null,
+    "session": {
+      "COLAB_RELEASE_TAG": "release-colab-external-images_20261027-060057_RC00",
+      "HOSTNAME": "1024aa0ee304"
+    },
+    "fingerprint_digest": "54a68696d2da24c647f23d99759fe148f7617a73eac3faa50e9482779f1ee485"
+  }
+}

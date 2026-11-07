@@ -77,8 +77,9 @@ def test_seed_policy_in_learning_curve(matrix):
     for r in matrix:
         if r["experiment"] == "E3" and r["model"] == "lightgbm":
             seeds[r["n"]].add(r["seed"])
-    assert all(len(v) == 5 for n, v in seeds.items() if n < 3_000_000)
-    assert all(len(v) == 3 for n, v in seeds.items() if n >= 3_000_000)
+    # cat giam S1 (07/11): seed 0-4 chi o n <= 10k (H1); seed 0-2 co mat o moi n (H2, n*)
+    assert all(v == {0, 1, 2, 3, 4} for n, v in seeds.items() if n <= 10_000)
+    assert all(v == {0, 1, 2} for n, v in seeds.items() if n > 10_000)
 
 
 def test_mlp_ablation_only_contains_mlp(matrix):
@@ -92,7 +93,7 @@ def test_preprocessing_experiment_is_balanced(matrix):
             cells[(r["model"], r["feature_set"], r["n"], r["seed"])].add(r["preprocessing"])
     assert {"lightgbm", "mlp"} <= {k[0] for k in cells}
     assert all(v == {"none", "standard", "quantile"} for v in cells.values())
-    assert len({k[2] for k in cells}) >= 3
+    assert len({k[2] for k in cells}) >= 2
 
 
 def test_package_does_not_import_torch_or_lightgbm():
@@ -259,3 +260,19 @@ def test_no_ambiguous_val_anywhere_in_configs():
 def test_family_modules_do_not_pull_the_other_library(module, forbidden):
     code = f"import sys, {module}; sys.exit(1 if {forbidden!r} in sys.modules else 0)"
     assert subprocess.run([sys.executable, "-c", code], cwd=ROOT).returncode == 0, (module, forbidden)
+
+
+def _fmt_n(values):
+    return "{" + ", ".join(f"{v // 1_000_000}M" if v >= 1_000_000 else f"{v // 1000}k" for v in values) + "}"
+
+
+def test_spec_hypothesis_table_matches_experiment_sizes():
+    """Bang gia thuyet muc 3 cua PROJECT_SPEC phai dung tap n cua thuc nghiem sau cat giam (review GD3-E2-M5)."""
+    spec = (ROOT / "PROJECT_SPEC.md").read_text(encoding="utf-8")
+    rows = {line.split("|")[1].strip(): line for line in spec.splitlines() if line.startswith("| H")}
+    exps = {e["id"]: e for e in load_all_experiments()}
+    e7 = exps["E7"]["blocks"][0]["train_sizes"]
+    e4 = exps["E4"]["blocks"][0]["train_sizes"]
+    assert _fmt_n(e7) in rows["H5"] and f"cả {len(e7)} mức n" in rows["H5"]
+    assert _fmt_n(e4) in rows["H3"]
+    assert "{1k, 3k, 10k}" in rows["H1"] and set(exps["E3"]["blocks"][0]["train_sizes"]) == {1000, 3000, 10000}

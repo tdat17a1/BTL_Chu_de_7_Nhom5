@@ -1,0 +1,2 @@
+2026-10-27 06:02:06,918 INFO run E2/random_forest/all/none/trial_05/n1000000/seed2026 | hash 71dc9cba335c | git 94574c9f9a36363ae0cdf72350648b300f771800 dirty=False
+2026-10-27 06:11:40,154 INFO xong: clean_val AUC 0.80256 | clean_test AUC n/a | fit 549.7s

@@ -7,6 +7,8 @@
                    dong manifest cua no len DIR (vd. Google Drive). Ca hai chieu dung btl7.artifacts.merge_runs:
                    chi run co complete.json hop le, chep qua staging + rename, khong ghi de run hop le khac noi dung
                    (xung dot -> dung), manifest gop theo dong. Run hoan tat moi duoc bo qua khi chay lai.
+Run trong config.json -> tuning.budget_exceptions.runs mac dinh KHONG duoc len lich (da quyet dinh khong chay; review
+GD3-E2-M2); --include-budget-exceptions de chay co chu dich (phai cap nhat quyet dinh mien tru truoc nghiem thu).
 """
 
 import argparse
@@ -47,10 +49,17 @@ def run_one(run_id: str) -> int:
     return 0
 
 
-def matrix_rows(experiment: str, models: list[str] | None, max_n: int | None, include_optional: bool) -> list[dict]:
+def matrix_rows(experiment: str, models: list[str] | None, max_n: int | None, include_optional: bool,
+                include_budget_exceptions: bool = False) -> list[dict]:
     with open(ROOT / "configs" / "run_matrix.csv", newline="", encoding="utf-8") as f:
         rows = [r for r in csv.DictReader(f) if r["experiment"] == experiment]
     rows = [r for r in rows if include_optional or r["optional"] != "True"]
+    if not include_budget_exceptions:
+        exempt = load_project_config()["tuning"]["budget_exceptions"]["runs"]
+        skipped = [r for r in rows if r["run_id"] in exempt]
+        if skipped:
+            print(f"Bo qua {len(skipped)} run mien tru (config.json -> tuning.budget_exceptions)", flush=True)
+        rows = [r for r in rows if r["run_id"] not in exempt]
     if models:
         rows = [r for r in rows if r["model"] in models]
     if max_n:
@@ -123,6 +132,8 @@ def main() -> int:
     ap.add_argument("--models", nargs="*", help="chi chay cac mo hinh nay (voi --experiment)")
     ap.add_argument("--max-n", type=int, help="chi chay run co n <= gia tri nay (voi --experiment)")
     ap.add_argument("--include-optional", action="store_true")
+    ap.add_argument("--include-budget-exceptions", action="store_true",
+                    help="len lich ca run trong tuning.budget_exceptions (mac dinh bo qua)")
     ap.add_argument("--sync-dir", help="thu muc dong bo ket qua (voi --experiment), vd. tren Google Drive")
     args = ap.parse_args()
     if args.sync_dir and not args.experiment:
@@ -131,7 +142,8 @@ def main() -> int:
         return run_one(args.run_id)
     from pathlib import Path
     sync_dir = Path(args.sync_dir) if args.sync_dir else None
-    return orchestrate(matrix_rows(args.experiment, args.models, args.max_n, args.include_optional), sync_dir)
+    rows = matrix_rows(args.experiment, args.models, args.max_n, args.include_optional, args.include_budget_exceptions)
+    return orchestrate(rows, sync_dir)
 
 
 if __name__ == "__main__":

@@ -63,3 +63,22 @@ def anchor_for(n: int, model_cfg: dict) -> int:
     """n <= 100000 dung anchor nho; n > 100000 dung anchor lon (config.json -> tuning.anchor_rule)."""
     small, large = model_cfg["tuning"]["anchors"]
     return small if n <= 100_000 else large
+
+
+def summarize_group(trials: list[dict], planned: int, exempt: set[int]) -> dict:
+    """Gop mot nhom tuning (mo hinh, feature_set, anchor). trials: [{trial, run_id, clean_val_auc,
+    clean_val_log_loss, hp, host, fingerprint_digest, git_head}]. Tap trial phai DUNG bang {0..planned-1} tru
+    exempt (config.json -> tuning.budget_exceptions); cung host/runtime va cung commit; chon bang select_best."""
+    got = sorted(t["trial"] for t in trials)
+    want = sorted(set(range(planned)) - set(exempt))
+    if got != want:
+        raise ValueError(f"tap trial {got} != ke hoach tru mien tru {want}")
+    host = assert_single_host(trials)
+    heads = {t["git_head"] for t in trials}
+    if len(heads) != 1:
+        raise ValueError(f"trial tuning tu nhieu commit: {sorted(heads)}")
+    best = select_best(trials)
+    return {"best": {k: best[k] for k in ("trial", "run_id", "hp", "clean_val_auc", "clean_val_log_loss")},
+            "host": host, "fingerprint_digest": trials[0]["fingerprint_digest"], "git_head": heads.pop(),
+            "trials_planned": planned, "trials_used": len(trials), "trials_exempt": sorted(exempt),
+            "trials": sorted(trials, key=lambda t: t["trial"])}

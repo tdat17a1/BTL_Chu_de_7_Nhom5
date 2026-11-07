@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "run_id": "E2/mlp/all/standard/trial_04/n1000000/seed2026",
+  "config_hash": "cc29950b9cea93425e2972511fe1800254dd3812bbd70111eb3e79fb2f92a465",
+  "files": {
+    "artifacts.json": "4499009bf9102b72798b0938a268fe787bbb9548746bc8337e764d743a02b9b6",
+    "config.json": "807593e00dbb0cd11c7db04036798d387e28a927e0f3b2dfba3d6a9af658c9e9",
+    "metrics.json": "47f2a716eccc850bf09b9d3d8a3d235296f8e987f66a2916094e2031d9c60342",
+    "model.pt": "4f39569476d413ad441b968503a99f01c730f8098b1fedf2d8147ca06d8b693c",
+    "preds.npz": "041c0df14dfa782c8c71c80594b1376212b9eba4b20c392a8121b76c43fa1c06",
+    "preprocessor.joblib": "0919632b93ab83d67efa9243fd72e462d9d8678d6831a002e2651d2ddb76297e",
+    "rng_state.json": "63439599cd41852ffeacda547cc7c5f0ff0f39877940abccefde7617bd22224b",
+    "run.log": "f4eb4548fc7577368cd785ac86f5e97693f686d3ef6356c8704e37cb7925a8d3",
+    "train_log.csv": "64f9f459af9de480c78c67540c97ee0a265b6cb3c6306263b94eec0c03b8b9c5"
+  }
+}

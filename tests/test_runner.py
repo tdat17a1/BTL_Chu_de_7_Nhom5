@@ -51,19 +51,15 @@ def fake_tuned(monkeypatch):
 
 
 def test_overrides_split_into_hp_fixed_training(fake_tuned):
-    base = "E5/mlp/all/standard/{}/n1000000/seed0"
+    base = "E5/mlp/all/standard/{}/n100000/seed0"
     sgd = runner.resolve(row(base.format("opt_momentum_lr0.03")), PROJECT, MODELS)
     assert sgd["hp"]["lr"] == 0.03 and sgd["fixed"]["optimizer"] == "SGD" and sgd["fixed"]["momentum"] == 0.9
     assert "optimizer" not in sgd["hp"]
     es = runner.resolve(row(base.format("early_stopping_off")), PROJECT, MODELS)
     assert es["training"]["early_stopping_enabled"] is False and "early_stopping" not in es["fixed"]
-    bn = runner.resolve(row(base.format("batchnorm_off")), PROJECT, MODELS)
-    assert bn["fixed"]["batch_norm"] is False
-    xav = runner.resolve(row(base.format("init_xavier")), PROJECT, MODELS)
-    assert xav["fixed"]["init"] == "xavier_normal"
     plain = runner.resolve(row(base.format("baseline")), PROJECT, MODELS)
     assert plain["fixed"]["init"] == "pytorch_default" and plain["training"].get("early_stopping_enabled", True)
-    res = runner.resolve(row("E6/resnet_mlp/all/standard/depth_8_residual_off/n1000000/seed0"), PROJECT, MODELS)
+    res = runner.resolve(row("E6/resnet_mlp/all/standard/depth_8_residual_off/n100000/seed0"), PROJECT, MODELS)
     assert res["fixed"]["residual"] is False and res["hp"]["depth"] == 8
     assert res["instrumentation"] == ["grad_norm_per_layer"]
 
@@ -71,6 +67,13 @@ def test_overrides_split_into_hp_fixed_training(fake_tuned):
 def _resolve_with(monkeypatch, run_id, overrides):
     monkeypatch.setattr(runner, "find_variant", lambda r: {"name": "x", "overrides": overrides})
     return runner.resolve(row(run_id), PROJECT, MODELS)
+
+
+def test_fixed_overrides_outside_cut_matrix_still_resolve(fake_tuned, monkeypatch):
+    """batch_norm / init khong con trong E5 (cat giam 07/11) nhung schema van ho tro."""
+    run_id = "E5/mlp/all/standard/baseline/n100000/seed0"
+    assert _resolve_with(monkeypatch, run_id, {"batch_norm": False})["fixed"]["batch_norm"] is False
+    assert _resolve_with(monkeypatch, run_id, {"init": "xavier_normal"})["fixed"]["init"] == "xavier_normal"
 
 
 @pytest.mark.parametrize("overrides, match", [
@@ -85,7 +88,7 @@ def _resolve_with(monkeypatch, run_id, overrides):
 def test_unknown_or_invalid_override_is_rejected(fake_tuned, monkeypatch, overrides, match):
     """R6-M2: override la / sai chinh ta bi tu choi ngay khi resolve (fail-closed)."""
     with pytest.raises(ValueError, match=match):
-        _resolve_with(monkeypatch, "E5/mlp/all/standard/baseline/n1000000/seed0", overrides)
+        _resolve_with(monkeypatch, "E5/mlp/all/standard/baseline/n100000/seed0", overrides)
 
 
 def test_every_existing_override_resolves_into_its_group(fake_tuned):
@@ -106,12 +109,12 @@ def test_every_existing_override_resolves_into_its_group(fake_tuned):
                 assert r["training"]["early_stopping_enabled"] is False
             else:
                 assert key in schema["fixed"] and r["fixed"][key] == value
-    assert len(ids) == 27 + 6 and seen > 0
+    assert len(ids) == 17 + 6 and seen > 0
 
 
 def test_resolve_does_not_mutate_model_config(fake_tuned):
     before = copy.deepcopy(MODELS)
-    runner.resolve(row("E5/mlp/all/standard/opt_sgd_lr0.1/n1000000/seed0"), PROJECT, MODELS)
+    runner.resolve(row("E5/mlp/all/standard/opt_sgd_lr0.1/n100000/seed0"), PROJECT, MODELS)
     assert MODELS == before
 
 

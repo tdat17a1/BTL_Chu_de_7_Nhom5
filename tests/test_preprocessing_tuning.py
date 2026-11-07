@@ -5,7 +5,7 @@ import pytest
 
 from btl7.config import load_all_model_configs, load_project_config
 from btl7.preprocessing import fit_transform_sets
-from btl7.tuning import anchor_for, select_best, trial_configs
+from btl7.tuning import anchor_for, select_best, summarize_group, trial_configs
 
 
 @pytest.mark.parametrize("kind", ["standard", "quantile"])
@@ -48,3 +48,27 @@ def test_select_best_tie_break_and_anchor_rule():
     assert select_best(res)["trial"] == 1
     mlp = load_all_model_configs()["mlp"]
     assert anchor_for(100_000, mlp) == 10_000 and anchor_for(300_000, mlp) == 1_000_000
+
+
+def _trial(i, auc, fp="A", head="h1", host="colab"):
+    return {"trial": i, "run_id": f"E2/mlp/all/standard/trial_{i:02d}/n1000000/seed2026", "clean_val_auc": auc,
+            "clean_val_log_loss": 0.5, "hp": {"lr": i}, "host": host, "fingerprint_digest": fp, "git_head": head}
+
+
+def test_summarize_group_with_budget_exceptions():
+    """Ngan sach thieu (config.json -> tuning.budget_exceptions): chon tren trial con lai, ghi ro so trial."""
+    out = summarize_group([_trial(i, 0.80 + i / 100) for i in range(12)], 16, {12, 13, 14, 15})
+    assert out["best"]["trial"] == 11 and out["best"]["hp"] == {"lr": 11}
+    assert (out["trials_used"], out["trials_planned"], out["trials_exempt"]) == (12, 16, [12, 13, 14, 15])
+
+
+@pytest.mark.parametrize("trials, exempt, match", [
+    ([_trial(i, 0.8) for i in range(11)], {12, 13, 14, 15}, "ke hoach"),          # thieu trial 11 khong duoc mien
+    ([_trial(i, 0.8) for i in range(13)], {12, 13, 14, 15}, "ke hoach"),          # trial mien tru lai co mat
+    ([_trial(0, 0.8), _trial(1, 0.8, fp="B")], set(), "nhieu host"),
+    ([_trial(0, 0.8), _trial(1, 0.8, head="h2")], set(), "nhieu commit"),
+])
+def test_summarize_group_fail_closed(trials, exempt, match):
+    planned = 16 if exempt else 2
+    with pytest.raises(ValueError, match=match):
+        summarize_group(trials, planned, exempt)

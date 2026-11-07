@@ -1,0 +1,94 @@
+{
+  "schema_version": 1,
+  "run_id": "E2/lightgbm/all/none/trial_05/n10000/seed2026",
+  "config_hash": "62ede508b608abe0fa5b1a848ce4f5d36b69d9af327353138a429ee7384e66ea",
+  "host": "colab",
+  "finished_utc": "2026-10-27T07:01:11.078092+00:00",
+  "eval_sets": {
+    "clean_val": {
+      "rows": 477163,
+      "label_counts": {
+        "0": 212052,
+        "1": 265111
+      },
+      "signal_ratio": 0.5555984013848517,
+      "index_digest": "794f4b164fc3aed0ebe3bc496dd5dedce413b1e6989ae6b8dbfcdbb7a02d2d17",
+      "mask_sha256": "9451710cbdb6e1bf74c1ec14f4d004dbe184cd39a75f5701fd925c6f0ae5fb8c",
+      "metrics": {
+        "roc_auc": 0.7862432681378266,
+        "log_loss": 0.5514735109653472,
+        "brier": 0.18683978892609965,
+        "ece": 0.01923597919987226,
+        "accuracy_at_threshold": 0.7122744219480555,
+        "accuracy_at_0.5": 0.7117693534494501
+      }
+    },
+    "val_original": {
+      "rows": 500000,
+      "label_counts": {
+        "0": 234889,
+        "1": 265111
+      },
+      "signal_ratio": 0.530222,
+      "index_digest": "dbc6977f6bce94533f0e0a35915dee90af3337e82b87d796abee4ecef48ba7b2",
+      "mask_sha256": null,
+      "metrics": {
+        "roc_auc": 0.7861938464585,
+        "log_loss": 0.5539840376791278,
+        "brier": 0.18786453136195744,
+        "ece": 0.00819722687772289,
+        "accuracy_at_threshold": 0.708548,
+        "accuracy_at_0.5": 0.710104
+      }
+    }
+  },
+  "selection": {
+    "selection_set": "clean_val",
+    "early_stopping_metric": "clean_val roc_auc",
+    "checkpoint_rule": "best_iteration_clean_val_auc",
+    "best_epoch_or_iteration": 64,
+    "threshold": {
+      "value": 0.46613821387290955,
+      "source": "clean_val",
+      "objective": "max accuracy",
+      "clean_val_accuracy": 0.7122744219480555
+    }
+  },
+  "train_auc_subset": {
+    "rows": 10000,
+    "roc_auc": 0.9707619021814937
+  },
+  "generalization_gap": 0.18451863404366708,
+  "cost": {
+    "fit_seconds": [
+      20.688608930000555
+    ],
+    "fit_seconds_median": 20.688608930000555,
+    "load_seconds": 0.05339609299880976,
+    "preprocess_seconds": 1.8004000594373792e-05,
+    "predict_seconds_per_100k": 0.37513522500012186,
+    "predict_seconds_per_100k_iqr": 0.012577724999573547,
+    "peak_rss_gb": 0.877400064,
+    "peak_mps_driver_gb": null,
+    "peak_cuda_max_allocated_gb": null,
+    "benchmark_protocol": null
+  },
+  "model_info": {
+    "best_iteration": 64,
+    "n_trees": 64,
+    "effective_hp": {
+      "learning_rate": 0.08599375312407939,
+      "num_leaves": 71,
+      "min_child_samples": 10,
+      "feature_fraction": 0.9240409777920198,
+      "bagging_fraction": 0.9248100164160263,
+      "lambda_l2": 0.9757580912205491
+    },
+    "early_stopping_enabled": true,
+    "checkpoint_rule": "best_iteration_clean_val_auc"
+  },
+  "runtime": {
+    "host": "colab",
+    "fingerprint_digest": "1fc8087dae637e33cc785cac1ddd126e0f7623e36b0f594fc5f8e9d7fdaff1e3"
+  }
+}

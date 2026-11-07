@@ -57,8 +57,11 @@ E2 (tuning) chạy **chỉ** trên Google Colab: `notebooks/colab_e2.ipynb` (ven
 
 ```bash
 .venv/bin/python -I scripts/merge_results.py <thư_mục_results_tải_về> --experiment E2 --expected-commit <EXPECTED_COMMIT>
-.venv/bin/python -I scripts/check_complete.py --experiment E2 --expected-commit <EXPECTED_COMMIT>
+.venv/bin/python -I scripts/check_complete.py --experiment E2 --expected-commit <EXPECTED_COMMIT> --config-commit <EXPECTED_COMMIT>
+.venv/bin/python -I scripts/aggregate_tuning.py --expected-commit <EXPECTED_COMMIT> --config-commit <EXPECTED_COMMIT>   # -> results/tuning/
 ```
+
+`--config-commit` (bắt buộc bằng `--expected-commit`) resolve lại bằng code + config tại commit đó trong git worktree tạm; cần khi config (vd. `spec_version`) đã đổi sau commit chạy E2. Ước tính thời gian máy: `python -I scripts/bench_epoch.py mlp 1000000` rồi `python -I scripts/estimate_runtime.py`. Run E2 không hoàn tất được trên cùng runtime của nhóm được liệt kê ở `config.json` → `tuning.budget_exceptions`.
 
 **Lưu ý artifact lớn:** `preds.npz`, `model.*`, `preprocessor.joblib` không nằm trong Git (xem PROJECT_SPEC mục 10.3, hai lớp lưu trữ). Clean checkout chỉ có metadata; muốn chạy `check_complete` cho E1 cần phục hồi các file này vào `results/runs/E1/` từ artifact store.
 

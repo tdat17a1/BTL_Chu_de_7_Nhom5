@@ -307,3 +307,94 @@ python -I scripts/run_experiment.py --run-id E0/{mlp/all/standard,lightgbm/all/n
 ```
 
 27/10/2026: người dùng báo đã upload `E1_artifact_store.zip` lên `MyDrive/btl7/artifact_store/`. Chưa đối chiếu SHA256 của bản trên Drive (bản local đã kiểm 27/27); đối chiếu khi phục hồi bằng `results/runs/E1_artifact_store_sha256.txt` trong zip.
+
+## 27/10/2026 — Commit snapshot GĐ3 và tạo bundle cho Colab
+
+Reviewer xác nhận đóng R11. Commit `94574c9f9a36363ae0cdf72350648b300f771800` (109 file, không có artifact lớn); `git_code_state` → `git_dirty = False`, `dirty_files = []`.
+
+```bash
+git bundle create btl7.bundle --all     # 1,2 MB; sha256 ecfb518620c7768b0ccdb1de206f100ebd28adb0de7f75da19f749571cd0b765
+git bundle verify btl7.bundle           # complete history
+git clone btl7.bundle <tam> && git checkout 94574c9f…   # HEAD đúng, 0 file thay đổi, git_dirty False
+pytest -q   (trên bản clone từ bundle)  # 169 passed, 4 skipped (đúng 4 skip dự kiến)
+```
+
+## 07/11/2026 — Trạng thái E2 (Colab) và cắt giảm phạm vi
+
+**E2 trên Colab** (commit `94574c9`, T4, `--sync-dir MyDrive/btl7`; nhiều phiên do ngắt kết nối và hết Compute Units). Đọc từ output của notebook lưu trong VS Code (phiên cuối; bản có output được sao lưu ngoài repo trước khi khôi phục notebook):
+- Phiên cuối: 134 run `skipped` (đã hoàn tất ở phiên trước, lấy về từ Drive), 12 run `ok` (`mlp/low/standard/n1000000` trial 02–13), 4 run lỗi, 1 run bị ngắt.
+- **4 run lỗi** `E2/mlp/all/standard/trial_12..15/n1000000/seed2026`: `RuntimeError: nhom tuning da co run tren runtime/commit khac` — trial 00–11 của nhóm chạy trên runtime fingerprint `9ef500f3…`, phiên cuối có fingerprint `9d35c8c8…` (cùng commit). Cổng một-runtime-mỗi-nhóm (mục 10.3) hoạt động đúng thiết kế.
+- **Bị ngắt:** `E2/mlp/low/standard/trial_14/n1000000/seed2026` (đang chạy); `trial_15` chưa chạy.
+- Ước tính 146/152 run hoàn tất; **chưa xác nhận** — cần tải `MyDrive/btl7/results` về và chạy `merge_results.py` + `check_complete.py --expected-commit 94574c9f…`.
+
+**Cắt giảm phạm vi** (người dùng quyết định; PROJECT_SPEC 0.9, mục 11): ngoại suy từ E0/E1 cho phần còn lại trên M2 khoảng 38 giờ máy nếu giữ nguyên, không kịp 10/11. Áp dụng: E3/E4 bỏ 10M; E5 chỉ baseline + optimizer + regularization; E7 bỏ 1M; E8 chuyển về 100k; không chạy phần tùy chọn. `make matrix`: 710 dòng; E3 187, E4 130, E5 51, E6 18, E7 54, E8 42, E9 9 (E0, E1, E2, E6, E9 không đổi; mọi dòng còn lại giữ nguyên nội dung — đối chiếu với bản ma trận trước khi sửa). Ngoại suy còn khoảng 16 giờ máy (E3 4,7; E4 3,9; E5 4,1; E6 2,1; E7 0,4; E8 0,6), sai số lớn vì HP tuned có thể khác HP mặc định của E1.
+
+```bash
+make matrix          # Da ghi 710 run vao configs/run_matrix.csv
+make test            # 174 passed (them test override batch_norm/init ngoai ma tran)
+git diff --check     # sach
+```
+
+Notebook `colab_e2.ipynb`: cell clone thêm `os.chdir("/content")` trước `rm -rf WORK` (lỗi "Unable to read current working directory" khi chạy lại cell). Không ảnh hưởng các run E2 đã có: notebook chỉ điều phối, code chạy được clone từ bundle ở commit `94574c9`.
+
+**Ngân sách tuning thiếu** (người dùng chọn 07/11, thay vì chạy lại trọn 2 nhóm trên một runtime hoặc thử lại Colab): 6 run trên được ghi vào `config.json` → `tuning.budget_exceptions.runs` kèm lý do. `mlp/all/n1M` chọn HP trên trial 0–11 (12/16); `mlp/low/n1M` trên trial 0–13 (14/16). Thêm:
+- `scripts/check_complete.py`: run miễn trừ báo riêng (`MIEN TRU`), FAIL nếu lại có thư mục; `--config-commit <sha>` resolve lại bằng `config.json` + `configs/models/*.json` tại commit đó (vì `config_hash` chứa `spec_version`, đã lên 0.9), yêu cầu file thực nghiệm và dòng ma trận của experiment giống hệt commit đó.
+- `scripts/aggregate_tuning.py` + `btl7.tuning.summarize_group`: gộp E2 → `results/tuning/<model>/<fs>/n<anchor>.json`, `results/tables/e2_tuning_summary.csv`.
+
+```bash
+make test                                                     # 182 passed
+python -I scripts/check_complete.py --experiment E2 --expected-commit 94574c9f… --config-commit 94574c9f…
+#   -> 6 dòng MIEN TRU; "E2: 0/146 run hop le (+6 mien tru ...)" (chưa tải kết quả Colab về)
+python -I scripts/aggregate_tuning.py --expected-commit 94574c9f… --config-commit 94574c9f…
+#   -> "Dung: E2 chua hoan tat / khong hop le" (đúng: chưa có run), không ghi file
+```
+
+### 07/11 — Gộp E2, nghiệm thu, gộp tuning
+
+Người dùng tải `MyDrive/btl7/results` về `~/Downloads/results` (146 thư mục run E2; manifest 166 dòng: 146 `ok` ở commit `94574c9`, 20 `error` = 4 trial `mlp/all/n1M` 12–15 × 5 phiên Colab, cùng lỗi cổng một-runtime; không có lỗi khác).
+
+```bash
+C=94574c9f9a36363ae0cdf72350648b300f771800
+python -I scripts/merge_results.py ~/Downloads/results --experiment E2 --expected-commit $C
+#   copied 146, rejected 0, conflicts 0, manifest_rows_added 166
+python -I scripts/check_complete.py --experiment E2 --expected-commit $C --config-commit $C
+#   lần 1: 100/146 — 46 run "config_hash != gia tri resolve lai"
+```
+
+Nguyên nhân 46 run lệch: HP lấy mẫu loguniform (`np.exp`/`np.log`) khác vài ulp giữa libm Linux (Colab) và macOS — chỉ ở `lambda_l2` (24), `lr` (14), `learning_rate` (12), `weight_decay` (9); sai khác tương đối tối đa 1,79e-15; 0 khác biệt nào khác (đối chiếu từng trường config đã lưu với config resolve lại). Sửa: `check_complete.py` chấp nhận khi config bằng nhau ngoại trừ số thực lệch tương đối ≤ 1e-12, báo riêng (test `test_float_tolerance_only_for_floats`).
+
+```bash
+python -I scripts/check_complete.py --experiment E2 --expected-commit $C --config-commit $C
+#   E2: 146/146 run hop le (+6 mien tru, config.json -> tuning.budget_exceptions)
+python -I scripts/aggregate_tuning.py --expected-commit $C --config-commit $C      # exit 0
+```
+
+`results/tables/e2_tuning_summary.csv` (clean_val AUC của trial tốt nhất):
+
+| Mô hình | F | anchor | trial dùng | trial tốt nhất | clean_val AUC |
+|---|---|---|---|---|---|
+| LightGBM | all | 10k / 1M | 16/16 / 16/16 | 7 / 13 | 0,79343 / 0,83974 |
+| LightGBM | low | 1M | 16/16 | 13 | 0,76936 (best iteration = 5000 = giới hạn) |
+| LR | all | 10k / 1M | 4/4 / 4/4 | 3 / 3 (C = 10) | 0,68005 / 0,68467 |
+| MLP | all | 10k / 1M | 16/16 / **12/16** | 9 / 4 | 0,76118 / 0,85552 |
+| MLP | low | 1M | **14/16** | 4 | 0,82185 |
+| RF | all | 10k / 1M | 8/8 / 8/8 | 3 / 3 | 0,77544 / 0,81559 |
+| ResNet-MLP | all | 10k / 1M | 16/16 / 16/16 | 11 / 8 | 0,77168 / 0,85678 |
+
+Báo cáo tái lập Colab (phiên cuối, runtime `9d35c8c8`) chép vào `results/env/repro_check_{dl,lightgbm}_colab.json`: passed; cpu_vs_cpu và cuda_vs_cuda = 0; cuda_vs_cpu |ΔAUC| = 0,00092 (MLP), 0,00221 (ResNet-MLP) — chỉ báo cáo.
+
+### 07/11 — Ước tính lại thời gian và cắt giảm S1
+
+HP tuned nặng hơn HP mặc định của E1 (trên Colab, fit trial tốt nhất / trial 0 ở anchor 1M: MLP 12×, ResNet-MLP 5,8×, RF 2,5×, LightGBM 1,8×). Đo trên M2 (script đo ngoài repo, không ghi `results/`): MLP tuned n = 1M = **32,8 giây/epoch** (2 epoch, MPS). Ngoại suy 482 run còn lại ≈ 90 giờ máy (E5 ≈ 42 giờ). Người dùng chọn **S1**: E3 seed 3–4 chỉ ở n ≤ 10k; E4 seed 0–2; E5, E6 về n = 100k → 390 run, ≈ 35 giờ máy. `make matrix`: E3 147, E4 78, E5 51, E6 18, E7 54, E8 42, E9 9; E0/E1/E2/E7/E8/E9 không đổi; E3 chỉ đổi cột `block`. `make test`: 183 passed.
+
+### 07/11 — Sửa theo review GD3-E2
+
+**Đính chính mục trên:** số 32,8 giây/epoch là phép đo thăm dò (2 epoch, tính cả khởi tạo, không lưu); các số 90 h / 35 h tính từ nó. Đo lại bằng `scripts/bench_epoch.py mlp 1000000` (s/epoch = (t3 − t1)/2): **45,4** và **59,3** giây/epoch (máy đang mở VS Code, R, Safari, Zalo; swap 8,7 GB; load average khoảng 7,9). `scripts/estimate_runtime.py` (tái hiện được, giả định ghi trong `results/tables/runtime_estimate_summary.json`): 390 run E3–E8 ≈ **38,5 / 41,3 / 44,2 giờ** máy (min / median / max). Phần nặng nhất: E4 MLP 1M (9 run ≈ 11,7 h), E3 MLP 3M (≈ 4,3 h), E3 MLP 1M (≈ 3,9 h).
+
+```bash
+pytest -q                                            # 190 passed
+C=94574c9f9a36363ae0cdf72350648b300f771800
+python -I scripts/check_complete.py --experiment E2 --expected-commit $C --config-commit $C   # 146/146 (+6 mien tru); 46 run dung sai float
+python -I scripts/aggregate_tuning.py --expected-commit $C --config-commit $C                 # x2: exit 0, 13 output khong doi
+make matrix                                          # trung byte
+```

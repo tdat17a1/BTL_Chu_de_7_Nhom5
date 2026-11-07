@@ -1,0 +1,260 @@
+{
+  "model": "mlp",
+  "feature_set": "low",
+  "preprocessing": "standard",
+  "anchor": 1000000,
+  "seed": 2026,
+  "selection_set": "clean_val",
+  "best": {
+    "trial": 4,
+    "run_id": "E2/mlp/low/standard/trial_04/n1000000/seed2026",
+    "hp": {
+      "depth": 6,
+      "width": 1024,
+      "dropout": 0.47359335532163527,
+      "lr": 0.0024808316096163988,
+      "weight_decay": 0.00013792777700784783
+    },
+    "clean_val_auc": 0.8218524954513549,
+    "clean_val_log_loss": 0.5107082783810406
+  },
+  "host": "colab",
+  "fingerprint_digest": "9d35c8c8a1c13686670eb60611006474d938eb32094be8c9129af6a6b650d4ea",
+  "git_head": "94574c9f9a36363ae0cdf72350648b300f771800",
+  "trials_planned": 16,
+  "trials_used": 14,
+  "trials_exempt": [
+    14,
+    15
+  ],
+  "trials": [
+    {
+      "trial": 0,
+      "run_id": "E2/mlp/low/standard/trial_00/n1000000/seed2026",
+      "clean_val_auc": 0.8160301690140195,
+      "clean_val_log_loss": 0.5251671280960749,
+      "hp": {
+        "depth": 3,
+        "width": 512,
+        "dropout": 0.1,
+        "lr": 0.001,
+        "weight_decay": 0.0001
+      },
+      "host": "colab",
+      "fingerprint_digest": "9d35c8c8a1c13686670eb60611006474d938eb32094be8c9129af6a6b650d4ea",
+      "git_head": "94574c9f9a36363ae0cdf72350648b300f771800"
+    },
+    {
+      "trial": 1,
+      "run_id": "E2/mlp/low/standard/trial_01/n1000000/seed2026",
+      "clean_val_auc": 0.8113359333059003,
+      "clean_val_log_loss": 0.524240493881054,
+      "hp": {
+        "depth": 6,
+        "width": 512,
+        "dropout": 0.14134319720927435,
+        "lr": 0.00019727603010063162,
+        "weight_decay": 0.0007144698398527038
+      },
+      "host": "colab",
+      "fingerprint_digest": "9d35c8c8a1c13686670eb60611006474d938eb32094be8c9129af6a6b650d4ea",
+      "git_head": "94574c9f9a36363ae0cdf72350648b300f771800"
+    },
+    {
+      "trial": 2,
+      "run_id": "E2/mlp/low/standard/trial_02/n1000000/seed2026",
+      "clean_val_auc": 0.8056941298533355,
+      "clean_val_log_loss": 0.5299796232451148,
+      "hp": {
+        "depth": 5,
+        "width": 1024,
+        "dropout": 0.2503615141176339,
+        "lr": 0.00012243855471063715,
+        "weight_decay": 6.813688834107671e-05
+      },
+      "host": "colab",
+      "fingerprint_digest": "9d35c8c8a1c13686670eb60611006474d938eb32094be8c9129af6a6b650d4ea",
+      "git_head": "94574c9f9a36363ae0cdf72350648b300f771800"
+    },
+    {
+      "trial": 3,
+      "run_id": "E2/mlp/low/standard/trial_03/n1000000/seed2026",
+      "clean_val_auc": 0.8190900261686715,
+      "clean_val_log_loss": 0.5153219742133962,
+      "hp": {
+        "depth": 3,
+        "width": 512,
+        "dropout": 0.16404840055406694,
+        "lr": 0.0007194877911425514,
+        "weight_decay": 0.00199115102164242
+      },
+      "host": "colab",
+      "fingerprint_digest": "9d35c8c8a1c13686670eb60611006474d938eb32094be8c9129af6a6b650d4ea",
+      "git_head": "94574c9f9a36363ae0cdf72350648b300f771800"
+    },
+    {
+      "trial": 4,
+      "run_id": "E2/mlp/low/standard/trial_04/n1000000/seed2026",
+      "clean_val_auc": 0.8218524954513549,
+      "clean_val_log_loss": 0.5107082783810406,
+      "hp": {
+        "depth": 6,
+        "width": 1024,
+        "dropout": 0.47359335532163527,
+        "lr": 0.0024808316096163988,
+        "weight_decay": 0.00013792777700784783
+      },
+      "host": "colab",
+      "fingerprint_digest": "9d35c8c8a1c13686670eb60611006474d938eb32094be8c9129af6a6b650d4ea",
+      "git_head": "94574c9f9a36363ae0cdf72350648b300f771800"
+    },
+    {
+      "trial": 5,
+      "run_id": "E2/mlp/low/standard/trial_05/n1000000/seed2026",
+      "clean_val_auc": 0.768838975327768,
+      "clean_val_log_loss": 0.5674090502856922,
+      "hp": {
+        "depth": 3,
+        "width": 512,
+        "dropout": 0.29169927501345233,
+        "lr": 0.00010084875732885354,
+        "weight_decay": 0.0004070959691130722
+      },
+      "host": "colab",
+      "fingerprint_digest": "9d35c8c8a1c13686670eb60611006474d938eb32094be8c9129af6a6b650d4ea",
+      "git_head": "94574c9f9a36363ae0cdf72350648b300f771800"
+    },
+    {
+      "trial": 6,
+      "run_id": "E2/mlp/low/standard/trial_06/n1000000/seed2026",
+      "clean_val_auc": 0.8024280148326106,
+      "clean_val_log_loss": 0.533322018407616,
+      "hp": {
+        "depth": 6,
+        "width": 512,
+        "dropout": 0.174082532767747,
+        "lr": 0.00015589047881351813,
+        "weight_decay": 0.00027224162056912397
+      },
+      "host": "colab",
+      "fingerprint_digest": "9d35c8c8a1c13686670eb60611006474d938eb32094be8c9129af6a6b650d4ea",
+      "git_head": "94574c9f9a36363ae0cdf72350648b300f771800"
+    },
+    {
+      "trial": 7,
+      "run_id": "E2/mlp/low/standard/trial_07/n1000000/seed2026",
+      "clean_val_auc": 0.7981910527106177,
+      "clean_val_log_loss": 0.5373563293604422,
+      "hp": {
+        "depth": 6,
+        "width": 256,
+        "dropout": 0.2416423297488955,
+        "lr": 0.0006821120519373947,
+        "weight_decay": 8.937448091802764e-06
+      },
+      "host": "colab",
+      "fingerprint_digest": "9d35c8c8a1c13686670eb60611006474d938eb32094be8c9129af6a6b650d4ea",
+      "git_head": "94574c9f9a36363ae0cdf72350648b300f771800"
+    },
+    {
+      "trial": 8,
+      "run_id": "E2/mlp/low/standard/trial_08/n1000000/seed2026",
+      "clean_val_auc": 0.7725681722782568,
+      "clean_val_log_loss": 0.5641386148282093,
+      "hp": {
+        "depth": 5,
+        "width": 256,
+        "dropout": 0.3420881832557257,
+        "lr": 0.000291996529783226,
+        "weight_decay": 0.0004454753429622356
+      },
+      "host": "colab",
+      "fingerprint_digest": "9d35c8c8a1c13686670eb60611006474d938eb32094be8c9129af6a6b650d4ea",
+      "git_head": "94574c9f9a36363ae0cdf72350648b300f771800"
+    },
+    {
+      "trial": 9,
+      "run_id": "E2/mlp/low/standard/trial_09/n1000000/seed2026",
+      "clean_val_auc": 0.7812207099530846,
+      "clean_val_log_loss": 0.5558088579496844,
+      "hp": {
+        "depth": 6,
+        "width": 256,
+        "dropout": 0.3669499276854264,
+        "lr": 0.0006403237980075701,
+        "weight_decay": 4.8692525366387584e-06
+      },
+      "host": "colab",
+      "fingerprint_digest": "9d35c8c8a1c13686670eb60611006474d938eb32094be8c9129af6a6b650d4ea",
+      "git_head": "94574c9f9a36363ae0cdf72350648b300f771800"
+    },
+    {
+      "trial": 10,
+      "run_id": "E2/mlp/low/standard/trial_10/n1000000/seed2026",
+      "clean_val_auc": 0.7615181930081786,
+      "clean_val_log_loss": 0.5759225912038863,
+      "hp": {
+        "depth": 2,
+        "width": 256,
+        "dropout": 0.19383379093026765,
+        "lr": 0.0001899880913989839,
+        "weight_decay": 2.542616926602995e-05
+      },
+      "host": "colab",
+      "fingerprint_digest": "9d35c8c8a1c13686670eb60611006474d938eb32094be8c9129af6a6b650d4ea",
+      "git_head": "94574c9f9a36363ae0cdf72350648b300f771800"
+    },
+    {
+      "trial": 11,
+      "run_id": "E2/mlp/low/standard/trial_11/n1000000/seed2026",
+      "clean_val_auc": 0.7860685429127662,
+      "clean_val_log_loss": 0.5536017563665129,
+      "hp": {
+        "depth": 2,
+        "width": 512,
+        "dropout": 0.3858895918424658,
+        "lr": 0.0007341399458010705,
+        "weight_decay": 0.0009528619490053228
+      },
+      "host": "colab",
+      "fingerprint_digest": "9d35c8c8a1c13686670eb60611006474d938eb32094be8c9129af6a6b650d4ea",
+      "git_head": "94574c9f9a36363ae0cdf72350648b300f771800"
+    },
+    {
+      "trial": 12,
+      "run_id": "E2/mlp/low/standard/trial_12/n1000000/seed2026",
+      "clean_val_auc": 0.8080937712956242,
+      "clean_val_log_loss": 0.5313138167269364,
+      "hp": {
+        "depth": 2,
+        "width": 1024,
+        "dropout": 0.18632230482286394,
+        "lr": 0.0016882106792419527,
+        "weight_decay": 0.0005183792315766088
+      },
+      "host": "colab",
+      "fingerprint_digest": "9d35c8c8a1c13686670eb60611006474d938eb32094be8c9129af6a6b650d4ea",
+      "git_head": "94574c9f9a36363ae0cdf72350648b300f771800"
+    },
+    {
+      "trial": 13,
+      "run_id": "E2/mlp/low/standard/trial_13/n1000000/seed2026",
+      "clean_val_auc": 0.8081535571344584,
+      "clean_val_log_loss": 0.5289526922028692,
+      "hp": {
+        "depth": 4,
+        "width": 1024,
+        "dropout": 0.18072140437036077,
+        "lr": 0.000138738012761858,
+        "weight_decay": 0.0024655883889890275
+      },
+      "host": "colab",
+      "fingerprint_digest": "9d35c8c8a1c13686670eb60611006474d938eb32094be8c9129af6a6b650d4ea",
+      "git_head": "94574c9f9a36363ae0cdf72350648b300f771800"
+    }
+  ],
+  "exempt_reasons": {
+    "E2/mlp/low/standard/trial_14/n1000000/seed2026": "phien Colab bi ngat khi dang chay (het Compute Units)",
+    "E2/mlp/low/standard/trial_15/n1000000/seed2026": "chua chay: phien Colab ket thuc truoc"
+  }
+}

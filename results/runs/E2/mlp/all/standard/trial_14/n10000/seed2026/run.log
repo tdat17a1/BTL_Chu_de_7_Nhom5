@@ -1,0 +1,2 @@
+2026-10-30 07:28:30,309 INFO run E2/mlp/all/standard/trial_14/n10000/seed2026 | hash 05bda904d699 | git 94574c9f9a36363ae0cdf72350648b300f771800 dirty=False
+2026-10-30 07:28:52,163 INFO xong: clean_val AUC 0.71161 | clean_test AUC n/a | fit 20.0s

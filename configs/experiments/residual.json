@@ -1,7 +1,7 @@
 {
   "id": "E6",
   "name": "residual",
-  "description": "Ablation residual thuc su (Bai 3: vanishing gradient): cung ResNet-MLP, cung HP tuned, cung width=256, cung (n, seed); CHI doi skip connection (residual true/false) o moi do sau. Ghi chuan gradient tung lop moi epoch. So sanh kien truc MLP vs ResNet-MLP nam o E3, khong phai ablation.",
+  "description": "Ablation residual thuc su (Bai 3: vanishing gradient): cung ResNet-MLP, cung HP tuned, cung width=256, cung (n, seed); CHI doi skip connection (residual true/false) o moi do sau. Ghi chuan gradient tung lop moi epoch. So sanh kien truc MLP vs ResNet-MLP nam o E3, khong phai ablation. Cat giam S1 (07/11): n = 100k (truoc: 1M).",
   "official": true,
   "blocks": [
     {
@@ -12,7 +12,7 @@
         "all"
       ],
       "train_sizes": [
-        1000000
+        100000
       ],
       "seeds": [
         0,

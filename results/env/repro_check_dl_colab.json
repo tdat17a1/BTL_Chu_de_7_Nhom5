@@ -1,0 +1,97 @@
+{
+  "n": 10000,
+  "seed": 0,
+  "eval_set": "clean_val",
+  "tolerance": {
+    "device": "cpu",
+    "repeats": 2,
+    "max_abs_pred_diff": 1e-06,
+    "max_abs_auc_diff": 1e-06,
+    "max_epochs": 20
+  },
+  "passed": true,
+  "fails": [],
+  "results": {
+    "mlp": {
+      "cpu_vs_cpu": {
+        "max_abs_pred_diff": 0.0,
+        "abs_auc_diff": 0.0
+      },
+      "best_epoch": {
+        "cpu_1": 12,
+        "cpu_2": 12,
+        "cuda_1": 12,
+        "cuda_2": 12
+      },
+      "clean_val_auc": {
+        "cpu_1": 0.7377378529549246,
+        "cpu_2": 0.7377378529549246,
+        "cuda_1": 0.7386613447463783,
+        "cuda_2": 0.7386613447463783
+      },
+      "cuda_vs_cuda": {
+        "max_abs_pred_diff": 0.0,
+        "abs_auc_diff": 0.0
+      },
+      "cuda_vs_cpu": {
+        "max_abs_pred_diff": 0.5372296571731567,
+        "abs_auc_diff": 0.0009234917914537899
+      }
+    },
+    "resnet_mlp": {
+      "cpu_vs_cpu": {
+        "max_abs_pred_diff": 0.0,
+        "abs_auc_diff": 0.0
+      },
+      "best_epoch": {
+        "cpu_1": 14,
+        "cpu_2": 14,
+        "cuda_1": 12,
+        "cuda_2": 12
+      },
+      "clean_val_auc": {
+        "cpu_1": 0.7524716860036536,
+        "cpu_2": 0.7524716860036536,
+        "cuda_1": 0.7546767078885956,
+        "cuda_2": 0.7546767078885956
+      },
+      "cuda_vs_cuda": {
+        "max_abs_pred_diff": 0.0,
+        "abs_auc_diff": 0.0
+      },
+      "cuda_vs_cpu": {
+        "max_abs_pred_diff": 0.7887265682220459,
+        "abs_auc_diff": 0.0022050218849420933
+      }
+    }
+  },
+  "host": "colab",
+  "runtime": {
+    "fingerprint_version": 1,
+    "system": "Linux",
+    "machine": "x86_64",
+    "cpu_model": "Intel(R) Xeon(R) CPU @ 2.00GHz",
+    "cpu_count": 2,
+    "python_version": "3.12.3",
+    "package_versions": {
+      "numpy": "2.5.4",
+      "pandas": "3.0.6",
+      "scipy": "1.18.1",
+      "scikit-learn": "1.9.1",
+      "lightgbm": "4.7.0",
+      "torch": "2.14.1",
+      "psutil": "7.2.2"
+    },
+    "device": "cuda",
+    "gpu": "Tesla T4",
+    "torch_cuda": "13.0",
+    "cudnn": 92400,
+    "nvidia_driver": "580.82.07",
+    "session": {
+      "COLAB_RELEASE_TAG": "release-colab-external-images_20261027-060057_RC00",
+      "HOSTNAME": "1024aa0ee304"
+    },
+    "fingerprint_digest": "9d35c8c8a1c13686670eb60611006474d938eb32094be8c9129af6a6b650d4ea"
+  },
+  "max_epochs": 20
+}

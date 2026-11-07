@@ -1,7 +1,7 @@
 # PROJECT_SPEC — BTL Học sâu, Chủ đề 7
 
 > Tài liệu này là nguồn chân lý của dự án. Mọi thay đổi thiết kế phải được ghi vào mục 15 (Nhật ký quyết định) trước khi áp dụng.
-> Phiên bản: 0.8 (GĐ2 code lõi: runner, ngoại lệ schema cho tuning, đính chính quy tắc OpenMP, 22/10/2026). Hạn hoàn thiện: 07/11/2026.
+> Phiên bản: 0.9 (cắt giảm phạm vi 07/11/2026, mục 11: E3/E4 đến 3M, thu gọn E5, E7, E8, bỏ phần tùy chọn; cắt giảm S1: seed 0–2 khi giả thuyết không cần seed 3–4, E5/E6 ở n = 100k). Hạn hoàn thiện ban đầu: 07/11/2026; mục tiêu mới: 10/11/2026.
 > Các tham số máy đọc được nằm ở `config.json`, `configs/models/*.json` và `configs/experiments/*.json`. Khi tài liệu này và file cấu hình khác nhau, **file cấu hình là chuẩn**.
 
 ## 1. Đầu vào được phép sử dụng
@@ -42,9 +42,9 @@ Các giả thuyết dưới đây được đặt ra **để kiểm định**, k
 |---|---|---|---|
 | H1 | Ở n nhỏ, LightGBM có AUC cao hơn MLP | E3 | t-test ghép cặp một phía tại từng n ∈ {1k, 3k, 10k} (seed 0–4), Holm cho 3 p-value; xác nhận nếu cả 3 bị bác bỏ |
 | H2 | ΔAUC(MLP − LightGBM) tăng theo n và có thể đổi dấu | E3 | Slope theo log₁₀ n tính riêng từng seed {0, 1, 2}; cận dưới t-CI của mean slope > 0; n\* kèm CI bootstrap theo trajectory seed hoặc "không xác định" |
-| H3 | ΔFE(n) = AUC(all) − AUC(low) của MLP **giảm** theo n và giảm nhanh hơn của LightGBM | E3 + E4 | Cả hai: cận trên t-CI của mean slope_MLP < 0 **và** cận trên t-CI của mean (slope_MLP − slope_LightGBM) < 0, ghép cặp theo seed {0, 1, 2} |
+| H3 | ΔFE(n) = AUC(all) − AUC(low) của MLP **giảm** theo n và giảm nhanh hơn của LightGBM | E3 + E4 | Cả hai: cận trên t-CI của mean slope_MLP < 0 **và** cận trên t-CI của mean (slope_MLP − slope_LightGBM) < 0, ghép cặp theo seed {0, 1, 2}; n ∈ {10k, 100k, 1M} (10M bỏ khi cắt giảm 07/11) |
 | H4 | MLP huấn luyện chỉ trên low-level tự học được thông tin của high-level | E9 | CI theo seed của mean R²(trained) − R²(đối chứng) > 0, cho cả hai đối chứng (thăm dò, k = 3) |
-| H5 | Theo biên độ AUC qua 3 pipeline {none, standard, quantile} đã định nghĩa, MLP nhạy với tiền xử lý **hơn** LightGBM (phát biểu tương đối) | E7 | Tại từng n ∈ {10k, 100k, 1M}: cận dưới t-CI của mean_s (R_MLP,s − R_LightGBM,s) > 0, seed {0, 1, 2}; xác nhận nếu đúng ở cả 3 mức n. Không kết luận "LightGBM gần như không nhạy" |
+| H5 | Theo biên độ AUC qua 3 pipeline {none, standard, quantile} đã định nghĩa, MLP nhạy với tiền xử lý **hơn** LightGBM (phát biểu tương đối) | E7 | Tại từng n ∈ {10k, 100k} (1M bỏ khi cắt giảm 07/11): cận dưới t-CI của mean_s (R_MLP,s − R_LightGBM,s) > 0, seed {0, 1, 2}; xác nhận nếu đúng ở cả 2 mức n. Không kết luận "LightGBM gần như không nhạy" |
 
 **Lưu ý diễn giải:** high-level là hàm của low-level. Vì vậy Q2 hỏi về **khả năng học** thông tin đó từ dữ liệu, không hỏi thông tin có tồn tại trong dữ liệu hay không. Khi một quy tắc dựa trên 3 seed, kết luận được ghi là bằng chứng **thăm dò**.
 
@@ -99,6 +99,8 @@ Tất cả được khởi tạo ngẫu nhiên và huấn luyện từ đầu. K
 - Tập con tuning lấy từ hoán vị train_pool của seed 2026, F_all, tiền xử lý mặc định.
 - Run có n ≤ 100k dùng cấu hình tuned ở anchor nhỏ; n > 100k dùng anchor lớn.
 - Code tuning không nhận chỉ số test.
+- **Gộp** (`scripts/aggregate_tuning.py`, lõi `btl7.tuning.summarize_group`): sau cổng `check_complete` E2, mỗi nhóm (mô hình, feature_set, anchor) ghi `results/tuning/<model>/<fs>/n<anchor>.json` (HP tốt nhất, mọi trial, host, fingerprint, commit, số trial dùng / kế hoạch) và `results/tables/e2_tuning_summary.csv`. Tập trial phải đúng bằng kế hoạch trừ miễn trừ (lấy từ kết quả `check_complete`); một runtime, một commit. Dựng trước nội dung **mọi** output (JSON và CSV); bất kỳ file nào đã có với nội dung khác thì không ghi file nào, exit 1.
+- **Ngân sách thiếu (07/11, người dùng chấp nhận):** `config.json` → `tuning.budget_exceptions.runs` liệt kê 6 run E2 không thể hoàn tất trên cùng runtime của nhóm: `mlp/all/n1M` trial 12–15 (phiên Colab cuối có runtime khác trial 0–11, bị cổng một-runtime từ chối), `mlp/low/n1M` trial 14–15 (phiên bị ngắt khi hết Compute Units). Hai nhóm này chọn HP trên 12/16 và 14/16 trial; không chạy bù trên runtime khác. Miễn trừ gắn với commit `tuning.budget_exceptions.git_head` = `94574c9…`: chỉ áp dụng khi `--expected-commit` bằng commit đó (E2 chạy lại ở commit khác phải đủ 152). `check_complete.py` báo riêng các run này (không tính là thiếu) và FAIL nếu run miễn trừ lại xuất hiện; `run_experiment.py --experiment` mặc định không lên lịch chúng (`--include-budget-exceptions` để chạy có chủ đích). Ghi ở mục hạn chế của báo cáo.
 
 ## 6. Thực nghiệm
 
@@ -109,20 +111,22 @@ Ma trận đầy đủ, máy đọc được, gồm các cột (experiment, bloc
 | E0 | `smoke.json` | 5 mô hình × n ∈ {1k, 10k}, seed 0, HP mặc định (không chính thức) | 10 |
 | E1 | `timing_pilot.json` | LightGBM, MLP, ResNet-MLP × {100k, 1M, 3M}; RF × {100k, 1M}; protocol benchmark mục 11.1 | 11 |
 | E2 | `tuning.json` | Tuning tại anchor; E2b: tune lại LightGBM, MLP trên F_low ở 1M (kiểm tra độ nhạy cho Q2) | 152 (+16 tùy chọn) |
-| E3 | `q1_learning_curve.json` | LR, LightGBM, MLP, ResNet-MLP × 9 mức n; **RF × 7 mức n (≤ 1M)**; F_all | 199 (+30 tùy chọn) |
-| E4 | `q2_feature_sets.json` | LR, LightGBM, MLP, ResNet-MLP × {low, high} × {10k, 100k, 1M, 10M}; E4s: dùng HP tune lại trên F_low | 154 |
-| E5 | `ablation_mlp.json` | **Chỉ MLP**, n = 1M, F_all; mỗi biến thể đổi đúng một yếu tố (mục 6.1) | 81 |
-| E6 | `residual.json` | **Ablation residual thực sự:** cùng ResNet-MLP, cùng HP tuned, width 256, n = 1M; chỉ bật/tắt skip connection (h = x + F(x) so với h = F(x)) ở độ sâu {2, 4, 8}; ghi chuẩn gradient từng lớp | 18 |
-| E7 | `preprocessing.json` | LR, LightGBM, MLP × {none, standard, quantile} × {10k, 100k, 1M}, cùng (n, seed) (H5) | 81 |
-| E8 | `ablation_features_loo.json` | LightGBM, MLP; n = 1M; bỏ lần lượt từng đặc trưng trong 7 high-level | 42 |
+| E3 | `q1_learning_curve.json` | LR, LightGBM, MLP, ResNet-MLP × 8 mức n (1k–3M; 10M bỏ khi cắt giảm); **RF × 7 mức n (≤ 1M)**; F_all; seed 0–4 ở n ≤ 10k, seed 0–2 ở n ≥ 30k (S1) | 147 (+30 tùy chọn, không chạy) |
+| E4 | `q2_feature_sets.json` | LR, LightGBM, MLP, ResNet-MLP × {low, high} × {10k, 100k, 1M} (10M bỏ khi cắt giảm); E4s: dùng HP tune lại trên F_low; seed 0–2 (S1) | 78 |
+| E5 | `ablation_mlp.json` | **Chỉ MLP**, n = 100k (S1; trước: 1M), F_all; mỗi biến thể đổi đúng một yếu tố (mục 6.1); sau cắt giảm chỉ còn baseline + optimizer + regularization (17 biến thể) | 51 |
+| E6 | `residual.json` | **Ablation residual thực sự:** cùng ResNet-MLP, cùng HP tuned, width 256, n = 100k (S1; trước: 1M); chỉ bật/tắt skip connection (h = x + F(x) so với h = F(x)) ở độ sâu {2, 4, 8}; ghi chuẩn gradient từng lớp | 18 |
+| E7 | `preprocessing.json` | LR, LightGBM, MLP × {none, standard, quantile} × {10k, 100k} (1M bỏ khi cắt giảm), cùng (n, seed) (H5) | 54 |
+| E8 | `ablation_features_loo.json` | LightGBM, MLP; n = 100k (trước cắt giảm: 1M); bỏ lần lượt từng đặc trưng trong 7 high-level; đối chứng F_all từ E3 cùng (mô hình, 100k, seed 0–2) | 42 |
 | E9 | `probe.json` | Linear probe trên encoder của E4 (mlp, low, 1M) với 2 đối chứng (mục 6.3) | 9 |
 | E10 | — (không huấn luyện) | Phân tích lỗi trên dự đoán đã đóng băng (mục 6.2) | 0 |
 
-Seed: 5 seed (0–4) khi n < 3M, 3 seed (0–2) khi n ≥ 3M; tuning dùng seed 2026. Run có n ≥ 3M được phép chạy trên Colab, trừ E1 vốn chỉ chạy trên máy M2.
+Phần tùy chọn (FT-Transformer ở E2, E3) không chạy (cắt giảm 07/11, mục 11); các dòng vẫn nằm trong ma trận với `optional = True` và bị loại khỏi `run_experiment.py` / `check_complete.py` theo mặc định.
+
+Seed (sau cắt giảm S1): E3 dùng 5 seed (0–4) ở n ≤ 10k và 3 seed (0–2) ở n ≥ 30k; E4–E8 dùng seed 0–2; tuning dùng seed 2026. (Thiết kế ban đầu: 5 seed khi n < 3M, 3 seed khi n ≥ 3M.) Run có n ≥ 3M được phép chạy trên Colab, trừ E1 vốn chỉ chạy trên máy M2.
 
 ### 6.1 Ablation MLP (E5), bám theo bài giảng
 
-Baseline là cấu hình MLP đã tune; mỗi dòng dưới đây đổi đúng một yếu tố.
+Baseline là cấu hình MLP đã tune; mỗi dòng dưới đây đổi đúng một yếu tố. **Sau cắt giảm 07/11 (mục 11, bước 5) chỉ chạy dòng Optimizer và Regularization**; các dòng Khởi tạo, Scheduler, Độ sâu / độ rộng, BatchNorm giữ ở đây để ghi lại thiết kế ban đầu, không có trong ma trận và được ghi ở mục hạn chế của báo cáo.
 
 | Yếu tố | Các mức | Bài giảng |
 |---|---|---|
@@ -188,7 +192,7 @@ AUC test của mọi run trong E3–E8 vẫn được báo cáo vì là đánh g
 - **Đơn vị lấy mẫu lại:** **nguyên trajectory của một seed** {d\_s(n₁), …, d\_s(n\_k)}. Lý do: các tập con lồng nhau trong cùng seed nên các giá trị qua n là đo lặp có tương quan. Không bao giờ lấy lại seed độc lập ở từng n (có test chứng minh hàm bootstrap giữ nguyên hàng).
 - **Tập seed:**
   - Phân tích slope (H2, H3, n\*) chỉ dùng seed {0, 1, 2}, có mặt ở mọi mức n, nên mọi mức n có trọng số bằng nhau.
-  - Seed 3, 4 chỉ có ở n < 3M; dùng cho H1 và đồ thị learning curve.
+  - Seed 3, 4 chỉ có ở E3, n ≤ 10k (cắt giảm S1); dùng cho H1 và đồ thị learning curve.
 - **CI theo seed:** t-interval hai phía 95%, df = k − 1; k = 3 được gắn nhãn **thăm dò**.
 - **CI theo dòng test:** paired bootstrap 1000 lần trên dòng test, seed 0. Báo **riêng**, không gộp với CI theo seed.
 - **Mô hình DL dùng để quyết định:** MLP. ResNet-MLP được báo cáo theo cùng quy tắc như kết quả phụ.
@@ -197,19 +201,19 @@ AUC test của mọi run trong E3–E8 vẫn được báo cáo vì là đánh g
   - t-test ghép cặp **một phía** (H₀: mean d ≥ 0; H₁: mean d < 0), df = 4, cho 3 p-value.
   - **Holm step-down** với α = 0.05: xếp p tăng dần, bác bỏ p\_(i) khi p\_(i) ≤ α/(m − i) với i = 0, …, m − 1; dừng ở lần đầu không bác bỏ được.
   - H1 được xác nhận nếu cả 3 p-value bị bác bỏ. t-CI hai phía chưa hiệu chỉnh chỉ dùng để mô tả.
-- **H2:** với mỗi seed s ∈ {0, 1, 2}, b\_s = OLS slope của d\_s(n) theo log₁₀ n trên 9 mức n của E3. H2 được xác nhận (thăm dò) nếu cận dưới t-CI của mean b\_s > 0.
+- **H2:** với mỗi seed s ∈ {0, 1, 2}, b\_s = OLS slope của d\_s(n) theo log₁₀ n trên 8 mức n của E3 (1k–3M; 10M bỏ khi cắt giảm 07/11). H2 được xác nhận (thăm dò) nếu cận dưới t-CI của mean b\_s > 0.
 - **n\*:**
   - Điểm đổi dấu đầu tiên của đường mean\_s d\_s(n), nội suy tuyến tính theo log₁₀ n.
   - CI percentile 95% bằng trajectory bootstrap 2000 lần. Báo "không xác định" nếu đường không đổi dấu hoặc hơn 10% số lần bootstrap không đổi dấu.
   - Báo thêm n\* của từng seed. Với k = 3 chỉ có 10 tổ hợp bootstrap khác nhau, nên CI có độ phân giải thấp (thăm dò).
 - **H3:**
-  - Với mỗi seed s ∈ {0, 1, 2} và m ∈ {MLP, LightGBM}: slope\_m,s của ΔFE\_m,s(n) theo log₁₀ n tại n ∈ {10k, 100k, 1M, 10M}.
+  - Với mỗi seed s ∈ {0, 1, 2} và m ∈ {MLP, LightGBM}: slope\_m,s của ΔFE\_m,s(n) theo log₁₀ n tại n ∈ {10k, 100k, 1M} (10M bỏ khi cắt giảm 07/11; slope chỉ dựa trên 3 điểm, ghi ở mục hạn chế).
   - Được xác nhận (thăm dò) **khi và chỉ khi** đạt cả hai: (a) cận trên t-CI của mean slope\_MLP < 0, tức ΔFE của DL thực sự giảm; (b) cận trên t-CI của mean\_s (slope\_MLP,s − slope\_LightGBM,s) < 0.
   - Nếu chỉ đạt (b) thì chỉ báo "DL giảm tương đối so với GBDT", không báo H3 được xác nhận.
 - **H4:** mean R² (7 đặc trưng) của encoder đã huấn luyện trừ từng đối chứng, ghép cặp theo seed 0–2. Xác nhận (thăm dò) nếu cận dưới t-CI > 0 cho cả hai đối chứng.
 - **H5:**
-  - Tại mỗi n ∈ {10k, 100k, 1M} và seed s ∈ {0, 1, 2}: R\_m,s = max\_p AUC − min\_p AUC qua 3 pipeline; D\_s = R\_MLP,s − R\_LightGBM,s.
-  - MLP nhạy hơn tại n nếu cận dưới t-CI của mean D\_s > 0. H5 được xác nhận nếu đúng ở cả 3 mức n; nếu không thì báo theo từng mức n.
+  - Tại mỗi n ∈ {10k, 100k} (1M bỏ khi cắt giảm 07/11) và seed s ∈ {0, 1, 2}: R\_m,s = max\_p AUC − min\_p AUC qua 3 pipeline; D\_s = R\_MLP,s − R\_LightGBM,s.
+  - MLP nhạy hơn tại n nếu cận dưới t-CI của mean D\_s > 0. H5 được xác nhận nếu đúng ở cả 2 mức n; nếu không thì báo theo từng mức n.
   - **Báo cáo kèm theo:** AUC từng pipeline (mean, t-CI) cho LR, LightGBM, MLP; các contrast có hướng ghép cặp theo seed (standard − none, quantile − none, quantile − standard) kèm t-CI.
   - **Không** kết luận "LightGBM/tree-based gần như không nhạy", vì không có biên tương đương được khóa trước.
 - **Dữ liệu cho quyết định:** AUC trên **clean_test** (mục 4.1) của các run đã định sẵn trong `run_matrix.csv`; AUC trên test gốc báo kèm. Không có lựa chọn mô hình, ngưỡng hay HP nào dựa trên test.
@@ -312,8 +316,8 @@ Thư mục: `results/runs/<experiment>/<model>/<feature_set>/<preprocessing>/<va
 - Run có n ≥ 3M được phép chạy trên Google Colab (qua extension trong VS Code), cùng code, seed và cấu hình.
 - **Ngoại lệ E2 (chốt 26/10):** toàn bộ E2 (tuning, mọi n) chạy **chỉ** trên Colab (`host_policy = colab_only`, M2 bị từ chối), vì E2 chỉ dùng để chọn HP: thời gian/RAM của E2 không dùng cho chi phí, metric E2 không báo cáo như kết quả; HP chọn xong được dùng cho E3/E4 trên M2.
 - **Host và thiết bị thật:** `detect_host` chỉ dựa trên dấu hiệu runtime (macOS arm64 → `local_m2`; Linux + `/content` + biến/gói Colab → `colab`), không dựa trên biến môi trường tự khai. DL phải chạy đúng thiết bị của host (`compute.required_dl_device`: M2 → mps, Colab → cuda); không âm thầm rơi về CPU.
-- **Một runtime cho mỗi nhóm tuning:** mỗi run ghi fingerprint có schema phiên bản (`fingerprint_version` = 1; validator kiểm đúng tập khóa theo thiết bị, giá trị không rỗng, `package_versions` có đúng 7 gói của `btl7.repro.PACKAGES` với phiên bản là chuỗi không rỗng, digest tính lại được, `btl7.repro.check_fingerprint_schema`) và `runtime.fingerprint_digest` (nền tảng, CPU, số CPU, Python, phiên bản gói, thiết bị; GPU, CUDA runtime, cuDNN, **driver NVIDIA** (đọc bằng `nvidia-smi`, lỗi → dừng) nếu dùng CUDA). Phiên Colab (session) được ghi để truy vết nhưng không nằm trong digest, vì hai phiên cùng phần cứng/phần mềm cho kết quả tất định như nhau. Mọi trial của cùng (mô hình, feature_set, anchor) phải cùng digest: runner từ chối chạy trial trên runtime khác với các trial đã hoàn tất của nhóm; merge và `check_complete.py` cũng kiểm; bước gộp tuning GĐ3 gọi `btl7.tuning.assert_single_host`.
-- **Quy trình Colab** (`notebooks/colab_e2.ipynb`): runtime Colab là Python 3.13, nên notebook tạo venv **Python 3.12** (`uv`) và cài **đúng** `requirements.txt` (cả torch 2.14.1, bản CUDA từ PyPI), cùng phiên bản với M2; mọi bước chạy qua `subprocess` và dừng khi mã thoát khác 0. Các cổng: commit đúng `EXPECTED_COMMIT` + code sạch; host = colab, thiết bị = cuda; dữ liệu theo một trong hai nhánh: (a) dựng lại từ `HIGGS.csv.gz` (kiểm `raw_sha256`) rồi kiểm SHA256 từng file với `results/data_audit/processed_checksums.json` (file này nằm trong `provenance.code_paths`), hoặc (b) dùng bản cache trên Drive **chỉ khi** `cache_provenance.json` khớp `raw_sha256` và SHA256 của file tham chiếu, rồi vẫn kiểm SHA256 từng file; nhánh (b) không phải "dựng lại từ raw trong phiên này". Tiếp theo `env_check cuda`, `repro_check` (CPU và CUDA lặp 2 lần phải trong ngưỡng, cùng best epoch; trên Colab thiếu CUDA là FAIL); chạy `run_experiment.py --experiment E2 --sync-dir <Drive>`; cuối cùng `check_complete.py` (đủ 152 run bắt buộc, hợp lệ, đúng config_hash, có dòng manifest ok, một runtime mỗi nhóm).
+- **Một runtime cho mỗi nhóm tuning:** mỗi run ghi fingerprint có schema phiên bản (`fingerprint_version` = 1; validator kiểm đúng tập khóa theo thiết bị, giá trị không rỗng, `package_versions` có đúng 7 gói của `btl7.repro.PACKAGES` với phiên bản là chuỗi không rỗng, digest tính lại được, `btl7.repro.check_fingerprint_schema`) và `runtime.fingerprint_digest` (nền tảng, CPU, số CPU, Python, phiên bản gói, thiết bị; GPU, CUDA runtime, cuDNN, **driver NVIDIA** (đọc bằng `nvidia-smi`, lỗi → dừng) nếu dùng CUDA). Phiên Colab (session) được ghi để truy vết nhưng không nằm trong digest, vì hai phiên cùng phần cứng/phần mềm cho kết quả tất định như nhau. Mọi trial của cùng (mô hình, feature_set, anchor) phải cùng digest: runner từ chối chạy trial trên runtime khác với các trial đã hoàn tất của nhóm; merge và `check_complete.py` cũng kiểm; bước gộp tuning GĐ3 gọi `btl7.tuning.assert_single_host`. **Nghiệm thu E2 sau khi đổi config:** `config_hash` chứa `spec_version`, nên run E2 (tạo ở `94574c9`, spec 0.8) được resolve lại bằng **code + config + ma trận tại chính commit đó** (`check_complete.py --config-commit`, bắt buộc bằng `--expected-commit`): `resolve_at` tạo git worktree tạm ở commit, chạy resolver của snapshot trong tiến trình con (gỡ finder editable install, kiểm `btl7.__file__` nằm trong worktree), rồi xóa worktree. `data/processed` (không nằm trong Git) dùng bản hiện tại chỉ khi `checksums.json` bằng bản sao đã commit tại snapshot (`results/data_audit/processed_checksums.json`); các dòng ma trận của experiment phải giống hệt hiện tại. HP lấy mẫu loguniform (`np.exp`/`np.log`) lệch vài ulp giữa libm Linux (Colab) và macOS (đo được ≤ 1,8e-15 tương đối ở 46/146 run E2): khi `config_hash` lệch, chỉ chấp nhận nếu `config.json` đã lưu (đọc strict: từ chối `NaN`/`Infinity`) bằng config resolve lại, ngoại trừ các khóa `hp.<k>` có `dist = loguniform` trong `search_space` (LightGBM `learning_rate`, `lambda_l2`; MLP/ResNet-MLP `lr`, `weight_decay`) lệch tương đối ≤ 1e-12 và cả hai hữu hạn; mọi trường khác khớp chính xác. Số run này được báo riêng.
+- **Quy trình Colab** (`notebooks/colab_e2.ipynb`): runtime Colab là Python 3.13, nên notebook tạo venv **Python 3.12** (`uv`) và cài **đúng** `requirements.txt` (cả torch 2.14.1, bản CUDA từ PyPI), cùng phiên bản với M2; mọi bước chạy qua `subprocess` và dừng khi mã thoát khác 0. Các cổng: commit đúng `EXPECTED_COMMIT` + code sạch; host = colab, thiết bị = cuda; dữ liệu theo một trong hai nhánh: (a) dựng lại từ `HIGGS.csv.gz` (kiểm `raw_sha256`) rồi kiểm SHA256 từng file với `results/data_audit/processed_checksums.json` (file này nằm trong `provenance.code_paths`), hoặc (b) dùng bản cache trên Drive **chỉ khi** `cache_provenance.json` khớp `raw_sha256` và SHA256 của file tham chiếu, rồi vẫn kiểm SHA256 từng file; nhánh (b) không phải "dựng lại từ raw trong phiên này". Tiếp theo `env_check cuda`, `repro_check` (CPU và CUDA lặp 2 lần phải trong ngưỡng, cùng best epoch; trên Colab thiếu CUDA là FAIL); chạy `run_experiment.py --experiment E2 --sync-dir <Drive>`; cuối cùng `check_complete.py` (đủ 152 run bắt buộc, hợp lệ, đúng config_hash, có dòng manifest ok, một runtime mỗi nhóm). **Thực tế (07/11):** các phiên Colab bị ngắt trước cổng này; E2 dừng ở 146/152 và quyết định ngân sách thiếu (mục 5) được áp dụng khi nghiệm thu **local** trên code mới: `check_complete.py --experiment E2 --expected-commit $C --config-commit $C` với `C = 94574c9…` → 146/146 + 6 miễn trừ. Clone `94574c9` trong notebook không biết danh sách miễn trừ, nên cổng trong notebook vẫn đòi 152 và không dùng để nghiệm thu nữa.
 - **Đồng bộ và gộp** (`btl7/artifacts.py`, dùng chung cho `--sync-dir` và `scripts/merge_results.py`): chỉ nhận run có `complete.json` hợp lệ; chép qua staging rồi rename; đích đã hoàn tất thì không bao giờ ghi đè (cùng nội dung → bỏ qua; khác nội dung hoặc đích hỏng → xung đột, dừng); đích chưa có `complete.json` (dở dang) → thay; manifest gộp theo dòng, ghi file tạm rồi replace, chỉ nhập dòng `ok` khi run đã được chấp nhận và experiment/model/host/git_head/git_dirty/config_hash khớp artifact, cùng dòng `error`/`crashed` để giữ lịch sử.
 - Metric chất lượng gộp chung với kết quả chạy ở máy local; metric thời gian chỉ lấy từ máy M2.
 - Mỗi run ghi rõ trường `host`.
@@ -331,6 +335,21 @@ Thư mục: `results/runs/<experiment>/<model>/<feature_set>/<preprocessing>/<va
 3. Giảm seed ở 10M xuống 2.
 4. Bỏ mốc 3M.
 5. Thu gọn E5 còn optimizer + regularization.
+
+**Cắt giảm 07/11** (hạn 07/11 không kịp; mục tiêu mới 10/11; người dùng quyết định khi E2 trên Colab dừng; số run hoàn tất xác nhận sau khi gộp là 146/152). Ngoại suy từ E0/E1 cho phần còn lại chạy tuần tự trên M2: khoảng 38 giờ máy nếu giữ nguyên (đã bỏ phần tùy chọn), không kịp. Áp dụng:
+- Bước 1 (bỏ FT-Transformer): mọi dòng tùy chọn không chạy. Bước 2 (SUSY) vốn không có trong ma trận.
+- **Khác thứ tự trên:** bỏ mốc **10M** ở E3 và E4, giữ 3M (người dùng chọn; thứ tự gốc là bỏ 3M trước). Q1 vì thế chỉ kết luận trên dải 1k–3M; H2 dùng 8 mức n; H3 dùng {10k, 100k, 1M}.
+- Bước 5: E5 chỉ còn baseline + 12 biến thể optimizer + 4 biến thể regularization (không có, chỉ dropout, chỉ weight decay, tắt early stopping): 51 run.
+- E7 bỏ n = 1M (H5 kiểm tại {10k, 100k}); E8 chuyển từ n = 1M về 100k, giữ đủ 7 đặc trưng × 2 mô hình × 3 seed.
+- Kết quả: 482 run chính thức E3–E8 (E3 187, E4 130, E5 51, E6 18, E7 54, E8 42) + 9 probe E9 = 491 công việc; ước tính ban đầu khoảng 16 giờ máy trên M2 dựa trên HP **mặc định** của E1 (đã chứng tỏ quá thấp, xem S1). Các dòng E0, E1, E2, E6, E9 của ma trận không đổi; các dòng còn lại giữ nguyên nội dung.
+- Mọi phần bị cắt được liệt kê ở mục hạn chế của báo cáo.
+
+**Cắt giảm S1** (07/11, sau khi gộp tuning; người dùng chọn): HP tuned nặng hơn nhiều so với HP mặc định dùng cho ngoại suy E1. MLP tuned ở n = 1M là depth 6, width 1024, trial tốt nhất chạy 89 epoch trên Colab. Ước tính lại cho 482 run S0 bằng HP tuned: khoảng 90 giờ máy (ước tính thăm dò, phép đo epoch thăm dò khi đó không được lưu và ma trận S0 không được commit, nên số này **không tái hiện được**; chỉ dùng để quyết định cắt giảm). Áp dụng:
+- E3: seed 3, 4 chỉ ở n ≤ 10k (H1 cần seed 0–4); n ≥ 30k chỉ seed 0–2 (H2, n\* chỉ dùng seed 0–2). Learning curve ở n ≥ 30k là trung bình 3 seed.
+- E4 (cả E4s): chỉ seed 0–2 (H3 chỉ dùng seed 0–2).
+- E5, E6 chuyển về n = 100k; baseline dùng HP tuned ở anchor nhỏ theo `anchor_rule` (n ≤ 100k). Kết luận ablation chỉ cho n = 100k.
+- Kết quả: 390 run chính thức E3–E8 (E3 147, E4 78, E5 51, E6 18, E7 54, E8 42) + 9 probe E9. **Ước tính tái hiện được** (`python -I scripts/estimate_runtime.py` → `results/tables/runtime_estimate.csv`, `runtime_estimate_summary.json`; công thức và giả định trong docstring): **38,5 / 41,3 / 44,2 giờ máy** trên M2 ở min / median / max giây/epoch MLP tuned 1M đo bằng `scripts/bench_epoch.py` (`results/env/bench_epoch_mlp_n1000000_local_m2.json`: 45,4 và 59,3 giây/epoch; máy đang mở ứng dụng khác, swap 8,7 GB, nên dao động lớn). Phần nặng nhất: E4 MLP 1M (9 run, khoảng 11,7 giờ), E3 MLP 3M và 1M. Đây là ước tính, không phải số đo. Thứ tự chạy: E3 → E4 → E7 → E8 → E5 → E6 → E9; khi chạy phải đóng ứng dụng nặng (mục 11.1).
+- E0, E1, E2, E7, E8, E9 của ma trận không đổi; E3 chỉ đổi cột `block` ở các dòng còn lại (tách block theo seed).
 
 ### 11.1 Protocol đo chi phí (`config.json` → `benchmark`)
 
@@ -403,6 +422,10 @@ Thư mục: `results/runs/<experiment>/<model>/<feature_set>/<preprocessing>/<va
 | 26/10 | Re-review R9: ghi run qua `.inprogress` + rename; phục hồi dòng manifest khi run đã hoàn tất; E1 legacy ghim theo snapshot `c3b2bf1` (`configs/legacy/E1.json`); validator kiểm host/thiết bị/fingerprint chéo, manifest `ok` phải khớp host/git; cổng tái lập: CPU + CUDA (kể cả checkpoint) là cổng, MPS chỉ báo cáo; fingerprint CUDA có driver NVIDIA; `.gitattributes` cho CSV CRLF |
 | 27/10 | Re-review R10: nghiệm thu run chính thức theo commit (`expected_git_head`, `--expected-commit`), nhóm tuning cùng (fingerprint, commit); schema fingerprint có phiên bản; hai lớp lưu trữ (metadata Git / artifact store ngoài Git), test E1 integration chỉ chạy khi đủ payload + test grandfather tổng hợp; sửa mô tả resume/repro |
 | 27/10 | Re-review R11: `merge_runs` tự từ chối run chính thức khi thiếu `expected_git_head`; `package_versions` phải đúng tập gói producer; sửa crash sắp xếp khóa nhóm tuning trộn commit/None; ghi đúng trạng thái sao lưu E1 (chưa xác nhận upload) |
+| 07/11 | Cắt giảm phạm vi (mục 11): E3/E4 bỏ 10M, E5 thu gọn theo bước 5, E7 bỏ 1M, E8 về 100k, bỏ phần tùy chọn; H2/H3/H5 cập nhật tập n tương ứng (`config.json` → `statistics`); spec 0.9 |
+| 07/11 | Ngân sách tuning thiếu cho 2 nhóm MLP n = 1M (mục 5, `tuning.budget_exceptions`); `scripts/aggregate_tuning.py`; `check_complete.py --config-commit` để nghiệm thu E2 theo config tại `94574c9` |
+| 07/11 | Cắt giảm S1 (mục 11): E3 seed 3–4 chỉ ở n ≤ 10k; E4 seed 0–2; E5, E6 về n = 100k. `check_complete.py`: `config_hash` lệch chỉ do số thực ≤ 1e-12 tương đối (libm Linux/macOS khi lấy mẫu loguniform) được chấp nhận và báo riêng |
+| 07/11 | Review GD3-E2: dung sai float chỉ cho `hp.<loguniform>`, hữu hạn, JSON strict; resolve theo snapshot bằng git worktree, `--config-commit` = `--expected-commit`; miễn trừ gắn commit và runner mặc định bỏ qua; gộp tuning ghi-hết-hoặc-không gồm CSV; ước tính thời gian tái hiện bằng `scripts/bench_epoch.py` + `scripts/estimate_runtime.py` |
 
 ## 16. Cấu trúc thư mục
 

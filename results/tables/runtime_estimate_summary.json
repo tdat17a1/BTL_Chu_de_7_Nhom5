@@ -1,0 +1,66 @@
+{
+  "runs": 390,
+  "bench_seconds_per_epoch_mlp_1M": [
+    45.428235687315464,
+    59.26141672907397
+  ],
+  "levels": {
+    "min": 45.428235687315464,
+    "median": 52.34482620819472,
+    "max": 59.26141672907397
+  },
+  "totals": {
+    "min": {
+      "hours": 38.5,
+      "by_experiment_hours": {
+        "E3": 15.5,
+        "E4": 15.2,
+        "E5": 4.1,
+        "E6": 0.6,
+        "E7": 1.1,
+        "E8": 1.9
+      }
+    },
+    "median": {
+      "hours": 41.3,
+      "by_experiment_hours": {
+        "E3": 16.8,
+        "E4": 16.7,
+        "E5": 4.1,
+        "E6": 0.6,
+        "E7": 1.1,
+        "E8": 1.9
+      }
+    },
+    "max": {
+      "hours": 44.2,
+      "by_experiment_hours": {
+        "E3": 18.2,
+        "E4": 18.3,
+        "E5": 4.1,
+        "E6": 0.6,
+        "E7": 1.1,
+        "E8": 1.9
+      }
+    }
+  },
+  "assumptions": {
+    "overhead_seconds_per_run": 15.0,
+    "logreg_n_ge_100k": "fit tuned do tren Colab (khong co so do M2)",
+    "E6": "he so ResNet-MLP tuned anchor nho; bo qua thay doi depth/width",
+    "E9": "bo qua (ridge probe re)",
+    "source": "Uoc tinh thoi gian may tren M2 cho cac run con lai (E3-E8, khong tuy chon) theo configs/run_matrix.csv."
+  },
+  "ratios_tuned_over_default_colab": {
+    "logreg/n10000": 0.115,
+    "logreg/n1000000": 0.679,
+    "random_forest/n10000": 2.589,
+    "random_forest/n1000000": 2.527,
+    "lightgbm/n10000": 1.78,
+    "lightgbm/n1000000": 1.837,
+    "mlp/n10000": 1.032,
+    "mlp/n1000000": 5.541,
+    "resnet_mlp/n10000": 0.88,
+    "resnet_mlp/n1000000": 1.854
+  }
+}

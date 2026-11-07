@@ -363,10 +363,118 @@ def test_cache_provenance_must_match(tmp_path):
     assert "results/data_audit/processed_checksums.json" in PROJECT["provenance"]["code_paths"]
 
 
+E2_COMMIT = "94574c9f9a36363ae0cdf72350648b300f771800"
+EXEMPT = PROJECT["tuning"]["budget_exceptions"]["runs"]
+HAS_DATA = (ROOT / "data" / "processed" / "checksums.json").exists()
+
+
 def test_check_complete_reports_missing_runs(tmp_path):
-    res = _script("check_complete").check("E2", tmp_path, expected_commit="a" * 40)
-    assert res["expected"] == 152 and len(res["problems"]) == 152
-    assert set(res["problems"].values()) == {"thieu"}
+    """Mien tru chi ap dung cho commit da quyet dinh (budget_exceptions.git_head; review GD3-E2-M2)."""
+    cc = _script("check_complete")
+    res = cc.check("E2", tmp_path, expected_commit=E2_COMMIT)
+    assert res["expected"] == 152 - len(EXEMPT) and len(res["problems"]) == 152 - len(EXEMPT)
+    assert set(res["problems"].values()) == {"thieu"} and sorted(res["exempted"]) == sorted(EXEMPT)
+    other = cc.check("E2", tmp_path, expected_commit="a" * 40)
+    assert other["expected"] == 152 and len(other["problems"]) == 152 and other["exempted"] == []
+
+
+def test_budget_exception_must_really_be_missing(tmp_path):
+    """Run mien tru ma lai co thu muc -> FAIL (danh sach mien tru phai khop thuc te)."""
+    rid = next(iter(EXEMPT))
+    (tmp_path / "runs" / rid).mkdir(parents=True)
+    res = _script("check_complete").check("E2", tmp_path, expected_commit=E2_COMMIT)
+    assert "budget_exceptions" in res["problems"][rid] and rid not in res["exempted"]
+
+
+def test_budget_exceptions_are_e2_matrix_runs():
+    with open(ROOT / "configs" / "run_matrix.csv", encoding="utf-8") as f:
+        e2 = {r["run_id"] for r in csv.DictReader(f) if r["experiment"] == "E2" and r["optional"] != "True"}
+    assert set(EXEMPT) <= e2 and PROJECT["tuning"]["budget_exceptions"]["git_head"] == E2_COMMIT
+
+
+def test_orchestrator_skips_budget_exceptions_by_default():
+    rows = _script("run_experiment").matrix_rows
+    assert len(rows("E2", None, None, False)) == 152 - len(EXEMPT)
+    assert len(rows("E2", None, None, False, include_budget_exceptions=True)) == 152
+
+
+def test_float_tolerance_only_for_loguniform_hp_and_finite():
+    """GD3-E2-H1: chi hp.<loguniform> duoc lech <= 1e-12 tuong doi, ca hai huu han; moi thu khac khop chinh xac."""
+    cc = _script("check_complete")
+    tol = cc.tolerant_paths(runner.load_all_model_configs()["mlp"])
+    assert tol == {"hp.lr", "hp.weight_decay"}
+    a = {"hp": {"lr": 0.016996784516107623, "dropout": 0.1, "depth": 3}, "model": "mlp", "n": 1000000}
+    same = lambda b: cc.same_up_to_float(a, b, tol)
+    assert same({**a, "hp": {**a["hp"], "lr": 0.01699678451610761}})
+    inf, nan = float("inf"), float("nan")
+    for hp in ({"lr": 0.017}, {"lr": inf}, {"lr": -inf}, {"lr": nan}, {"depth": 4}, {"depth": 3.0},
+               {"dropout": 0.1 + 1e-16}, {"dropout": inf}):                   # dropout: uniform, ngoai whitelist
+        assert not same({**a, "hp": {**a["hp"], **hp}}), hp
+    assert not same({k: v for k, v in a.items() if k != "n"}) and not same({**a, "model": "lgb"})
+    assert not cc.same_up_to_float({"hp": {"lr": inf}}, {"hp": {"lr": -inf}}, tol)
+    with pytest.raises(ValueError, match="Infinity"):
+        cc.load_strict_json('{"dropout": Infinity}')
+    with pytest.raises(ValueError, match="NaN"):
+        cc.load_strict_json('{"lr": NaN}')
+
+
+def test_config_commit_must_equal_expected_commit(tmp_path):
+    with pytest.raises(ValueError, match="phai bang --expected-commit"):
+        _script("check_complete").check("E2", tmp_path, expected_commit=E2_COMMIT, config_commit="a" * 40)
+
+
+@pytest.mark.skipif(not HAS_DATA, reason="can data/processed (checksums.json)")
+def test_resolve_at_runs_snapshot_code_and_config():
+    """GD3-E2-M1: resolve bang code + config + ma tran TAI commit (worktree tam), khong phai cay hien tai."""
+    cc = _script("check_complete")
+    rid = "E2/mlp/all/standard/trial_03/n10000/seed2026"
+    configs, logu = cc.resolve_at(E2_COMMIT, "E2", [rid])
+    assert configs[rid]["spec_version"] == "0.8" != PROJECT["spec_version"]
+    assert sorted(logu["mlp"]) == ["lr", "weight_decay"]
+    with pytest.raises(ValueError, match="dong ma tran E3"):
+        cc.resolve_at(E2_COMMIT, "E3", [])
+    with pytest.raises(ValueError, match="khong doc duoc"):
+        cc.resolve_at("0" * 40, "E2", [rid])
+    listed = subprocess.run(["git", "worktree", "list"], cwd=ROOT, capture_output=True, text=True).stdout
+    assert "btl7_resolve_" not in listed                                       # worktree tam da duoc don
+
+
+REAL_E2 = ROOT / "results" / "runs" / "E2" / "mlp" / "all" / "standard" / "trial_03" / "n10000" / "seed2026"
+
+
+@pytest.mark.skipif(not (HAS_DATA and (REAL_E2 / "preds.npz").exists()), reason="can artifact E2 that")
+@pytest.mark.parametrize("hp_text, ok", [
+    ('"dropout": Infinity', False),                     # hang khong chuan: tu choi khi doc
+    ('"dropout": 0.16404840055406697', False),          # float ngoai whitelist lech 1 ulp: tu choi
+    ('"lr": 0.0007194877911425515', True),              # hp.lr (loguniform) lech 1 ulp: chap nhan, bao rieng
+])
+def test_tampered_artifact_end_to_end(tmp_path, hp_text, ok):
+    """GD3-E2-H1: artifact tu nhat quan (hash, complete.json, manifest tinh lai) nhung HP khac."""
+    import shutil
+
+    rid = REAL_E2.relative_to(ROOT / "results" / "runs").as_posix()
+    d = tmp_path / "runs" / rid
+    shutil.copytree(REAL_E2, d)
+    text = (d / "config.json").read_text()
+    key = hp_text.split(":")[0]
+    start = text.index(key + ":")
+    stop = min(i for i in (text.find(",", start), text.find("}", start)) if i >= 0)
+    text = text[:start] + hp_text + text[stop:]
+    cfg = json.loads(text)
+    body = {k: v for k, v in cfg.items() if k not in ("provenance", "config_hash")}
+    new_hash = config_hash(body)
+    text = text.replace(cfg["config_hash"], new_hash)
+    (d / "config.json").write_text(text)
+    m = json.loads((d / "metrics.json").read_text())
+    (d / "metrics.json").write_text(json.dumps({**m, "config_hash": new_hash}))
+    artifacts.write_completion(d, rid, new_hash)
+    manifest(tmp_path / "manifest.csv", [ok_row(tmp_path, rid)])
+    res = _script("check_complete").check("E2", tmp_path, only={rid}, expected_commit=E2_COMMIT,
+                                           config_commit=E2_COMMIT)
+    if ok:
+        assert res["problems"] == {} and res["float_tol"] == [rid]
+    else:
+        assert rid in res["problems"] and res["float_tol"] == []
 
 
 def test_notebook_has_no_shell_escapes_and_helper_stops_on_failure():
@@ -481,7 +589,7 @@ def test_e1_legacy_pin_list():
 def test_e1_legacy_runs_recognized_by_original_snapshot():
     """Integration: chi chay khi DU moi file da ghim (metadata trong Git + payload lon ngoai Git)."""
     res = _script("check_complete").check("E1", ROOT / "results")
-    assert res == {"expected": 11, "problems": {}}
+    assert res == {"expected": 11, "problems": {}, "exempted": [], "float_tol": []}
 
 
 LEGACY_RID = "E1/lightgbm/all/none/default/n100000/seed0"
@@ -663,3 +771,18 @@ def test_package_versions_must_match_producer_set(pv):
     rt = {**_runtime(), "package_versions": pv}
     rt["fingerprint_digest"] = fingerprint_digest(rt)
     assert "package_versions" in check_fingerprint_schema(rt)
+
+
+def test_aggregate_writes_all_or_nothing_including_csv(tmp_path):
+    """GD3-E2-M3: rieng CSV khac noi dung -> xung dot, khong file nao bi ghi (ke ca JSON moi)."""
+    agg = _script("aggregate_tuning")
+    js, new_js, table = tmp_path / "tuning" / "a.json", tmp_path / "tuning" / "b.json", tmp_path / "tables" / "s.csv"
+    js.parent.mkdir(parents=True)
+    table.parent.mkdir(parents=True)
+    js.write_text("{}\n")
+    table.write_text("tampered\n")
+    texts = {js: "{}\n", new_js: "{\"x\": 1}\n", table: "model\r\n"}
+    assert agg.write_all(texts) == [table]
+    assert table.read_text() == "tampered\n" and not new_js.exists()
+    table.write_bytes(b"model\r\n")
+    assert agg.write_all(texts) == [] and new_js.read_text() == "{\"x\": 1}\n"

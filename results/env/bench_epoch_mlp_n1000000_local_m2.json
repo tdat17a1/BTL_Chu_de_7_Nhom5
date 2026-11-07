@@ -1,0 +1,50 @@
+{
+  "runs": [
+    {
+      "command": "python -I scripts/bench_epoch.py mlp 1000000",
+      "model": "mlp",
+      "n": 1000000,
+      "anchor": 1000000,
+      "hp": {
+        "depth": 6,
+        "width": 1024,
+        "dropout": 0.47359335532163527,
+        "lr": 0.0024808316096163988,
+        "weight_decay": 0.00013792777700784783
+      },
+      "host": "local_m2",
+      "device": "mps",
+      "torch": "2.14.1",
+      "git_head": "94574c9f9a36363ae0cdf72350648b300f771800",
+      "git_dirty": true,
+      "seconds_1_epoch": 31.512571583036333,
+      "seconds_3_epochs": 122.36904295766726,
+      "seconds_per_epoch": 45.428235687315464,
+      "note": "uoc tinh thoi gian may, khong phai run trong ma tran; s/epoch = (t3 - t1) / 2",
+      "utc": null
+    },
+    {
+      "command": "python -I scripts/bench_epoch.py mlp 1000000",
+      "model": "mlp",
+      "n": 1000000,
+      "anchor": 1000000,
+      "hp": {
+        "depth": 6,
+        "width": 1024,
+        "dropout": 0.47359335532163527,
+        "lr": 0.0024808316096163988,
+        "weight_decay": 0.00013792777700784783
+      },
+      "host": "local_m2",
+      "device": "mps",
+      "torch": "2.14.1",
+      "git_head": "94574c9f9a36363ae0cdf72350648b300f771800",
+      "git_dirty": true,
+      "seconds_1_epoch": 50.19125354196876,
+      "seconds_3_epochs": 168.7140870001167,
+      "seconds_per_epoch": 59.26141672907397,
+      "note": "uoc tinh thoi gian may, khong phai run trong ma tran; s/epoch = (t3 - t1) / 2",
+      "utc": null
+    }
+  ]
+}

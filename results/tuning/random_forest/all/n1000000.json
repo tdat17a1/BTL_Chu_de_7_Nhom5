@@ -1,0 +1,140 @@
+{
+  "model": "random_forest",
+  "feature_set": "all",
+  "preprocessing": "none",
+  "anchor": 1000000,
+  "seed": 2026,
+  "selection_set": "clean_val",
+  "best": {
+    "trial": 3,
+    "run_id": "E2/random_forest/all/none/trial_03/n1000000/seed2026",
+    "hp": {
+      "max_depth": 20,
+      "min_samples_leaf": 30,
+      "max_features": 0.5
+    },
+    "clean_val_auc": 0.8155900128133917,
+    "clean_val_log_loss": 0.5220259674368625
+  },
+  "host": "colab",
+  "fingerprint_digest": "1fc8087dae637e33cc785cac1ddd126e0f7623e36b0f594fc5f8e9d7fdaff1e3",
+  "git_head": "94574c9f9a36363ae0cdf72350648b300f771800",
+  "trials_planned": 8,
+  "trials_used": 8,
+  "trials_exempt": [],
+  "trials": [
+    {
+      "trial": 0,
+      "run_id": "E2/random_forest/all/none/trial_00/n1000000/seed2026",
+      "clean_val_auc": 0.809485146277569,
+      "clean_val_log_loss": 0.537464901101792,
+      "hp": {
+        "max_depth": 20,
+        "min_samples_leaf": 50,
+        "max_features": "sqrt"
+      },
+      "host": "colab",
+      "fingerprint_digest": "1fc8087dae637e33cc785cac1ddd126e0f7623e36b0f594fc5f8e9d7fdaff1e3",
+      "git_head": "94574c9f9a36363ae0cdf72350648b300f771800"
+    },
+    {
+      "trial": 1,
+      "run_id": "E2/random_forest/all/none/trial_01/n1000000/seed2026",
+      "clean_val_auc": 0.8026911492560634,
+      "clean_val_log_loss": 0.5477925570350427,
+      "hp": {
+        "max_depth": 20,
+        "min_samples_leaf": 148,
+        "max_features": "sqrt"
+      },
+      "host": "colab",
+      "fingerprint_digest": "1fc8087dae637e33cc785cac1ddd126e0f7623e36b0f594fc5f8e9d7fdaff1e3",
+      "git_head": "94574c9f9a36363ae0cdf72350648b300f771800"
+    },
+    {
+      "trial": 2,
+      "run_id": "E2/random_forest/all/none/trial_02/n1000000/seed2026",
+      "clean_val_auc": 0.7978441696099494,
+      "clean_val_log_loss": 0.5555204563030259,
+      "hp": {
+        "max_depth": 12,
+        "min_samples_leaf": 29,
+        "max_features": "sqrt"
+      },
+      "host": "colab",
+      "fingerprint_digest": "1fc8087dae637e33cc785cac1ddd126e0f7623e36b0f594fc5f8e9d7fdaff1e3",
+      "git_head": "94574c9f9a36363ae0cdf72350648b300f771800"
+    },
+    {
+      "trial": 3,
+      "run_id": "E2/random_forest/all/none/trial_03/n1000000/seed2026",
+      "clean_val_auc": 0.8155900128133917,
+      "clean_val_log_loss": 0.5220259674368625,
+      "hp": {
+        "max_depth": 20,
+        "min_samples_leaf": 30,
+        "max_features": 0.5
+      },
+      "host": "colab",
+      "fingerprint_digest": "1fc8087dae637e33cc785cac1ddd126e0f7623e36b0f594fc5f8e9d7fdaff1e3",
+      "git_head": "94574c9f9a36363ae0cdf72350648b300f771800"
+    },
+    {
+      "trial": 4,
+      "run_id": "E2/random_forest/all/none/trial_04/n1000000/seed2026",
+      "clean_val_auc": 0.8060914731344682,
+      "clean_val_log_loss": 0.542499075482459,
+      "hp": {
+        "max_depth": 20,
+        "min_samples_leaf": 92,
+        "max_features": "sqrt"
+      },
+      "host": "colab",
+      "fingerprint_digest": "1fc8087dae637e33cc785cac1ddd126e0f7623e36b0f594fc5f8e9d7fdaff1e3",
+      "git_head": "94574c9f9a36363ae0cdf72350648b300f771800"
+    },
+    {
+      "trial": 5,
+      "run_id": "E2/random_forest/all/none/trial_05/n1000000/seed2026",
+      "clean_val_auc": 0.8025616984251023,
+      "clean_val_log_loss": 0.547668908176493,
+      "hp": {
+        "max_depth": 16,
+        "min_samples_leaf": 121,
+        "max_features": "sqrt"
+      },
+      "host": "colab",
+      "fingerprint_digest": "1fc8087dae637e33cc785cac1ddd126e0f7623e36b0f594fc5f8e9d7fdaff1e3",
+      "git_head": "94574c9f9a36363ae0cdf72350648b300f771800"
+    },
+    {
+      "trial": 6,
+      "run_id": "E2/random_forest/all/none/trial_06/n1000000/seed2026",
+      "clean_val_auc": 0.8039887104416725,
+      "clean_val_log_loss": 0.5366560981597686,
+      "hp": {
+        "max_depth": 12,
+        "min_samples_leaf": 41,
+        "max_features": 0.5
+      },
+      "host": "colab",
+      "fingerprint_digest": "1fc8087dae637e33cc785cac1ddd126e0f7623e36b0f594fc5f8e9d7fdaff1e3",
+      "git_head": "94574c9f9a36363ae0cdf72350648b300f771800"
+    },
+    {
+      "trial": 7,
+      "run_id": "E2/random_forest/all/none/trial_07/n1000000/seed2026",
+      "clean_val_auc": 0.8110407650880339,
+      "clean_val_log_loss": 0.5277795960639354,
+      "hp": {
+        "max_depth": 16,
+        "min_samples_leaf": 62,
+        "max_features": 0.5
+      },
+      "host": "colab",
+      "fingerprint_digest": "1fc8087dae637e33cc785cac1ddd126e0f7623e36b0f594fc5f8e9d7fdaff1e3",
+      "git_head": "94574c9f9a36363ae0cdf72350648b300f771800"
+    }
+  ],
+  "exempt_reasons": {}
+}

@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "run_id": "E2/lightgbm/all/none/trial_15/n1000000/seed2026",
+  "config_hash": "7465774f369b736628b3570aced40849db755a4c5ca1a7e791597041eceaa5b5",
+  "files": {
+    "artifacts.json": "f070d9da51248bca42729da66d1e527fb41b7fb4cff8d66f2bd8453e64702691",
+    "config.json": "221a782a08f96ec6fd51372ea9f588af51bf35d0e3a9bb9e933315e32928527b",
+    "metrics.json": "e9b9398205bc1ed629bfc16e2146665862b05847bcef8a0f54f6960553ffe68f",
+    "model.txt": "f68b3329f47429351af5c255c6d725472a13eb4a5cad5021edc248d9d584f6e3",
+    "preds.npz": "8ad2ab27acf884badb687747ecec232572a3bf78d9ed9510041df3ed7d4d5e76",
+    "rng_state.json": "63439599cd41852ffeacda547cc7c5f0ff0f39877940abccefde7617bd22224b",
+    "run.log": "3c0416e425b9058192cd5a4264a1595ba676d0bd2291adb0a0f54fe8737c81bc",
+    "train_log.csv": "6558530e212448034f08d0ad81f30203482ce0469e98bced0dd2f1b442307c8e"
+  }
+}

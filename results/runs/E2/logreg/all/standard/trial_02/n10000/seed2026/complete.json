@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "run_id": "E2/logreg/all/standard/trial_02/n10000/seed2026",
+  "config_hash": "005a636655e44479cd85767a6504e43c348c8bec3f46072468b0ea0175cdef0d",
+  "files": {
+    "artifacts.json": "6430a5734ec3cd9cac1b7db576c776844e8cebacc4c4433e82f580a2bc414170",
+    "config.json": "ff0d347422dc64dd5d17e46065ac9930e147e6905a9f66dfb87e929d167d7072",
+    "metrics.json": "c2fc917edff0f8d05af7aceaed259965da6d0b433afb439cff7b6f2e59ff911f",
+    "model.joblib": "32b90e1929fdf78d2352446b404fd4b1ca1e3d91176eeffc2caf6f59a0ae743a",
+    "preds.npz": "86318b7ca5cf10802a34f0a2b2bd80c9891bdd04b456a6efc0674439d7198d6f",
+    "preprocessor.joblib": "f75a89f4bd1d4f99b8bcc977e9136d2d8d594d574cb22de196ccb21cf8db03d0",
+    "rng_state.json": "df537882f60640a732deab4a961d97948b44fab2a91ec0026b0d456dce45725e",
+    "run.log": "37352823631bcb736714719bcbf2034868983b824c71830dceeadcc3df8dfdcf"
+  }
+}

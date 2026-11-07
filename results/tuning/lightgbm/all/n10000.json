@@ -1,0 +1,303 @@
+{
+  "model": "lightgbm",
+  "feature_set": "all",
+  "preprocessing": "none",
+  "anchor": 10000,
+  "seed": 2026,
+  "selection_set": "clean_val",
+  "best": {
+    "trial": 7,
+    "run_id": "E2/lightgbm/all/none/trial_07/n10000/seed2026",
+    "hp": {
+      "learning_rate": 0.027194423359049646,
+      "num_leaves": 33,
+      "min_child_samples": 14,
+      "feature_fraction": 0.8186526845106116,
+      "bagging_fraction": 0.9211053379787034,
+      "lambda_l2": 5.933023898404111
+    },
+    "clean_val_auc": 0.7934348841828982,
+    "clean_val_log_loss": 0.5444631592542633
+  },
+  "host": "colab",
+  "fingerprint_digest": "1fc8087dae637e33cc785cac1ddd126e0f7623e36b0f594fc5f8e9d7fdaff1e3",
+  "git_head": "94574c9f9a36363ae0cdf72350648b300f771800",
+  "trials_planned": 16,
+  "trials_used": 16,
+  "trials_exempt": [],
+  "trials": [
+    {
+      "trial": 0,
+      "run_id": "E2/lightgbm/all/none/trial_00/n10000/seed2026",
+      "clean_val_auc": 0.7899360783203039,
+      "clean_val_log_loss": 0.548095846581809,
+      "hp": {
+        "learning_rate": 0.05,
+        "num_leaves": 255,
+        "min_child_samples": 100,
+        "feature_fraction": 0.8,
+        "bagging_fraction": 0.8,
+        "lambda_l2": 1.0
+      },
+      "host": "colab",
+      "fingerprint_digest": "1fc8087dae637e33cc785cac1ddd126e0f7623e36b0f594fc5f8e9d7fdaff1e3",
+      "git_head": "94574c9f9a36363ae0cdf72350648b300f771800"
+    },
+    {
+      "trial": 1,
+      "run_id": "E2/lightgbm/all/none/trial_01/n10000/seed2026",
+      "clean_val_auc": 0.7802921895421375,
+      "clean_val_log_loss": 0.5579084552951225,
+      "hp": {
+        "learning_rate": 0.10849120363681387,
+        "num_leaves": 214,
+        "min_child_samples": 554,
+        "feature_fraction": 0.6419627221938256,
+        "bagging_fraction": 0.5760861310627385,
+        "lambda_l2": 0.04007452320197358
+      },
+      "host": "colab",
+      "fingerprint_digest": "1fc8087dae637e33cc785cac1ddd126e0f7623e36b0f594fc5f8e9d7fdaff1e3",
+      "git_head": "94574c9f9a36363ae0cdf72350648b300f771800"
+    },
+    {
+      "trial": 2,
+      "run_id": "E2/lightgbm/all/none/trial_02/n10000/seed2026",
+      "clean_val_auc": 0.7922313817893047,
+      "clean_val_log_loss": 0.5459264329689621,
+      "hp": {
+        "learning_rate": 0.02309669444051108,
+        "num_leaves": 70,
+        "min_child_samples": 25,
+        "feature_fraction": 0.8478972071235027,
+        "bagging_fraction": 0.6937870229001766,
+        "lambda_l2": 0.06934777731909533
+      },
+      "host": "colab",
+      "fingerprint_digest": "1fc8087dae637e33cc785cac1ddd126e0f7623e36b0f594fc5f8e9d7fdaff1e3",
+      "git_head": "94574c9f9a36363ae0cdf72350648b300f771800"
+    },
+    {
+      "trial": 3,
+      "run_id": "E2/lightgbm/all/none/trial_03/n10000/seed2026",
+      "clean_val_auc": 0.7833864762476238,
+      "clean_val_log_loss": 0.5552504793317015,
+      "hp": {
+        "learning_rate": 0.02795920555809714,
+        "num_leaves": 115,
+        "min_child_samples": 790,
+        "feature_fraction": 0.969050985700614,
+        "bagging_fraction": 0.5569177208441091,
+        "lambda_l2": 0.01699678451610761
+      },
+      "host": "colab",
+      "fingerprint_digest": "1fc8087dae637e33cc785cac1ddd126e0f7623e36b0f594fc5f8e9d7fdaff1e3",
+      "git_head": "94574c9f9a36363ae0cdf72350648b300f771800"
+    },
+    {
+      "trial": 4,
+      "run_id": "E2/lightgbm/all/none/trial_04/n10000/seed2026",
+      "clean_val_auc": 0.7903034617497973,
+      "clean_val_log_loss": 0.5476229762668481,
+      "hp": {
+        "learning_rate": 0.020538666868341847,
+        "num_leaves": 128,
+        "min_child_samples": 27,
+        "feature_fraction": 0.9009599932245074,
+        "bagging_fraction": 0.5638804976812838,
+        "lambda_l2": 0.11671405454893834
+      },
+      "host": "colab",
+      "fingerprint_digest": "1fc8087dae637e33cc785cac1ddd126e0f7623e36b0f594fc5f8e9d7fdaff1e3",
+      "git_head": "94574c9f9a36363ae0cdf72350648b300f771800"
+    },
+    {
+      "trial": 5,
+      "run_id": "E2/lightgbm/all/none/trial_05/n10000/seed2026",
+      "clean_val_auc": 0.7862432681378266,
+      "clean_val_log_loss": 0.5514735109653472,
+      "hp": {
+        "learning_rate": 0.08599375312407939,
+        "num_leaves": 71,
+        "min_child_samples": 10,
+        "feature_fraction": 0.9240409777920198,
+        "bagging_fraction": 0.9248100164160263,
+        "lambda_l2": 0.9757580912205491
+      },
+      "host": "colab",
+      "fingerprint_digest": "1fc8087dae637e33cc785cac1ddd126e0f7623e36b0f594fc5f8e9d7fdaff1e3",
+      "git_head": "94574c9f9a36363ae0cdf72350648b300f771800"
+    },
+    {
+      "trial": 6,
+      "run_id": "E2/lightgbm/all/none/trial_06/n10000/seed2026",
+      "clean_val_auc": 0.7757871779009357,
+      "clean_val_log_loss": 0.5619140587195268,
+      "hp": {
+        "learning_rate": 0.09075820213758551,
+        "num_leaves": 132,
+        "min_child_samples": 22,
+        "feature_fraction": 0.6688679989098447,
+        "bagging_fraction": 0.52183216953487,
+        "lambda_l2": 0.1380919835152914
+      },
+      "host": "colab",
+      "fingerprint_digest": "1fc8087dae637e33cc785cac1ddd126e0f7623e36b0f594fc5f8e9d7fdaff1e3",
+      "git_head": "94574c9f9a36363ae0cdf72350648b300f771800"
+    },
+    {
+      "trial": 7,
+      "run_id": "E2/lightgbm/all/none/trial_07/n10000/seed2026",
+      "clean_val_auc": 0.7934348841828982,
+      "clean_val_log_loss": 0.5444631592542633,
+      "hp": {
+        "learning_rate": 0.027194423359049646,
+        "num_leaves": 33,
+        "min_child_samples": 14,
+        "feature_fraction": 0.8186526845106116,
+        "bagging_fraction": 0.9211053379787034,
+        "lambda_l2": 5.933023898404111
+      },
+      "host": "colab",
+      "fingerprint_digest": "1fc8087dae637e33cc785cac1ddd126e0f7623e36b0f594fc5f8e9d7fdaff1e3",
+      "git_head": "94574c9f9a36363ae0cdf72350648b300f771800"
+    },
+    {
+      "trial": 8,
+      "run_id": "E2/lightgbm/all/none/trial_08/n10000/seed2026",
+      "clean_val_auc": 0.7870125402716448,
+      "clean_val_log_loss": 0.5513020079283725,
+      "hp": {
+        "learning_rate": 0.09132216319752262,
+        "num_leaves": 39,
+        "min_child_samples": 50,
+        "feature_fraction": 0.5177993725332066,
+        "bagging_fraction": 0.9436281091681784,
+        "lambda_l2": 0.38441906738707193
+      },
+      "host": "colab",
+      "fingerprint_digest": "1fc8087dae637e33cc785cac1ddd126e0f7623e36b0f594fc5f8e9d7fdaff1e3",
+      "git_head": "94574c9f9a36363ae0cdf72350648b300f771800"
+    },
+    {
+      "trial": 9,
+      "run_id": "E2/lightgbm/all/none/trial_09/n10000/seed2026",
+      "clean_val_auc": 0.7806312777760749,
+      "clean_val_log_loss": 0.5581438812905285,
+      "hp": {
+        "learning_rate": 0.17472239642458984,
+        "num_leaves": 438,
+        "min_child_samples": 162,
+        "feature_fraction": 0.9039422518403404,
+        "bagging_fraction": 0.711227462810808,
+        "lambda_l2": 0.6332083767078199
+      },
+      "host": "colab",
+      "fingerprint_digest": "1fc8087dae637e33cc785cac1ddd126e0f7623e36b0f594fc5f8e9d7fdaff1e3",
+      "git_head": "94574c9f9a36363ae0cdf72350648b300f771800"
+    },
+    {
+      "trial": 10,
+      "run_id": "E2/lightgbm/all/none/trial_10/n10000/seed2026",
+      "clean_val_auc": 0.7889323848636213,
+      "clean_val_log_loss": 0.5508473442600096,
+      "hp": {
+        "learning_rate": 0.05806347793588579,
+        "num_leaves": 45,
+        "min_child_samples": 30,
+        "feature_fraction": 0.5809044825668415,
+        "bagging_fraction": 0.8744430356613675,
+        "lambda_l2": 0.006238197278230302
+      },
+      "host": "colab",
+      "fingerprint_digest": "1fc8087dae637e33cc785cac1ddd126e0f7623e36b0f594fc5f8e9d7fdaff1e3",
+      "git_head": "94574c9f9a36363ae0cdf72350648b300f771800"
+    },
+    {
+      "trial": 11,
+      "run_id": "E2/lightgbm/all/none/trial_11/n10000/seed2026",
+      "clean_val_auc": 0.7837354201901213,
+      "clean_val_log_loss": 0.5545725036955612,
+      "hp": {
+        "learning_rate": 0.03934053128103736,
+        "num_leaves": 54,
+        "min_child_samples": 853,
+        "feature_fraction": 0.6833863534571637,
+        "bagging_fraction": 0.6346381770259147,
+        "lambda_l2": 0.3172584410302351
+      },
+      "host": "colab",
+      "fingerprint_digest": "1fc8087dae637e33cc785cac1ddd126e0f7623e36b0f594fc5f8e9d7fdaff1e3",
+      "git_head": "94574c9f9a36363ae0cdf72350648b300f771800"
+    },
+    {
+      "trial": 12,
+      "run_id": "E2/lightgbm/all/none/trial_12/n10000/seed2026",
+      "clean_val_auc": 0.7785146074026749,
+      "clean_val_log_loss": 0.5596205424521212,
+      "hp": {
+        "learning_rate": 0.15114933913389156,
+        "num_leaves": 431,
+        "min_child_samples": 61,
+        "feature_fraction": 0.8131690745436044,
+        "bagging_fraction": 0.7350607221151488,
+        "lambda_l2": 1.4273785929737812
+      },
+      "host": "colab",
+      "fingerprint_digest": "1fc8087dae637e33cc785cac1ddd126e0f7623e36b0f594fc5f8e9d7fdaff1e3",
+      "git_head": "94574c9f9a36363ae0cdf72350648b300f771800"
+    },
+    {
+      "trial": 13,
+      "run_id": "E2/lightgbm/all/none/trial_13/n10000/seed2026",
+      "clean_val_auc": 0.7854088535239838,
+      "clean_val_log_loss": 0.5530475410889306,
+      "hp": {
+        "learning_rate": 0.022319352256440696,
+        "num_leaves": 220,
+        "min_child_samples": 604,
+        "feature_fraction": 0.559484951791344,
+        "bagging_fraction": 0.6999128656977276,
+        "lambda_l2": 0.05640006601072624
+      },
+      "host": "colab",
+      "fingerprint_digest": "1fc8087dae637e33cc785cac1ddd126e0f7623e36b0f594fc5f8e9d7fdaff1e3",
+      "git_head": "94574c9f9a36363ae0cdf72350648b300f771800"
+    },
+    {
+      "trial": 14,
+      "run_id": "E2/lightgbm/all/none/trial_14/n10000/seed2026",
+      "clean_val_auc": 0.7837101577966761,
+      "clean_val_log_loss": 0.5547672980639113,
+      "hp": {
+        "learning_rate": 0.12344285669784007,
+        "num_leaves": 59,
+        "min_child_samples": 426,
+        "feature_fraction": 0.6039068642326029,
+        "bagging_fraction": 0.8196031571428943,
+        "lambda_l2": 0.618782593450579
+      },
+      "host": "colab",
+      "fingerprint_digest": "1fc8087dae637e33cc785cac1ddd126e0f7623e36b0f594fc5f8e9d7fdaff1e3",
+      "git_head": "94574c9f9a36363ae0cdf72350648b300f771800"
+    },
+    {
+      "trial": 15,
+      "run_id": "E2/lightgbm/all/none/trial_15/n10000/seed2026",
+      "clean_val_auc": 0.7785952506667023,
+      "clean_val_log_loss": 0.953436205582043,
+      "hp": {
+        "learning_rate": 0.15943030180223894,
+        "num_leaves": 287,
+        "min_child_samples": 33,
+        "feature_fraction": 0.7246073269005235,
+        "bagging_fraction": 0.7698511414906422,
+        "lambda_l2": 0.14608745717750346
+      },
+      "host": "colab",
+      "fingerprint_digest": "1fc8087dae637e33cc785cac1ddd126e0f7623e36b0f594fc5f8e9d7fdaff1e3",
+      "git_head": "94574c9f9a36363ae0cdf72350648b300f771800"
+    }
+  ],
+  "exempt_reasons": {}
+}
