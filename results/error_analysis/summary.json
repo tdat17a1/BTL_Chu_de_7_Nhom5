@@ -1,0 +1,107 @@
+{
+  "selection": {
+    "n": 3000000,
+    "seed": 0,
+    "dl_choice_clean_val_mean_auc": {
+      "mlp": 0.8601426917759731,
+      "resnet_mlp": 0.8619156720683492
+    },
+    "models": {
+      "tree": {
+        "model": "lightgbm",
+        "run_id": "E3/lightgbm/all/none/tuned/n3000000/seed0",
+        "config_hash": "c718822271a57e1c62bc16661e13be4b5d29e7ea66a48220b00db0f91a7653fd",
+        "checkpoint": 5000,
+        "threshold": 0.47109681367874146,
+        "clean_val_auc": 0.8462082830407437,
+        "preds_sha256": "a835b13c80de15ca6ce30ac3d9c66c718590a8915e1fb38f28170e4c8ed509ee"
+      },
+      "dl": {
+        "model": "resnet_mlp",
+        "run_id": "E3/resnet_mlp/all/standard/tuned/n3000000/seed0",
+        "config_hash": "fc04b4e0370691c55168d57dff8d2a40fa0391a4d91ed34181845168bc3f2524",
+        "checkpoint": 30,
+        "threshold": 0.4700284004211426,
+        "clean_val_auc": 0.8618646291344801,
+        "preds_sha256": "942aacb2c93a2f34fb5685ba3cdfabe906f72fe6e8b594423444dae935c58402"
+      }
+    },
+    "ensemble": {
+      "weights": {
+        "tree": 0.5,
+        "dl": 0.5
+      },
+      "threshold": 0.469122976064682,
+      "clean_val_accuracy": 0.7765333858660458,
+      "threshold_source": "clean_val"
+    },
+    "e3_commit": "82bd1abde8fd5abfa8eb40b2bc5fd795ca388b4b",
+    "rule": {
+      "tree": "lightgbm (co dinh truoc)",
+      "dl": "mlp hoac resnet_mlp: chon mo hinh co mean clean_val AUC cao hon o n lon nhat cua E3; hoa thi chon mlp",
+      "n": "n lon nhat da chay xong cho ca hai mo hinh trong E3",
+      "seed": 0,
+      "checkpoint": "best_epoch / best_iteration theo clean_val AUC da luu trong run",
+      "threshold": "nguong da chon tren clean_val (metric_definitions.threshold)",
+      "ensemble": "trung binh xac suat 0.5/0.5, co dinh truoc, khong tune trong so"
+    }
+  },
+  "clean_test_rows": 476089,
+  "models": {
+    "tree": {
+      "clean_test_auc": 0.8461735739617453,
+      "test_original_auc": 0.8467049045402198,
+      "threshold": 0.47109681367874146,
+      "accuracy_at_threshold": 0.7637941645364628,
+      "confusion": {
+        "tn": 148816,
+        "fp": 62766,
+        "fn": 49689,
+        "tp": 214818
+      },
+      "ece": 0.019432400791865114
+    },
+    "dl": {
+      "clean_test_auc": 0.8620439689935901,
+      "test_original_auc": 0.8620392250041555,
+      "threshold": 0.4700284004211426,
+      "accuracy_at_threshold": 0.7790035056470533,
+      "confusion": {
+        "tn": 153155,
+        "fp": 58427,
+        "fn": 46787,
+        "tp": 217720
+      },
+      "ece": 0.01576257871796641
+    },
+    "ensemble": {
+      "clean_test_auc": 0.8594009126146223,
+      "test_original_auc": 0.8596565413796182,
+      "threshold": 0.469122976064682,
+      "accuracy_at_threshold": 0.776604794481704,
+      "confusion": {
+        "tn": 151600,
+        "fp": 59982,
+        "fn": 46374,
+        "tp": 218133
+      },
+      "ece": 0.01990938732380713
+    }
+  },
+  "cells": {
+    "ca_hai_dung": 344383,
+    "chi_gbdt_dung": 19251,
+    "chi_dl_dung": 26492,
+    "ca_hai_sai": 85963
+  },
+  "paired_bootstrap_dl_minus_tree": {
+    "diff": 0.01587039503184484,
+    "ci95": [
+      0.015391329195340364,
+      0.016318348368001834
+    ],
+    "n_boot": 1000
+  },
+  "btag_rule": "jet*_btag > 0.5",
+  "dev": false
+}

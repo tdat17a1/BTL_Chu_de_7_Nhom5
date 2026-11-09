@@ -458,3 +458,14 @@ python -I scripts/run_probe.py --encoder-commit 82bd1ab… --threads 8      # co
 Mean R² test (7 đặc trưng high-level): trained 0,2947 / 0,2940 / 0,2957 (seed 0/1/2); random_init 0,2552 / **−0,4145** / 0,2484; raw_input 0,2336 / 0,2330 / 0,2321. H4: so raw_input d = 0,0619 [0,0582; 0,0655]; so random_init CI [−0,69; 1,22] do seed 1 → không xác nhận.
 
 Chẩn đoán: random_init seed 1 có R² âm cả trên probe_val với mọi α (α chọn = 0,001); biểu diễn ngẫu nhiên có 171–209 cột sd = 0 và 116–129 cột khác 0 ở < 0,1% dòng probe_train (sd ~1e-6–1e-8); encoder đã huấn luyện chỉ có 10–18 cột như vậy. StandardScaler phóng các cột gần chết lên ~1e7 ở val/test. Output gốc giữ ở `results/probe/as_specified/`. Sửa `btl7/probe.py`: `informative_columns` (bỏ cột khác 0 ở < 0,1% dòng probe_train hoặc sd = 0; chỉ dựa trên probe_train; như nhau cho cả 3 biểu diễn), test `test_rarely_active_column_is_dropped_and_cannot_explode`; PROJECT_SPEC mục 6.3.
+
+### 09/11 — Phân tích chính thức, E10
+
+```bash
+python -I scripts/analyze_results.py --expected-commit 82bd1ab…   # gate E3–E8 đạt; H1 True, H2 True, H3 xac_nhan_tham_do, H4 True, H5 True
+python -I scripts/make_figures.py
+python -I scripts/freeze_e10.py --expected-commit 82bd1ab…        # LightGBM vs ResNet-MLP (clean_val 0,8619 > MLP), n = 3M, seed 0; ngưỡng ensemble 0,4691
+git commit results/frozen/e10_selection.json                       # 2679019, TRƯỚC khi đọc preds_test
+python -I scripts/run_error_analysis.py                            # 2 phút 49 giây
+```
+E10 (clean_test): LightGBM AUC 0,8462, ResNet-MLP 0,8620, ensemble 0,5/0,5 0,8594; bootstrap theo dòng AUC(DL) − AUC(GBDT) = 0,0159 [0,0154; 0,0163]. Ô 2×2: cả hai đúng 344.383, chỉ GBDT 19.251, chỉ DL 26.492, cả hai sai 85.963.
