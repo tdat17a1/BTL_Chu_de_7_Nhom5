@@ -469,3 +469,16 @@ git commit results/frozen/e10_selection.json                       # 2679019, TR
 python -I scripts/run_error_analysis.py                            # 2 phút 49 giây
 ```
 E10 (clean_test): LightGBM AUC 0,8462, ResNet-MLP 0,8620, ensemble 0,5/0,5 0,8594; bootstrap theo dòng AUC(DL) − AUC(GBDT) = 0,0159 [0,0154; 0,0163]. Ô 2×2: cả hai đúng 344.383, chỉ GBDT 19.251, chỉ DL 26.492, cả hai sai 85.963.
+
+## 10/11/2026 — Sao lưu artifact lớn E2–E8
+
+Artifact lớn (`preds.npz`, `model.*`, `preprocessor.joblib`) không nằm trong Git; nén ra `../BTL7_backup/` (ngoài repo), mỗi zip kèm `<nhóm>_sha256.txt` (SHA256 từng file bên trong):
+
+| File | Số file | SHA256 zip |
+|---|---|---|
+| `BTL7_artifacts_E2.zip` (1,0 GB) | 366 | `ede74896…afc25a` |
+| `BTL7_artifacts_E3.zip` (1,2 GB) | 378 | `3887cd64…16bfa19be` |
+| `BTL7_artifacts_E4.zip` (911 MB) | 213 | `caa4760f…3c0c4` |
+| `BTL7_artifacts_E5_E6_E7_E8.zip` (881 MB) | 456 | `286c1fa3…eae6ba` |
+
+SHA256 đầy đủ của các zip: `../BTL7_backup/ZIP_SHA256.txt`. Kiểm tra: 1.413 file lớn theo `artifacts.json` của mọi run E2–E8 = 1.413 file trong zip, 0 thiếu, 0 sai SHA256, 0 thừa; `unzip -t` không lỗi cả 4 zip. E1 đã sao lưu riêng (`E1_artifact_store.zip`, 27/10). Phục hồi: giải nén tại gốc repo (đường dẫn trong zip là `results/runs/...`), rồi `shasum -a 256 -c <nhóm>_sha256.txt`.
