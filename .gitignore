@@ -20,3 +20,10 @@ results/runs/**/preprocessor.joblib
 ~$*
 .Rhistory
 .vscode/
+
+# Nhap phan tich tren ket qua do dang (scripts/analyze_results.py --partial, make_figures.py --partial)
+results/analysis_partial/
+results/figures_partial/
+
+# Bao cao: thu vien node cuc bo
+report/node_modules/

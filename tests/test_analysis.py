@@ -57,3 +57,30 @@ def test_one_sided_p_direction_and_t_ci():
     assert one_sided_paired_p([-x for x in negative]) > 0.999
     mean, lo, hi = t_ci(negative)
     assert lo < mean < hi < 0
+
+
+def test_h1_decision_holm_over_n():
+    from btl7.analysis import h1_decision
+
+    clear = [-0.02, -0.025, -0.03, -0.022, -0.028]
+    out = h1_decision({1000: clear, 3000: clear, 10000: [-0.01, 0.02, -0.005, 0.01, 0.0]})
+    assert out["per_n"][1000]["holm_reject"] and not out["per_n"][10000]["holm_reject"] and not out["confirmed"]
+    assert h1_decision({1000: clear, 3000: clear, 10000: clear})["confirmed"]
+
+
+def test_h2_h3_h5_decisions():
+    from btl7.analysis import h2_decision, h3_decision, h5_decision
+
+    n = [1e3, 1e4, 1e5, 1e6]
+    rising = np.array([[-0.03, -0.01, 0.01, 0.03], [-0.031, -0.012, 0.009, 0.028], [-0.029, -0.011, 0.012, 0.031]])
+    out = h2_decision(n, rising, n_boot=200, rng=np.random.default_rng(0))
+    assert out["confirmed_exploratory"] and out["n_star"]["status"] == "xac_dinh" and 1e4 < out["n_star"]["n_star"] < 1e5
+    n3 = [1e4, 1e5, 1e6]
+    dl = np.array([[0.05, 0.03, 0.01], [0.052, 0.031, 0.012], [0.049, 0.029, 0.011]])
+    gb = np.array([[0.06, 0.058, 0.057], [0.061, 0.059, 0.056], [0.06, 0.057, 0.058]])
+    assert h3_decision(n3, dl, gb)["verdict"] == "xac_nhan_tham_do"
+    assert h3_decision(n3, gb + 0.0, gb)["verdict"] != "xac_nhan_tham_do"
+    big = {10000: [[0.70, 0.72, 0.75]] * 2 + [[0.70, 0.721, 0.749]], 100000: [[0.70, 0.73, 0.76]] * 3}
+    small = {k: [[0.80, 0.801, 0.802], [0.80, 0.8005, 0.801], [0.80, 0.80, 0.8015]] for k in big}
+    res = h5_decision(big, small)
+    assert res["confirmed_exploratory"] and not h5_decision(small, big)["confirmed_exploratory"]

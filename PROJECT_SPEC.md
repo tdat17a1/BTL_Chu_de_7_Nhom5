@@ -151,6 +151,7 @@ Tiền xử lý (E7) liên quan đến nhiều mô hình nên được tách th�
 3. **Ensemble:** trung bình xác suất với trọng số **0.5/0.5 cố định trước**, không tune.
 4. **Frozen manifest** `results/frozen/e10_selection.json` ghi: run_id, config_hash, checkpoint, threshold, trọng số ensemble, sha256 của file dự đoán. File này phải được **commit trước** khi notebook E10 đọc dự đoán test.
 5. Sau khi đóng băng, E10 chỉ đọc dự đoán đã lưu; không huấn luyện lại, không sửa mô hình.
+   **Cài đặt:** `scripts/freeze_e10.py` (cổng `check_complete` E3; chỉ đọc `metrics.json` và `preds_val`; ngưỡng ensemble = `choose_threshold` trên clean_val) ghi manifest; `scripts/run_error_analysis.py` (lõi `btl7/error_analysis.py`) **từ chối chạy** nếu manifest không nằm trong HEAD hoặc khác HEAD, và nếu SHA256 `preds.npz` khác manifest. b-tag: một jet có b-tag khi `jet*_btag > 0,5` (giá trị rời rạc 0 / ~1,09 / ~2,17). Bootstrap theo dòng 1000 lần, rng seed 2026.
 6. **Nội dung phân tích:**
    - confusion matrix;
    - bảng bất đồng 2×2 giữa GBDT và DL, kèm phân phối đặc trưng của từng ô;
@@ -172,6 +173,7 @@ AUC test của mọi run trong E3–E8 vẫn được báo cáo vì là đánh g
   - (a) encoder cùng kiến trúc và seed nhưng chưa huấn luyện;
   - (b) 21 đặc trưng low-level đã chuẩn hóa.
 - **Báo cáo:** R² từng đặc trưng high-level, mean của 7 đặc trưng, mean ± std qua 3 seed.
+- **Cài đặt** (`btl7/probe.py`, `scripts/run_probe.py`): E9 **không** dùng hợp đồng run (`metrics.json` phân loại) mà là bước phân tích trên artifact E4 đã đóng băng; 9 dòng E9 trong ma trận mô tả thiết kế, `check_complete` không áp dụng cho E9. Cổng: encoder E4 qua `check_complete` (resolve theo commit chạy E4), code sạch. Ridge giải (ZᵀZ + αI)w = ZᵀT trên probe_train đã chuẩn hóa; α chọn riêng từng target theo R² probe_val; R² probe_test chỉ để báo cáo. Encoder đối chứng chưa huấn luyện: `torch.manual_seed(s)` rồi `build_model`, đúng trình tự khởi tạo của `train_dl`. Chạy trên CPU sau khi E3–E8 xong (không chạy song song để không làm lệch số đo chi phí). Output: `results/probe/e9_probe.json`, `results/tables/e9_probe_r2.csv`.
 
 ## 7. Metric và thống kê
 
