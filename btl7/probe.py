@@ -13,6 +13,7 @@ import numpy as np
 
 SPLIT_SIZES = {"probe_train": 100_000, "probe_val": 50_000, "probe_test": 100_000}
 ALPHAS = np.logspace(-3, 3, 13)
+MIN_ACTIVE = 1e-3       # cot khac 0 o < 0,1% dong probe_train bi loai (don vi ReLU gan chet; xem informative_columns)
 
 
 def probe_splits(train_pool_stop: int, encoder_rows: np.ndarray, seed: int,
@@ -35,11 +36,21 @@ def standardize(train: np.ndarray, *others: np.ndarray) -> list[np.ndarray]:
     return [(a - mu) / sd for a in (train, *others)]
 
 
-def ridge_probe(Z: dict[str, np.ndarray], T: dict[str, np.ndarray], alphas=ALPHAS) -> dict:
+def informative_columns(z_train: np.ndarray, min_active: float = MIN_ACTIVE) -> np.ndarray:
+    """Mat na cot giu lai: khac 0 o >= min_active dong probe_train VA do lech chuan > 0. Don vi ReLU gan chet (vd.
+    khac 0 o vai chuc / 100k dong, sd ~1e-7) bi StandardScaler phong len ~1e7 o val/test va lam ridge vo nghia;
+    quy tac chi dua tren probe_train va ap dung nhu nhau cho moi bieu dien (sua 09/11, PROJECT_SPEC muc 6.3)."""
+    z = np.asarray(z_train)
+    return ((z != 0).mean(axis=0) >= min_active) & (z.std(axis=0) > 0)
+
+
+def ridge_probe(Z: dict[str, np.ndarray], T: dict[str, np.ndarray], alphas=ALPHAS, min_active: float = MIN_ACTIVE) -> dict:
     """Z, T: {probe_train, probe_val, probe_test} -> bieu dien, target (moi cot mot dac trung high-level).
-    Chuan hoa ca hai theo probe_train; voi moi alpha giai (Z'Z + alpha I) w = Z'T tren train; chon alpha tung
-    target theo R2 val; bao R2 test cua alpha do. Khong dung probe_test cho lua chon nao."""
-    ztr, zva, zte = standardize(Z["probe_train"], Z["probe_val"], Z["probe_test"])
+    Bo cot khong thong tin (informative_columns, tren probe_train); chuan hoa ca hai theo probe_train; voi moi alpha
+    giai (Z'Z + alpha I) w = Z'T tren train; chon alpha tung target theo R2 val; bao R2 test cua alpha do.
+    Khong dung probe_test cho lua chon nao."""
+    keep = informative_columns(Z["probe_train"], min_active)
+    ztr, zva, zte = standardize(*(Z[k][:, keep] for k in ("probe_train", "probe_val", "probe_test")))
     ttr, tva, tte = standardize(T["probe_train"], T["probe_val"], T["probe_test"])
     gram, cross = ztr.T @ ztr, ztr.T @ ttr
     eye = np.eye(gram.shape[0])
@@ -52,7 +63,7 @@ def ridge_probe(Z: dict[str, np.ndarray], T: dict[str, np.ndarray], alphas=ALPHA
     best = r2_val.argmax(axis=0)
     r2_test = np.array([r2(tte[:, [j]], zte @ weights[b][:, [j]])[0] for j, b in enumerate(best)])
     return {"alpha": [float(alphas[b]) for b in best], "r2_val": [float(r2_val[b, j]) for j, b in enumerate(best)],
-            "r2_test": [float(v) for v in r2_test]}
+            "r2_test": [float(v) for v in r2_test], "dims_total": int(keep.size), "dims_used": int(keep.sum())}
 
 
 def r2(y: np.ndarray, pred: np.ndarray) -> np.ndarray:

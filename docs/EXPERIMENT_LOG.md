@@ -449,3 +449,12 @@ python -I scripts/merge_results.py ../BTL_Chu_de_7_RUN/results --experiment E5 -
 python -I scripts/check_complete.py --experiment E5 --expected-commit $C --config-commit $C           # 51/51 hop le
 # E6: copied 18 -> 18/18 hop le
 ```
+
+### 09/11 — E9 linear probe: lần chạy theo protocol gốc và bản sửa
+
+```bash
+python -I scripts/run_probe.py --encoder-commit 82bd1ab… --threads 8      # code @ 603211d, 1 phút 30 giây
+```
+Mean R² test (7 đặc trưng high-level): trained 0,2947 / 0,2940 / 0,2957 (seed 0/1/2); random_init 0,2552 / **−0,4145** / 0,2484; raw_input 0,2336 / 0,2330 / 0,2321. H4: so raw_input d = 0,0619 [0,0582; 0,0655]; so random_init CI [−0,69; 1,22] do seed 1 → không xác nhận.
+
+Chẩn đoán: random_init seed 1 có R² âm cả trên probe_val với mọi α (α chọn = 0,001); biểu diễn ngẫu nhiên có 171–209 cột sd = 0 và 116–129 cột khác 0 ở < 0,1% dòng probe_train (sd ~1e-6–1e-8); encoder đã huấn luyện chỉ có 10–18 cột như vậy. StandardScaler phóng các cột gần chết lên ~1e7 ở val/test. Output gốc giữ ở `results/probe/as_specified/`. Sửa `btl7/probe.py`: `informative_columns` (bỏ cột khác 0 ở < 0,1% dòng probe_train hoặc sd = 0; chỉ dựa trên probe_train; như nhau cho cả 3 biểu diễn), test `test_rarely_active_column_is_dropped_and_cannot_explode`; PROJECT_SPEC mục 6.3.
