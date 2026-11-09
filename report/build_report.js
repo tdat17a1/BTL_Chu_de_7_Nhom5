@@ -120,21 +120,18 @@ const MODEL = { logreg: "Logistic Regression", random_forest: "Random Forest", l
 const body = [];
 const add = (...xs) => xs.flat().forEach((x) => body.push(x));
 
-// Trang bia
+// Trang bia: anh report/assets/bia.png (render tu bia.pdf cua nhom, da cat le trang), section rieng le 1 cm, khong so trang
+const COVER = R("report", "assets", "bia.png");
+const coverSection = () => {
+  const { w, h } = pngSize(COVER);
+  const maxW = 718, maxH = 1047;                                   // A4 tru le 1 cm (px o 96 dpi)
+  const scale = Math.min(maxW / w, maxH / h);
+  return { properties: { page: { margin: { top: 567, bottom: 567, left: 567, right: 567 } } },
+    children: [new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 0, after: 0 },
+      children: [new ImageRun({ type: "png", data: fs.readFileSync(COVER),
+        transformation: { width: Math.round(w * scale), height: Math.round(h * scale) } })] })] };
+};
 add(
-  new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 600, after: 120 },
-    children: [pending("Tên trường / khoa", "ĐIỀN")] }),
-  new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 1600 }, children: [run("HỌC PHẦN HỌC SÂU", { bold: true })] }),
-  new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 240 },
-    children: [run("BÁO CÁO BÀI TẬP LỚN", { bold: true, size: 36 })] }),
-  new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 1600 },
-    children: [run("Chủ đề 7: Machine Learning hay Deep Learning phù hợp hơn cho dữ liệu bảng quy mô lớn?",
-      { bold: true, size: 30 })] }),
-  new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 120 }, children: [run("Benchmark: HIGGS (UCI)")] }),
-  new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 120 }, children: [pending("Giảng viên hướng dẫn", "ĐIỀN")] }),
-  new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 1200 }, children: [pending("Thành viên nhóm, mã sinh viên", "ĐIỀN")] }),
-  new Paragraph({ alignment: AlignmentType.CENTER, children: [run("Tháng 11/2026")] }),
-  pageBreak(),
   new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 240 }, children: [run("MỤC LỤC", { bold: true, size: 28 })] }),
   new TableOfContents("Mục lục", { hyperlink: true, headingStyleRange: "1-2" }),
   P([I("(Trong Word: chuột phải vào mục lục → Update Field để cập nhật số trang.)")]),
@@ -711,7 +708,7 @@ const doc = new Document({
   numbering: { config: [{ reference: "bullets", levels: [{ level: 0, format: LevelFormat.BULLET, text: "–",
     alignment: AlignmentType.LEFT, style: { paragraph: { indent: { left: 567, hanging: 283 } } } }] }] },
   features: { updateFields: true },
-  sections: [{
+  sections: [coverSection(), {
     properties: { page: { margin: { top: 1134, bottom: 1134, left: 1701, right: 1134 } } },
     footers: { default: new Footer({ children: [new Paragraph({ alignment: AlignmentType.CENTER,
       children: [new TextRun({ font: FONT, size: 22, children: [PageNumber.CURRENT] })] })] }) },
