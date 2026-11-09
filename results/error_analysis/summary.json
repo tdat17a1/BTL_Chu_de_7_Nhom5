@@ -36,6 +36,10 @@
       "threshold_source": "clean_val"
     },
     "e3_commit": "82bd1abde8fd5abfa8eb40b2bc5fd795ca388b4b",
+    "analysis_code": {
+      "git_head": "8bed79722b339f18fde39b40a863e025611ef9a5",
+      "git_dirty": false
+    },
     "rule": {
       "tree": "lightgbm (co dinh truoc)",
       "dl": "mlp hoac resnet_mlp: chon mo hinh co mean clean_val AUC cao hon o n lon nhat cua E3; hoa thi chon mlp",
@@ -103,5 +107,9 @@
     "n_boot": 1000
   },
   "btag_rule": "jet*_btag > 0.5",
-  "dev": false
+  "dev": false,
+  "analysis_code": {
+    "git_head": "3f433f1b832c47c03d85cb61520f9a407c6a982b",
+    "git_dirty": false
+  }
 }
