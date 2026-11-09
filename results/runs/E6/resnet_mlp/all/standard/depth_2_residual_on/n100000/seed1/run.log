@@ -1,0 +1,2 @@
+2026-11-09 09:55:26,477 INFO run E6/resnet_mlp/all/standard/depth_2_residual_on/n100000/seed1 | hash 191d31d27f5b | git 82bd1abde8fd5abfa8eb40b2bc5fd795ca388b4b dirty=False
+2026-11-09 09:57:32,004 INFO xong: clean_val AUC 0.82528 | clean_test AUC 0.82562 | fit 121.4s

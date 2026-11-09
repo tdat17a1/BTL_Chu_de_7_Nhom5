@@ -1,0 +1,2 @@
+2026-11-09 09:37:28,735 INFO run E5/mlp/all/standard/reg_wd_only/n100000/seed2 | hash 45f5f4711130 | git 82bd1abde8fd5abfa8eb40b2bc5fd795ca388b4b dirty=False
+2026-11-09 09:38:10,409 INFO xong: clean_val AUC 0.77866 | clean_test AUC 0.78005 | fit 37.0s

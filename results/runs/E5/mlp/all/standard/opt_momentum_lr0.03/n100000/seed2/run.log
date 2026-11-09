@@ -1,0 +1,2 @@
+2026-11-09 07:54:05,238 INFO run E5/mlp/all/standard/opt_momentum_lr0.03/n100000/seed2 | hash e0b15cdf148c | git 82bd1abde8fd5abfa8eb40b2bc5fd795ca388b4b dirty=False
+2026-11-09 07:58:14,819 INFO xong: clean_val AUC 0.81348 | clean_test AUC 0.81371 | fit 245.1s

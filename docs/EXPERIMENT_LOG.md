@@ -439,3 +439,13 @@ python -I scripts/check_complete.py --experiment EX --expected-commit $C --confi
 # E3: copied 147, rejected 0, conflicts 0 -> 147/147 hop le
 # E4: copied 78 -> 78/78; E7: copied 54 -> 54/54; E8: copied 42 -> 42/42
 ```
+
+### 09/11 — Gộp và nghiệm thu E5, E6
+
+Vòng chạy lại xong: E5 09:53 (exit 0), E6 11:15 (exit 0); 0 Traceback. Tổng E3–E8: 390/390 run hoàn tất @ `82bd1ab`.
+
+```bash
+python -I scripts/merge_results.py ../BTL_Chu_de_7_RUN/results --experiment E5 --expected-commit $C   # copied 51, rejected 0
+python -I scripts/check_complete.py --experiment E5 --expected-commit $C --config-commit $C           # 51/51 hop le
+# E6: copied 18 -> 18/18 hop le
+```

@@ -1,0 +1,2 @@
+2026-11-09 08:57:27,329 INFO run E5/mlp/all/standard/opt_adam_lr0.0003/n100000/seed2 | hash 7277f116849e | git 82bd1abde8fd5abfa8eb40b2bc5fd795ca388b4b dirty=False
+2026-11-09 09:02:28,482 INFO xong: clean_val AUC 0.81962 | clean_test AUC 0.81991 | fit 296.4s

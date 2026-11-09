@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "run_id": "E5/mlp/all/standard/opt_momentum_lr0.01/n100000/seed0",
+  "config_hash": "0c5cf7369dba49e7409cbec635cd69372ab5f35dc9fc721631ff2a81f76ff9ec",
+  "files": {
+    "artifacts.json": "b79b6861f6641771c34b3c81830b56c3e29afa6c91df489a23c061d21c8546b3",
+    "config.json": "e8fafbdee14fdd24f3ca6c2660753c814dbbeba3192dc179ef59fa24ca91797b",
+    "metrics.json": "9787a514a3d977819c77a068f91733866ce210c5e3f9475442865349cd2f2661",
+    "model.pt": "27ccc838535df4ce7b35640a16f67fba43bf396e9c4431c293ad80635a36500f",
+    "preds.npz": "5584437f2f6312e87bee0ae1c6e2e3ab4c197b594525b0c296d00f88479f46e4",
+    "preprocessor.joblib": "7e61c8b3fcbde2f27ac3191bf9ec6fca6bb714b36b2a34f09c102afe0e293ecd",
+    "rng_state.json": "9ccb522236885bb70fd1250032071a6bd6d9637ac42cf70aca599a2da2002371",
+    "run.log": "c2727bce95e8c003413f6c66843e1e8ae9e2510ed4397e83b0b3e4fc1f7fddc3",
+    "train_log.csv": "6c6e2ec2a0811884cb3fb8a387c16d55a72a053f3b589e2266f433e183bc094d"
+  }
+}

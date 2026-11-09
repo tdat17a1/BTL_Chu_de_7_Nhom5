@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "run_id": "E6/resnet_mlp/all/standard/depth_4_residual_on/n100000/seed0",
+  "config_hash": "79c00e69d17a8ed52dae78369fbc9deca1d54accad8aa1295fa0b5ae033a900d",
+  "files": {
+    "artifacts.json": "158af86ea6afc8f7fb22300d7e106819409a8a53050f22e927e8652aba4bd6f3",
+    "config.json": "84bbffe98551042c02b3c7df755814eb4eeff7f9a1f44214b9e1ca06218cd4a4",
+    "grad_norms.csv": "93b5c1bf16cbf810c1bf869bc7f96426d850c5b7226d93fb301cc493ec60dd6f",
+    "metrics.json": "023f3ef700072941d4423396987aa020290cfcea374bc5084e43b46278ad562d",
+    "model.pt": "4f4f53bcf3e9f5ae0819c18b3a1bc375e2c96eef725896b354d0fe8588a16ebb",
+    "preds.npz": "baabee045c0aa4ed9c2b9cedc6b43d746f687c169f4656df7aa90b418b4a4ae6",
+    "preprocessor.joblib": "7e61c8b3fcbde2f27ac3191bf9ec6fca6bb714b36b2a34f09c102afe0e293ecd",
+    "rng_state.json": "9ccb522236885bb70fd1250032071a6bd6d9637ac42cf70aca599a2da2002371",
+    "run.log": "9661b955fd17a518269b6677d7674ab6a889fb6e4d6ff8e31f0123ddce062867",
+    "train_log.csv": "55000e7b131acf599062dd21d3641ac8eebf230a1147b28ba354e4cabcce98d7"
+  }
+}

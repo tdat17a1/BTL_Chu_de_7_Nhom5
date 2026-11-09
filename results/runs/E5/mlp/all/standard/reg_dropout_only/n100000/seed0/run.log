@@ -1,0 +1,2 @@
+2026-11-09 09:23:18,463 INFO run E5/mlp/all/standard/reg_dropout_only/n100000/seed0 | hash 32035d330249 | git 82bd1abde8fd5abfa8eb40b2bc5fd795ca388b4b dirty=False
+2026-11-09 09:27:36,520 INFO xong: clean_val AUC 0.82406 | clean_test AUC 0.82423 | fit 253.7s

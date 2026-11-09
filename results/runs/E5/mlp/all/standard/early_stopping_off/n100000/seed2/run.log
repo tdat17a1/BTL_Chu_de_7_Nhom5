@@ -1,0 +1,2 @@
+2026-11-09 09:48:23,325 INFO run E5/mlp/all/standard/early_stopping_off/n100000/seed2 | hash e8e27a8058fd | git 82bd1abde8fd5abfa8eb40b2bc5fd795ca388b4b dirty=False
+2026-11-09 09:53:22,584 INFO xong: clean_val AUC 0.82292 | clean_test AUC 0.82311 | fit 294.8s

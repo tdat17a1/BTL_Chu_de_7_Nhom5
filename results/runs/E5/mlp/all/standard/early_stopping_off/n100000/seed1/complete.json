@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "run_id": "E5/mlp/all/standard/early_stopping_off/n100000/seed1",
+  "config_hash": "8761b794d5c6567b42869de13ea2534d24c086f35cef4d766d6c9bc8159244f8",
+  "files": {
+    "artifacts.json": "72a5fd338da3717dbfed4ce5a8cd5a4370980065d397025845826e18daee1bb2",
+    "config.json": "a6a98addca22a72a434ba603331519b0b431d5b609bb1e58fa611ae8a42b2752",
+    "metrics.json": "9313c6833be0b6711b0a5c24851a5f800f9a44c581c61f922a157f23f8696341",
+    "model.pt": "69ed04dbe4f889a6d2302f088f076a36bbd4b6db620ac27ddc4eed99126ff3a9",
+    "preds.npz": "5f42cebe28262e5ed757097a4dbdde669cfccc543566b588f73ffe0aaed78b86",
+    "preprocessor.joblib": "90a8feefc745b9cdb6924a7ce39c2123a49f11d5dad4efa04530a28217703637",
+    "rng_state.json": "c46fbf6ebd8eaa1ecea2af6f7500f7c4f0ea6320fd05884b4bd8e2f915f5f067",
+    "run.log": "4e0c2ee3728c53bce7526d971a6a72fe1c0210b8c1158296c9c4554b661a78d1",
+    "train_log.csv": "82038c468a574ee906cc41d1766d294088aad4dc41d903c265230d7c2563ca3b"
+  }
+}

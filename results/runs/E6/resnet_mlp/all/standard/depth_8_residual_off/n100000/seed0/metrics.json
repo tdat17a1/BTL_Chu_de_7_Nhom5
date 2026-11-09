@@ -1,0 +1,144 @@
+{
+  "schema_version": 1,
+  "run_id": "E6/resnet_mlp/all/standard/depth_8_residual_off/n100000/seed0",
+  "config_hash": "c9d60cf64e791ca843ba368cad2d42495c15f9d63bbf48f97d18e947796965ae",
+  "host": "local_m2",
+  "finished_utc": "2026-11-09T03:57:43.626549+00:00",
+  "eval_sets": {
+    "clean_val": {
+      "rows": 477163,
+      "label_counts": {
+        "0": 212052,
+        "1": 265111
+      },
+      "signal_ratio": 0.5555984013848517,
+      "index_digest": "794f4b164fc3aed0ebe3bc496dd5dedce413b1e6989ae6b8dbfcdbb7a02d2d17",
+      "mask_sha256": "9451710cbdb6e1bf74c1ec14f4d004dbe184cd39a75f5701fd925c6f0ae5fb8c",
+      "metrics": {
+        "roc_auc": 0.822099306942011,
+        "log_loss": 0.5110238180602489,
+        "brier": 0.17061539024315608,
+        "ece": 0.011599383138207726,
+        "accuracy_at_threshold": 0.7433790968704614,
+        "accuracy_at_0.5": 0.7433120338333022
+      }
+    },
+    "val_original": {
+      "rows": 500000,
+      "label_counts": {
+        "0": 234889,
+        "1": 265111
+      },
+      "signal_ratio": 0.530222,
+      "index_digest": "dbc6977f6bce94533f0e0a35915dee90af3337e82b87d796abee4ecef48ba7b2",
+      "mask_sha256": null,
+      "metrics": {
+        "roc_auc": 0.8220333790835104,
+        "log_loss": 0.5148650816761587,
+        "brier": 0.17214759466016466,
+        "ece": 0.01984733644302789,
+        "accuracy_at_threshold": 0.74047,
+        "accuracy_at_0.5": 0.74023
+      }
+    },
+    "clean_test": {
+      "rows": 476089,
+      "label_counts": {
+        "0": 211582,
+        "1": 264507
+      },
+      "signal_ratio": 0.5555830947574928,
+      "index_digest": "2e88d37b70fce4f7c0da370aca20ea397dc1becb213de940aefa32cb0c65e828",
+      "mask_sha256": "57d0435bc8a2aa7ade8f38b4cb83f212f8a2c3c927a61a9d961fe274e6d761eb",
+      "metrics": {
+        "roc_auc": 0.8222652797797687,
+        "log_loss": 0.5109397757911657,
+        "brier": 0.17057066336855262,
+        "ece": 0.01187878849220289,
+        "accuracy_at_threshold": 0.7429136148913333,
+        "accuracy_at_0.5": 0.7428863090724633
+      }
+    },
+    "test_original": {
+      "rows": 500000,
+      "label_counts": {
+        "0": 235493,
+        "1": 264507
+      },
+      "signal_ratio": 0.529014,
+      "index_digest": "7a703d10eedc8b8d10a84c7dd40ef7f1a058acfbe4bc5dae10a6d2400f85e598",
+      "mask_sha256": null,
+      "metrics": {
+        "roc_auc": 0.8221563989024622,
+        "log_loss": 0.5150121151380678,
+        "brier": 0.1722052616646868,
+        "ece": 0.02094153788058807,
+        "accuracy_at_threshold": 0.73987,
+        "accuracy_at_0.5": 0.73968
+      }
+    }
+  },
+  "selection": {
+    "selection_set": "clean_val",
+    "early_stopping_metric": "clean_val roc_auc",
+    "checkpoint_rule": "best_clean_val_auc",
+    "best_epoch_or_iteration": 123,
+    "threshold": {
+      "value": 0.503505289554596,
+      "source": "clean_val",
+      "objective": "max accuracy",
+      "clean_val_accuracy": 0.7433790968704614
+    }
+  },
+  "train_auc_subset": {
+    "rows": 100000,
+    "roc_auc": 0.8630505411256251
+  },
+  "generalization_gap": 0.040951234183614016,
+  "cost": {
+    "fit_seconds": [
+      549.7584459576756
+    ],
+    "fit_seconds_median": 549.7584459576756,
+    "load_seconds": 1.832754250150174,
+    "preprocess_seconds": 0.06021925015375018,
+    "predict_seconds_per_100k": 0.26472433330491185,
+    "predict_seconds_per_100k_iqr": 0.0042146663181483746,
+    "peak_rss_gb": 1.83697408,
+    "peak_mps_driver_gb": 1.31252224,
+    "peak_cuda_max_allocated_gb": null,
+    "benchmark_protocol": null
+  },
+  "model_info": {
+    "best_epoch": 123,
+    "epochs_run": 143,
+    "early_stopping_enabled": true,
+    "checkpoint_rule": "best_clean_val_auc",
+    "max_epochs": 200,
+    "patience": 20,
+    "batch_size": 1024,
+    "n_params": 1064961,
+    "determinism": {
+      "torch_seed": 0,
+      "device": "mps",
+      "num_threads": 8,
+      "use_deterministic_algorithms": true,
+      "warn_only": true
+    },
+    "effective_hp": {
+      "depth": 8,
+      "width": 256,
+      "hidden_factor": 1,
+      "dropout1": 0.36008523236607465,
+      "dropout2": 0.046163176382541034,
+      "lr": 0.0029062174138628615,
+      "weight_decay": 0.0008138647868274014
+    },
+    "optimizer": "AdamW",
+    "scheduler": "warmup_cosine"
+  },
+  "runtime": {
+    "host": "local_m2",
+    "fingerprint_digest": "bc71b11d4eb50af49ced1f6ac10140b6f6173d00b57434202757786b96e94419"
+  }
+}

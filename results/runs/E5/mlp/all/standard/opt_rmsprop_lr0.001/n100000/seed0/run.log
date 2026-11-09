@@ -1,0 +1,2 @@
+2026-11-09 08:24:46,377 INFO run E5/mlp/all/standard/opt_rmsprop_lr0.001/n100000/seed0 | hash 3915cc246061 | git 82bd1abde8fd5abfa8eb40b2bc5fd795ca388b4b dirty=False
+2026-11-09 08:28:33,348 INFO xong: clean_val AUC 0.82477 | clean_test AUC 0.82501 | fit 222.5s
