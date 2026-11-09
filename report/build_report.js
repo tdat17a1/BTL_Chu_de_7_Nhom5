@@ -151,9 +151,11 @@ add(H1("Tóm tắt"),
     + "đánh giá dùng tập test đã loại các dòng trùng với tập huấn luyện."]),
   ...(hyp ? [P(`Kết quả: ở n nhỏ LightGBM tốt hơn rõ rệt (MLP kém ${num(-h1Abs("1000"), 3)} AUC ở n = 1.000), nhưng khoảng cách thu `
     + `hẹp khoảng ${num(hyp.H2.mean, 3)} AUC mỗi khi n tăng 10 lần và hai đường giao nhau tại n* ≈ ${int(Math.round(hyp.H2.n_star.n_star / 1000) * 1000)}; `
-    + "ở 1–3 triệu mẫu, MLP và ResNet-MLP vượt LightGBM khoảng 0,015 AUC với thời gian huấn luyện dài hơn 4–10 lần. Về "
-    + "feature engineering, lợi ích của 7 đặc trưng high-level giảm theo n và giảm nhanh hơn với MLP; encoder MLP học "
-    + "được một phần thông tin high-level (rõ nhất với m_bb); MLP nhạy với tiền xử lý hơn LightGBM ở n nhỏ. Như vậy "
+    + "ở 1–3 triệu mẫu, MLP và ResNet-MLP vượt LightGBM khoảng 0,015 AUC, với thời gian huấn luyện dài hơn (MLP 4,6–10,4 lần, "
+    + "ResNet-MLP 1,8–4,1 lần). Về feature engineering, lợi ích của 7 đặc trưng high-level giảm theo n và giảm nhanh hơn với "
+    + "MLP; linear probe theo protocol đã khóa không xác nhận MLP tự học được các đặc trưng high-level (một đối chứng bị lỗi "
+    + "số học ở một seed; phân tích độ nhạy hậu nghiệm gợi ý thông tin về m_bb được giữ lại); MLP nhạy với tiền xử lý hơn "
+    + "LightGBM ở n nhỏ. Như vậy "
     + "câu trả lời phụ thuộc quy mô: tree-based phù hợp hơn khi dữ liệu ít hoặc ngân sách tính toán hạn chế, DL phù hợp "
     + "hơn khi có hàng trăm nghìn mẫu trở lên và ít phụ thuộc vào đặc trưng thiết kế thủ công hơn.")] : [PENDING("kết quả chính")]));
 
@@ -336,6 +338,7 @@ add(H1("4. Giao thức thực nghiệm"),
 // 5-8. Ket qua (so lieu chen tu results/analysis[_partial]; dien giai viet theo so lieu da kiem)
 const h = (k) => (hyp && hyp[k] && !hyp[k].status ? hyp[k] : null);
 const e3 = A("e3_summary.csv"), e4 = A("e4_summary.csv"), e7 = A("e7_summary.csv"), e8 = A("e8_summary.csv");
+const e7c = A("e7_contrasts.csv");
 const ci = (lo, hi, d = 4) => `[${num(lo, d)}; ${num(hi, d)}]`;
 const pmHalf = (r, d = 4) => (r.ci_lo ? `${num(r.mean, d)} ± ${num((+r.ci_hi - +r.ci_lo) / 2, d)}` : num(r.mean, d));
 const draftNote = () => (DRAFT ? [P([run("BẢN NHÁP: số liệu mục này lấy từ results/analysis_partial (E3, E4, E7, E8 đã "
@@ -405,46 +408,50 @@ function q1() {
     cost, caption("Bảng 10. Thời gian fit (giây, median theo seed) trên M2 với HP đã tune. Nguồn: e3_summary.csv"),
     P(`Ưu thế chất lượng của DL ở n lớn đi kèm chi phí cao hơn nhiều: ở n = 1M, MLP mất khoảng ${num(cell("mlp", 1000000).fit_seconds_median, 0)} `
       + `giây so với ${num(cell("lightgbm", 1000000).fit_seconds_median, 0)} giây của LightGBM (khoảng `
-      + `${num(+cell("mlp", 1000000).fit_seconds_median / +cell("lightgbm", 1000000).fit_seconds_median, 0)} lần). Thời gian `
+      + `${num(+cell("mlp", 1000000).fit_seconds_median / +cell("lightgbm", 1000000).fit_seconds_median, 1)} lần); ResNet-MLP gấp `
+      + `${num(+cell("resnet_mlp", 1000000).fit_seconds_median / +cell("lightgbm", 1000000).fit_seconds_median, 1)} lần ở 1M và `
+      + `${num(+cell("resnet_mlp", 3000000).fit_seconds_median / +cell("lightgbm", 3000000).fit_seconds_median, 1)} lần ở 3M. Thời gian `
       + "của DL ở 3M thấp hơn ở 1M vì giới hạn epoch giảm từ 100 xuống 30. Random Forest chỉ chạy đến 1M vì bộ nhớ. "
       + "Số đo thời gian lấy trên một máy có ứng dụng khác chạy song song, nên chỉ dùng để so sánh tương đối."));
   return out;
 }
 
 function probeSection() {
-  const pr = json(R("results/probe/e9_probe.json"));
-  const old = json(R("results/probe/as_specified/e9_probe.json"));
+  const pr = json(R("results/probe/e9_probe.json"));                                   // protocol khoa
+  const sn = json(R("results/probe/sensitivity_min_active_0.001/e9_probe.json"));       // do nhay hau nghiem
   if (!pr) return [PENDING("E9")];
   const C = ["trained_encoder", "random_init_encoder", "raw_input"];
   const name = { trained_encoder: "Encoder đã huấn luyện", random_init_encoder: "Encoder chưa huấn luyện",
     raw_input: "21 đặc trưng low-level" };
-  const mean = (c, j) => [0, 1, 2].map((s) => pr.per_seed[s].controls[c][j === undefined ? "mean_r2_test" : "r2_test"])
-    .map((v) => (j === undefined ? v : v[j])).reduce((a, b) => a + b, 0) / 3;
-  const h4 = pr.h4;
-  return [
+  const seedMean = (r, c, s) => r.per_seed[s].controls[c].mean_r2_test;
+  const mean = (r, c, j) => [0, 1, 2].map((s) => (j === undefined ? seedMean(r, c, s) : r.per_seed[s].controls[c].r2_test[j]))
+    .reduce((x, y) => x + y, 0) / 3;
+  const hd = (h, c) => `${num(h[c].mean, 3)} ${ci(h[c].ci95[0], h[c].ci95[1], 3)}`;
+  const out = [
     P("Encoder là MLP của E4 huấn luyện chỉ trên 21 đặc trưng low-level (n = 1M, seed 0–2), đóng băng; biểu diễn là đầu ra "
-      + "sau ReLU của lớp ẩn cuối. Ridge (α chọn trên probe_val) dự đoán từng đặc trưng high-level trên 250.000 dòng không "
-      + "dùng để huấn luyện encoder (100k train, 50k val, 100k test)."),
-    table(["Biểu diễn", ...pr.targets, "Trung bình"], C.map((c) => [name[c],
-      ...pr.targets.map((_, j) => num(mean(c, j), 3)), num(mean(c), 3)]),
-    [2271, 850, 850, 850, 850, 850, 850, 850, 850], { size: 19 }),
-    caption("Bảng 13. R² trên probe_test (trung bình seed 0–2). Nguồn: results/probe/e9_probe.json"),
-    P([`Encoder đã huấn luyện giải thích trung bình ${num(mean("trained_encoder"), 3)} phương sai của các đặc trưng high-level, cao `
-      + `hơn đầu vào thô (${num(mean("raw_input"), 3)}; hiệu ${num(h4.raw_input.mean, 3)}, CI ${ci(h4.raw_input.ci95[0], h4.raw_input.ci95[1], 3)}) `
-      + `và hơn encoder chưa huấn luyện (${num(mean("random_init_encoder"), 3)}; hiệu ${num(h4.random_init_encoder.mean, 3)}, CI `
-      + `${ci(h4.random_init_encoder.ci95[0], h4.random_init_encoder.ci95[1], 3)}), nên H4 được `
-      + `${h4.confirmed_exploratory ? "xác nhận (thăm dò)" : "không xác nhận"}. Tuy nhiên mức hơn encoder ngẫu nhiên nhỏ, và không `
-      + `đều: với m_bb, encoder đã huấn luyện đạt ${num(mean("trained_encoder", 4), 2)} so với ${num(mean("random_init_encoder", 4), 2)}, `
-      + `còn với m_jj và m_lv lại thấp hơn encoder ngẫu nhiên (${num(mean("trained_encoder", 0), 2)} so với `
-      + `${num(mean("random_init_encoder", 0), 2)}; ${num(mean("trained_encoder", 2), 2)} so với ${num(mean("random_init_encoder", 2), 2)}). `
-      + "Đối chiếu với E8 (m_bb quan trọng nhất, m_lv ít nhất), mạng không tái tạo mọi đặc trưng high-level mà giữ lại "
-      + "thông tin có ích cho phân loại. R² dưới 0,62 cho thấy thông tin này được biểu diễn phi tuyến, không phải tuyến tính "
-      + "như một đặc trưng tường minh."]),
-    P(`Ghi chú phương pháp: lần chạy đầu đúng protocol cho encoder chưa huấn luyện seed 1 R² trung bình `
-      + `${old ? num(old.per_seed[1].controls.random_init_encoder.mean_r2_test, 2) : "—"} do các đơn vị ReLU gần như không kích hoạt bị `
-      + "chuẩn hóa phóng đại ở val/test. Chúng tôi bỏ các cột khác 0 ở dưới 0,1% dòng probe_train, như nhau cho cả ba biểu "
-      + "diễn; kết quả gốc lưu ở results/probe/as_specified/ (mục Hạn chế)."),
+      + "sau ReLU của lớp ẩn cuối (1024 chiều). Ridge (α chọn trên probe_val) dự đoán từng đặc trưng high-level trên 250.000 "
+      + "dòng không dùng để huấn luyện encoder (100k train, 50k val, 100k test)."),
+    table(["Biểu diễn", "Seed 0", "Seed 1", "Seed 2", ...(sn ? ["Độ nhạy*: TB 3 seed"] : [])], C.map((c) => [name[c],
+      ...[0, 1, 2].map((s) => num(seedMean(pr, c, s), 3)), ...(sn ? [num(mean(sn, c), 3)] : [])]),
+    [2771, 1450, 1450, 1450, 1950]),
+    caption("Bảng 13. R² trung bình 7 đặc trưng high-level trên probe_test. Ba cột seed: protocol đã khóa (quyết định H4). "
+      + "*Phân tích độ nhạy hậu nghiệm: bỏ cột khác 0 ở dưới 0,1% dòng probe_train. Nguồn: results/probe/"),
+    P([`Theo protocol đã khóa, H4 ${pr.h4.confirmed_exploratory ? "được xác nhận (thăm dò)" : "không được xác nhận"}. So với đầu vào thô, `
+      + `encoder đã huấn luyện cao hơn rõ (hiệu ${hd(pr.h4, "raw_input")}), nhưng so với encoder chưa huấn luyện, CI rất rộng `
+      + `(${hd(pr.h4, "random_init_encoder")}) vì ở seed 1 encoder ngẫu nhiên cho R² = ${num(seedMean(pr, "random_init_encoder", 1), 2)}, `
+      + "âm cả trên probe_val với mọi α. Chẩn đoán sau đó cho thấy đây là hiện tượng số học: khoảng 120 trên 1024 đơn vị ReLU "
+      + "của encoder ngẫu nhiên chỉ khác 0 ở dưới 0,1% dòng probe_train (độ lệch chuẩn cỡ 10⁻⁷), nên phép chuẩn hóa theo "
+      + "probe_train phóng các giá trị của chúng ở val/test lên cỡ 10⁷."]),
   ];
+  if (sn) out.push(P([`Phân tích độ nhạy hậu nghiệm (quy tắc lọc đặt ra sau khi đã thấy kết quả trên, chỉ dựa trên probe_train và `
+    + `áp dụng như nhau cho cả ba biểu diễn; không dùng để quyết định H4) cho hiệu so với encoder ngẫu nhiên ${hd(sn.h4, "random_init_encoder")} `
+    + `và so với đầu vào thô ${hd(sn.h4, "raw_input")}. Theo từng đặc trưng (trung bình 3 seed, bản độ nhạy), lợi thế của encoder đã `
+    + `huấn luyện tập trung ở m_bb (${num(mean(sn, "trained_encoder", 4), 2)} so với ${num(mean(sn, "random_init_encoder", 4), 2)}), còn với `
+    + `m_jj và m_lv lại thấp hơn encoder ngẫu nhiên (${num(mean(sn, "trained_encoder", 0), 2)} so với ${num(mean(sn, "random_init_encoder", 0), 2)}; `
+    + `${num(mean(sn, "trained_encoder", 2), 2)} so với ${num(mean(sn, "random_init_encoder", 2), 2)}). Vì là phân tích hậu nghiệm, các quan sát `
+    + "này chỉ gợi ý rằng biểu diễn học được giữ lại thông tin có ích cho phân loại (m_bb quan trọng nhất ở E8) hơn là tái tạo "
+    + "mọi đặc trưng high-level; chúng không thay thế kết luận theo protocol ở trên."]));
+  return out;
 }
 
 function q2() {
@@ -469,8 +476,9 @@ function q2() {
       + "Ngược lại, khi bỏ 21 đặc trưng low-level (F_high) ở 1M, MLP mất nhiều hơn LightGBM: MLP khai thác low-level tốt hơn. Logistic "
       + "Regression mất gần như hằng số (khoảng 0,088) vì không học được tương tác phi tuyến từ low-level."]),
     P(`Chiều ngược lại cũng đáng chú ý: ở n = 10k, MLP chỉ dùng 7 đặc trưng high-level đạt AUC cao hơn dùng cả 28 đặc trưng `
-      + `(F_all − F_high = ${num(pr("mlp", "high", 10000).mean, 4)}), tức khi dữ liệu ít, 21 đặc trưng low-level chủ yếu là nhiễu đối `
-      + "với MLP. Kiểm tra độ nhạy E4s (tune lại siêu tham số trên F_low ở 1M) chọn đúng cấu hình đã chọn trên F_all cho cả "
+      + `(F_all − F_high = ${num(pr("mlp", "high", 10000).mean, 4)}): ở n = 10k và dưới cấu hình, ngân sách hiện tại, thêm 21 đặc `
+      + "trưng low-level làm AUC của MLP giảm. Điều này có thể phản ánh hiệu quả mẫu hoặc độ khó tối ưu khi đầu vào nhiều chiều "
+      + "hơn; thí nghiệm không đủ để kết luận các đặc trưng low-level là nhiễu. Kiểm tra độ nhạy E4s (tune lại siêu tham số trên F_low ở 1M) chọn đúng cấu hình đã chọn trên F_all cho cả "
       + "LightGBM và MLP, nên kết quả E4s trùng E4: kết luận H3 không do siêu tham số được tune trên F_all."));
   } else out.push(PENDING("H3 (E3 + E4)"));
   out.push(H2("6.2. DL có tự học được đặc trưng high-level không (H4)"), ...probeSection());
@@ -485,10 +493,17 @@ function q2() {
     P([`Biên độ AUC qua 3 pipeline của MLP lớn hơn của LightGBM ở cả hai mức n: hiệu trung bình `
       + `${num(h5.per_n["10000"].D_mean, 4)} ${ci(h5.per_n["10000"].ci95[0], h5.per_n["10000"].ci95[1])} ở 10k và `
       + `${num(h5.per_n["100000"].D_mean, 4)} ${ci(h5.per_n["100000"].ci95[0], h5.per_n["100000"].ci95[1])} ở 100k, nên H5 được `
-      + `${h5.confirmed_exploratory ? "xác nhận (thăm dò)" : "không xác nhận"}. LightGBM gần như không đổi theo pipeline (biên độ `
-      + "cỡ 10⁻⁴, đúng với việc cây chỉ dùng thứ tự giá trị); MLP ở 10k cần chuẩn hóa hoặc quantile transform, nhưng ở "
-      + "100k độ nhạy giảm còn khoảng 0,002. Theo quy tắc đã khóa, chúng tôi không kết luận LightGBM \"không nhạy\" vì không "
-      + "có biên tương đương định trước."]));
+      + `${h5.confirmed_exploratory ? "xác nhận (thăm dò)" : "không xác nhận"}. Bảng 12b cho các contrast có hướng: với MLP ở 10k, `
+      + "chuẩn hóa và quantile transform đều tốt hơn không biến đổi; ở 100k chỉ StandardScaler còn hơn rõ, quantile thấp hơn "
+      + "StandardScaler. Với LightGBM, các contrast quan sát được rất nhỏ và CI đều chứa 0; vì không có biên tương đương khóa "
+      + "trước, điều này không cho phép kết luận LightGBM không nhạy với tiền xử lý."]),
+    ...(e7c ? [table(["Mô hình", "n", "standard − none", "quantile − none", "quantile − standard"],
+      ["logreg", "lightgbm", "mlp"].flatMap((m) => [10000, 100000].map((n) => [MODEL[m], fmtN(n),
+        ...["standard - none", "quantile - none", "quantile - standard"].map((k) => {
+          const r = e7c.find((x) => x.model === m && +x.n === n && x.contrast === k);
+          return `${num(r.mean, 4)} ${ci(r.ci_lo, r.ci_hi)}`;
+        })])), [1600, 700, 2257, 2257, 2257], { size: 18 }),
+    caption("Bảng 12b. Contrast có hướng giữa các pipeline, ghép cặp theo seed 0–2, kèm t-CI 95%. Nguồn: e7_contrasts.csv")] : []));
   } else out.push(PENDING("H5 (E7)"));
   out.push(H2("6.4. Đóng góp của từng đặc trưng high-level (E8)"),
     ...figure(FIG("fig_e8_loo.png"), "Hình 5. AUC mất đi khi bỏ từng đặc trưng high-level (n = 100k)", "E8"));
@@ -554,10 +569,10 @@ function ablation() {
   caption("Bảng 15. ResNet-MLP width 256, n = 100k, seed 0–2: chỉ bật/tắt skip connection. Nguồn: e6_paired.csv"),
   P(`Không có skip connection, AUC giảm dần khi tăng độ sâu (${e6.map((r) => num(r.off_mean, 4)).join(" → ")}), còn có skip `
     + `connection thì AUC giữ ổn định quanh ${num(e6[1].on_mean, 3)}. Lợi ích của residual chưa có ý nghĩa ở độ sâu 2 nhưng có ý nghĩa ở `
-    + "độ sâu 4 và 8 (khoảng 0,004 AUC). Chuẩn gradient từng lớp ở epoch đầu (grad_norms.csv) không cho thấy gradient bị "
-    + "triệt tiêu ở các lớp đầu khi tắt residual (tỉ lệ chuẩn gradient lớp đầu / lớp cuối ở độ sâu 8 khoảng 0,44 khi tắt so "
-    + "với 0,37 khi bật), có lẽ nhờ BatchNorm trong mỗi khối. Vì vậy ở độ sâu ≤ 8, lợi ích của residual ở đây đến từ tối "
-    + "ưu dễ hơn chứ chưa phải từ việc tránh vanishing gradient."));
+    + "độ sâu 4 và 8 (khoảng 0,004 AUC). Ảnh chụp chuẩn gradient ở epoch đầu (grad_norms.csv) không cho thấy dấu hiệu gradient "
+    + "bị triệt tiêu ở lớp đầu khi tắt residual (tỉ lệ chuẩn gradient lớp đầu / lớp cuối ở độ sâu 8 khoảng 0,44 khi tắt so với "
+    + "0,37 khi bật), có thể nhờ BatchNorm trong mỗi khối. Một phép đo ở một epoch và hai lớp biên chưa đủ để xác định cơ chế "
+    + "của lợi ích residual ở đây."));
   return out;
 }
 
@@ -591,8 +606,9 @@ function errorAnalysis() {
     caption("Bảng 17. Bảng bất đồng 2×2 tại ngưỡng của từng mô hình. Nguồn: cells.csv"),
     P(`Hai mô hình đồng ý ở ${num(100 * (+cells[0].rows + +cells[3].rows) / sm.clean_test_rows, 1)}% số dòng. Trong phần bất đồng, `
       + `${nm.dl} đúng riêng ${int(cells[2].rows)} dòng so với ${int(cells[1].rows)} của LightGBM. Nhóm cả hai cùng sai `
-      + `(${num(100 * +cells[3].rows / sm.clean_test_rows, 1)}%) có tỉ lệ tín hiệu ${num(cells[3].signal_ratio, 2)}, thấp hơn tập chung, và m_bb `
-      + "gần như không khác các nhóm khác: đây là vùng mà tín hiệu và nền chồng lấn, không mô hình nào tách được."),
+      + `(${num(100 * +cells[3].rows / sm.clean_test_rows, 1)}%) có tỉ lệ tín hiệu ${num(cells[3].signal_ratio, 2)}, thấp hơn tập chung, và median `
+      + "m_bb gần các nhóm khác; điều này gợi ý một vùng khó cho cả hai mô hình được chọn, nhưng với một seed và một cặp mô "
+      + "hình, không đủ để kết luận vùng này không thể tách được."),
     table(["Số jet có b-tag", "Số dòng", "Tỉ lệ tín hiệu", "AUC LightGBM", `AUC ${nm.dl}`], btag.map((r) => [
       String(Math.round(+r.lo + 0.5)), int(r.rows), num(r.signal_ratio, 3), num(r.auc_tree, 4), num(r.auc_dl, 4)]),
     [2000, 1700, 1700, 1835, 1836]),
@@ -605,8 +621,8 @@ function errorAnalysis() {
       + "từ tổ hợp nhiều đặc trưng low-level."),
     P(`Các lỗi tự tin cao nhất (1% lỗi xa ngưỡng nhất, ${ce.map((r) => `${r.rows} dòng với ${r.model === "tree" ? "LightGBM" : nm.dl}`).join(", ")}) `
       + `gần như toàn là nền bị dự đoán là tín hiệu (tỉ lệ tín hiệu thật ${ce.map((r) => num(r.true_signal_ratio, 3)).join(" và ")}): `
-      + "các sự kiện nền có động học giống hệt tín hiệu. Đây là giới hạn của thông tin trong đặc trưng, không phải lỗi riêng "
-      + "của một mô hình."),
+      + "cả hai mô hình gán xác suất tín hiệu rất cao cho một số sự kiện nền. Phân tích hiện tại chỉ mô tả các lỗi này cho hai "
+      + "mô hình được chọn; chưa có phép đo (ví dụ nhiều seed, mô hình khác) để xác định chúng bất khả phân tách."),
   ];
 }
 
@@ -618,19 +634,18 @@ add(H1("9. Thảo luận"),
   P([B("Q1. "), "Tree-based ML và DL khác nhau chủ yếu ở hiệu quả mẫu và khả năng mở rộng. LightGBM học nhanh từ ít dữ liệu "
     + "nhưng tăng chậm theo n; MLP và ResNet-MLP cần nhiều dữ liệu hơn hẳn (ở 1k ngang Logistic Regression) nhưng tiếp tục "
     + "cải thiện đều theo log n. Điểm giao nhau nằm trong khoảng vài chục nghìn mẫu (khoảng 30k với ResNet-MLP, 47k với "
-    + "MLP). Ở n lớn, ưu thế của DL ổn định ở mức khoảng 0,015 AUC nhưng phải trả giá bằng thời gian huấn luyện dài hơn 4–10 "
-    + "lần trên cùng phần cứng, và ở 3M cả hai họ mô hình đều chạm giới hạn ngân sách huấn luyện nên không thể ngoại suy xa hơn."]),
+    + "MLP). Ở n lớn, ưu thế của DL ổn định ở mức khoảng 0,015 AUC nhưng phải trả giá bằng thời gian huấn luyện dài hơn (MLP "
+    + "4,6–10,4 lần, ResNet-MLP 1,8–4,1 lần ở 1M–3M) trên cùng phần cứng, và ở 3M cả hai họ mô hình đều chạm giới hạn ngân sách huấn luyện nên không thể ngoại suy xa hơn."]),
   P([B("Q2. "), "DL phụ thuộc vào feature engineering theo miền ít hơn tree-based, và mức phụ thuộc giảm theo n: ở 1M, bỏ 7 "
     + "đặc trưng high-level làm MLP mất khoảng 0,033 AUC so với 0,070 của LightGBM, và MLP chỉ dùng low-level (0,823) đạt AUC "
-    + "gần bằng LightGBM dùng đủ 28 đặc trưng (0,840) chứ chưa vượt. Linear probe cho thấy biểu diễn học được chứa nhiều thông "
-    + "tin về m_bb hơn đầu vào thô và encoder ngẫu nhiên, nhưng không tái tạo đầy đủ mọi đặc trưng high-level; vì vậy ở "
-    + "n ≤ 1M, đặc trưng thiết kế thủ công vẫn còn giá trị cho cả DL. Ngược lại, với FE chung (tiền xử lý), DL lại phụ thuộc "
-    + "nhiều hơn: ở 10k, chọn pipeline sai làm MLP mất khoảng 0,027 AUC trong khi LightGBM gần như không đổi; độ nhạy này "
-    + "giảm mạnh ở 100k."]),
+    + "gần bằng LightGBM dùng đủ 28 đặc trưng (0,840) chứ chưa vượt. Linear probe theo protocol đã khóa không xác nhận MLP tự "
+    + "học được thông tin high-level (H4); phân tích độ nhạy hậu nghiệm chỉ gợi ý thông tin về m_bb được giữ lại. Vì vậy ở "
+    + "n ≤ 1M, đặc trưng thiết kế thủ công vẫn còn giá trị cho cả DL. Với FE chung (tiền xử lý), DL lại nhạy hơn: ở 10k, biên "
+    + "độ AUC của MLP qua 3 pipeline lớn hơn của LightGBM khoảng 0,027; mức chênh này giảm mạnh ở 100k."]),
   P("Ablation cho thấy với MLP trên dữ liệu bảng, regularization bằng dropout và optimizer có momentum hoặc learning rate "
     + "thích nghi quan trọng hơn lựa chọn cụ thể giữa Adam, RMSprop và AdamW; residual connection có ích nhỏ nhưng có ý nghĩa "
     + "từ độ sâu 4. Phân tích lỗi cho thấy DL vượt GBDT đều trên mọi vùng m_bb, rõ hơn ở các sự kiện có nhiều b-tag và pT "
-    + "thấp, trong khi khoảng 18% sự kiện cả hai cùng sai nằm ở vùng tín hiệu và nền chồng lấn."),
+    + "thấp; khoảng 18% sự kiện bị cả hai mô hình được chọn cùng phân loại sai."),
   H1("10. Hạn chế"),
   bullet("Dữ liệu mô phỏng Monte Carlo; kết luận chỉ áp dụng cho phân phối này và cho một benchmark."),
   bullet("Phạm vi bị cắt (mục 4.6): không có n = 10M, ablation ở n = 100k, E7 chỉ ở 10k/100k, H3 dựa trên 3 mức n, "
@@ -641,8 +656,9 @@ add(H1("9. Thảo luận"),
   bullet("Với 3 seed, các kết luận dựa trên CI theo seed mang tính thăm dò."),
   bullet("DL chạy trên MPS, không tất định so với CPU (|ΔAUC| cỡ 10⁻³); mọi run so sánh với nhau dùng cùng thiết bị."),
   bullet("Thời gian đo trên một máy M2 có các ứng dụng khác chạy song song; dùng để so sánh tương đối."),
-  bullet("E9 lệch protocol đã khóa ở một điểm: bỏ các cột biểu diễn khác 0 ở dưới 0,1% dòng probe_train trước ridge, sau "
-    + "khi lần chạy đúng protocol cho R² âm vô nghĩa với encoder ngẫu nhiên seed 1; kết quả gốc được lưu và nêu ở mục 6.2."),
+  bullet("E9: H4 được quyết định theo protocol đã khóa (không xác nhận). Đối chứng encoder ngẫu nhiên ở seed 1 bị ảnh hưởng "
+    + "bởi các đơn vị ReLU gần như không kích hoạt; quy tắc lọc 0,1% được đặt ra sau khi thấy kết quả nên chỉ báo như phân tích "
+    + "độ nhạy hậu nghiệm (mục 6.2). Một protocol có bước lọc khóa trước, chạy trên seed mới, là việc nên làm tiếp."),
   bullet("Ablation weight decay không có tác dụng vì giá trị tuned quá nhỏ so với độ phân giải float32 (mục 7.1); E4s trùng "
     + "E4 vì tuning lại chọn cùng cấu hình."),
   bullet("Phân tích lỗi dùng một seed (seed 0) và một cặp mô hình ở n = 3M."),
@@ -650,7 +666,8 @@ add(H1("9. Thảo luận"),
   H1("11. Kết luận"),
   P("Trên HIGGS, câu trả lời cho câu hỏi ML hay DL phụ thuộc vào lượng dữ liệu. Với dưới khoảng 30–50 nghìn mẫu, "
     + "LightGBM cho AUC cao hơn với chi phí thấp; từ khoảng 100 nghìn mẫu trở lên, MLP và ResNet-MLP huấn luyện từ đầu "
-    + "vượt LightGBM và giữ ưu thế khoảng 0,015 AUC đến 3 triệu mẫu, đổi lại thời gian huấn luyện dài hơn 4–10 lần. "
+    + "vượt LightGBM và giữ ưu thế khoảng 0,015 AUC đến 3 triệu mẫu, đổi lại thời gian huấn luyện dài hơn (MLP 4,6–10,4 lần, "
+    + "ResNet-MLP 1,8–4,1 lần). "
     + "DL ít phụ thuộc vào đặc trưng thiết kế thủ công hơn và mức phụ thuộc giảm khi có thêm dữ liệu, nhưng nhạy hơn với "
     + "tiền xử lý đầu vào ở quy mô nhỏ. Các kết luận dựa trên 3 seed được gắn nhãn thăm dò và đều trong khuôn khổ ngân "
     + "sách huấn luyện cố định đã mô tả."),
@@ -704,5 +721,5 @@ const doc = new Document({
 const out = R("report", "BaoCao_ChuDe7.docx");
 Packer.toBuffer(doc).then((buf) => {
   fs.writeFileSync(out, buf);
-  console.log(`Da ghi ${path.relative(ROOT, out)}; ket qua: ${ANALYSIS ? "co results/analysis" : "chua co (o vang)"}`);
+  console.log(`Da ghi ${path.relative(ROOT, out)}; ket qua doc tu: ${ANALYSIS || "chua co (o vang)"}${DRAFT ? " (BAN NHAP)" : ""}`);
 });
