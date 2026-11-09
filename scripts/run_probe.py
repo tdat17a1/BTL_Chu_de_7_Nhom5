@@ -10,11 +10,15 @@ Moi seed: tap probe tu btl7.probe.probe_splits; X low-level qua preprocessor.job
 dac trung high-level; 3 bieu dien (trained_encoder, random_init_encoder, raw_input) -> btl7.probe.ridge_probe.
 H4: d_s = mean R2(trained) - mean R2(doi chung), t-CI 95% qua seed (btl7.analysis.t_ci); xac nhan (tham do) neu
 can duoi > 0 cho ca hai doi chung.
-Ghi results/probe/e9_probe.json + results/tables/e9_probe_r2.csv; file da co voi noi dung khac -> khong ghi, exit 1.
+Ghi results/probe/e9_probe.json + results/tables/e9_probe_r2.csv (protocol khoa, quyet dinh H4); file da co voi noi
+dung khac -> khong ghi, exit 1. --sensitivity-min-active F: phan tich do nhay HAU NGHIEM (bo cot khac 0 o < F dong
+probe_train; review R12-H2), ghi vao results/probe/sensitivity_min_active_F/ va KHONG dung de quyet dinh H4.
+Bieu dien tung doi chung duoc tao va giai phong tuan tu (review R12-H1: 250k x 1024 float64 ~ 2 GB moi bieu dien).
 """
 
 import argparse
 import csv
+import gc
 import importlib.util
 import io
 import json
@@ -45,7 +49,7 @@ def encoder_runs(block: dict) -> dict[int, str]:
                f"n{block['train_size']}/seed{s}" for s in block["seeds"]}
 
 
-def probe_seed(project: dict, results: Path, run_id: str, seed: int, n: int) -> dict:
+def probe_seed(project: dict, results: Path, run_id: str, seed: int, n: int, min_active=None) -> dict:
     import joblib
 
     d = results / "runs" / run_id
@@ -58,16 +62,20 @@ def probe_seed(project: dict, results: Path, run_id: str, seed: int, n: int) -> 
     X_low = {k: np.asarray(pre.transform(np.asarray(X[r][:, low], np.float32)), np.float32) for k, r in splits.items()}
     T = {k: np.asarray(X[r][:, high], np.float64) for k, r in splits.items()}
     hp, fixed = cfg["hp"], cfg["fixed"]
-    trained = encoder(hp, fixed, len(low), seed, d / "model.pt")
-    random_init = encoder(hp, fixed, len(low), seed)
-    reps = {"trained_encoder": {k: representation(trained, x) for k, x in X_low.items()},
-            "random_init_encoder": {k: representation(random_init, x) for k, x in X_low.items()},
-            "raw_input": {k: x.astype(np.float64) for k, x in X_low.items()}}
-    out = {c: ridge_probe(reps[c], T) for c in CONTROLS}
-    for c in CONTROLS:
+    out, dim = {}, None
+    for c in CONTROLS:                                               # tuan tu: chi mot bieu dien lon trong bo nho
+        if c == "raw_input":
+            Z = {k: x.astype(np.float64) for k, x in X_low.items()}
+        else:
+            model = encoder(hp, fixed, len(low), seed, d / "model.pt" if c == "trained_encoder" else None)
+            Z = {k: representation(model, x) for k, x in X_low.items()}
+            dim = dim or int(Z["probe_train"].shape[1])
+        out[c] = ridge_probe(Z, T, min_active=min_active)
         out[c]["mean_r2_test"] = float(np.mean(out[c]["r2_test"]))
+        del Z
+        gc.collect()
     return {"run_id": run_id, "config_hash": cfg["config_hash"], "model_sha256": sha256_file(d / "model.pt"),
-            "representation_dim": int(reps["trained_encoder"]["probe_train"].shape[1]),
+            "representation_dim": dim,
             "split_sizes": {k: int(len(v)) for k, v in splits.items()}, "controls": out}
 
 
@@ -89,6 +97,8 @@ def main() -> int:
     ap.add_argument("--results", default=str(ROOT / "results"))
     ap.add_argument("--threads", type=int, default=4)
     ap.add_argument("--dev", help="cho phep code ban; ghi output vao thu muc nay (khong phai ket qua chinh thuc)")
+    ap.add_argument("--sensitivity-min-active", type=float,
+                    help="phan tich do nhay hau nghiem (khong quyet dinh H4); vd. 0.001")
     args = ap.parse_args()
     if not GIT_SHA.fullmatch(args.encoder_commit):
         ap.error("--encoder-commit can sha 40 ky tu hex")
@@ -111,7 +121,7 @@ def main() -> int:
     names = project["features"]["high_level"]
     per_seed = {}
     for s, rid in runs.items():
-        per_seed[s] = probe_seed(project, results, rid, s, block["train_size"])
+        per_seed[s] = probe_seed(project, results, rid, s, block["train_size"], args.sensitivity_min_active)
         print(f"seed {s}: " + ", ".join(f"{c} {per_seed[s]['controls'][c]['mean_r2_test']:.4f}" for c in CONTROLS),
               flush=True)
     report = {"experiment": "E9", "protocol": project["probe"], "alphas": [float(a) for a in ALPHAS],
@@ -119,6 +129,9 @@ def main() -> int:
               "provenance": {"git_head": state["git_head"], "git_dirty": state["git_dirty"],
                              "torch_threads": args.threads,
                              "dev": bool(args.dev)},
+              "min_active": args.sensitivity_min_active,
+              "role": ("phan_tich_do_nhay_hau_nghiem" if args.sensitivity_min_active is not None
+                       else "protocol_khoa_quyet_dinh_H4"),
               "per_seed": per_seed, "h4": h4(per_seed)}
     buf = io.StringIO()
     w = csv.writer(buf)
@@ -129,8 +142,13 @@ def main() -> int:
                 r = v["controls"][c]
                 w.writerow([s, c, t, r["alpha"][j], r["r2_val"][j], r["r2_test"][j]])
     base = Path(args.dev) if args.dev else results
-    outputs = {base / "probe" / "e9_probe.json": json.dumps(report, indent=2, ensure_ascii=False) + "\n",
-               base / "tables" / "e9_probe_r2.csv": buf.getvalue()}
+    if args.sensitivity_min_active is not None:
+        sub = base / "probe" / f"sensitivity_min_active_{args.sensitivity_min_active:g}"
+        outputs = {sub / "e9_probe.json": json.dumps(report, indent=2, ensure_ascii=False) + "\n",
+                   sub / "e9_probe_r2.csv": buf.getvalue()}
+    else:
+        outputs = {base / "probe" / "e9_probe.json": json.dumps(report, indent=2, ensure_ascii=False) + "\n",
+                   base / "tables" / "e9_probe_r2.csv": buf.getvalue()}
     stale = [p for p, t in outputs.items() if p.exists() and p.read_text(encoding="utf-8") != t]
     if stale and not args.dev:
         print(f"Dung: file da co voi noi dung khac (khong ghi de): {stale}")

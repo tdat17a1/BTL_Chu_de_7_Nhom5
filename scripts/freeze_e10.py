@@ -7,6 +7,7 @@ Dung: python -I scripts/freeze_e10.py --expected-commit <sha 40 da chay E3> [--r
 3. Ensemble 0,5/0,5 (co dinh truoc); nguong ensemble = choose_threshold tren clean_val (chi doc preds_val).
 Ghi results/frozen/e10_selection.json (sha256 preds.npz, config_hash). File nay PHAI duoc commit truoc khi chay
 scripts/run_error_analysis.py (script do kiem file da nam trong HEAD). KHONG doc preds_test.
+Chinh thuc yeu cau code sach va ghi commit code vao manifest (review R12-M4); --dev cho phep code ban, can --out khac.
 """
 
 import argparse
@@ -23,6 +24,7 @@ from btl7.config import ROOT, load_project_config
 from btl7.data import sha256_file
 from btl7.error_analysis import ensemble
 from btl7.metrics import choose_threshold
+from btl7.repro import git_code_state
 
 WEIGHTS = {"tree": 0.5, "dl": 0.5}
 
@@ -73,10 +75,18 @@ def main() -> int:
     ap.add_argument("--expected-commit", required=True)
     ap.add_argument("--results", default=str(ROOT / "results"))
     ap.add_argument("--out", default=str(ROOT / "results" / "frozen" / "e10_selection.json"))
+    ap.add_argument("--dev", action="store_true", help="cho phep code ban (bat buoc --out khac duong chinh thuc)")
     args = ap.parse_args()
     if not GIT_SHA.fullmatch(args.expected_commit):
         ap.error("--expected-commit can sha 40 ky tu hex")
     project, results, out = load_project_config(), Path(args.results), Path(args.out)
+    state = git_code_state(ROOT, project["provenance"]["code_paths"])
+    official = out.resolve() == (ROOT / "results" / "frozen" / "e10_selection.json").resolve()
+    if args.dev and official:
+        ap.error("--dev can --out khac duong chinh thuc")
+    if state["git_dirty"] and not args.dev:
+        print(f"Dung: code ban {state['git_dirty_files']}")
+        return 1
     spec = importlib.util.spec_from_file_location("check_complete", ROOT / "scripts" / "check_complete.py")
     cc = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(cc)
@@ -87,6 +97,7 @@ def main() -> int:
     sel = select(results)
     sel["ensemble"] = ensemble_threshold(results, sel, project)
     sel["e3_commit"] = args.expected_commit
+    sel["analysis_code"] = {"git_head": state["git_head"], "git_dirty": state["git_dirty"]}
     sel["rule"] = project["selection_protocol"]["e10_models"]
     text = json.dumps(sel, indent=2, ensure_ascii=False) + "\n"
     if out.exists() and out.read_text(encoding="utf-8") != text:

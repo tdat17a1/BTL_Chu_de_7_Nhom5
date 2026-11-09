@@ -7,7 +7,11 @@ Moi quyet dinh dung AUC tren clean_test (eval_sets); test_original bao kem; khon
 Output (<out> = results/analysis hoac results/analysis_partial):
 - <out>/runs_long.csv: moi run mot dong (metric, chi phi, best epoch/vong, co 'bound' = cham gioi han epoch/vong);
 - <out>/e3_summary.csv, e4_summary.csv, e5_summary.csv, e6_summary.csv, e7_summary.csv, e8_summary.csv;
-- <out>/hypotheses.json: H1-H5 (+ ket qua phu ResNet-MLP cho H1, H2), trang thai partial, commit.
+- <out>/e7_contrasts.csv: H5 contrast co huong ghep cap theo seed (standard - none, quantile - none, quantile - standard)
+  cho LR, LightGBM, MLP (PROJECT_SPEC muc 7.2; review R12-M1);
+- <out>/hypotheses.json: H1-H5 (+ ket qua phu ResNet-MLP cho H1, H2); H4 chinh thuc = results/probe/e9_probe.json
+  (protocol khoa), phan tich do nhay hau nghiem ghi rieng (R12-H2); trang thai partial, commit.
+Chinh thuc yeu cau code sach (git_dirty = False; review R12-M4); --partial cho phep code ban.
 --results chi de DOC (vd. worktree dang chay); output luon ghi vao results/ cua repo nay.
 """
 
@@ -163,7 +167,19 @@ def summaries(rows: list[dict], idx) -> dict[str, list[dict]]:
         drop = idx[("E8", b["model"], b["feature_set"], b["preprocessing"], b["variant"], b["n"])]
         e8.append({**b, "paired_all_minus_loo": json.dumps(_paired(all_auc, drop))})
     out["e8_summary"] = e8
+    out["e7_contrasts"] = h5_contrasts(idx)
     return out
+
+
+def h5_contrasts(idx) -> list[dict]:
+    """H5 bao kem: hieu co huong ghep cap theo seed giua cac pipeline E7 (R12-M1)."""
+    rows = []
+    for m in ("logreg", "lightgbm", "mlp"):
+        for n in (10000, 100000):
+            cell = {p: idx.get(("E7", m, "all", p, "tuned", n), {}) for p in ("none", "standard", "quantile")}
+            for a, b in (("standard", "none"), ("quantile", "none"), ("quantile", "standard")):
+                rows.append({"model": m, "n": n, "contrast": f"{a} - {b}", **_paired(cell[a], cell[b])})
+    return rows
 
 
 def _matrix(by_n: dict, ns, seeds) -> np.ndarray | None:
@@ -208,8 +224,10 @@ def hypotheses(idx, rng_seed: int) -> dict:
                 h5[m][n] = [[c[s] for c in cells] for s in SLOPE_SEEDS]
     res["H5"] = (h5_decision(h5["mlp"], h5["lightgbm"]) if len(h5["mlp"]) == len(h5["lightgbm"]) == 2
                  else {"status": "thieu_du_lieu"})
-    probe = ROOT / "results" / "probe" / "e9_probe.json"
+    probe = ROOT / "results" / "probe" / "e9_probe.json"                 # protocol khoa (R12-H2)
     res["H4"] = _json(probe)["h4"] if probe.exists() else {"status": "chua_chay_E9"}
+    for sens in sorted((ROOT / "results" / "probe").glob("sensitivity_min_active_*/e9_probe.json")):
+        res[f"H4_do_nhay_hau_nghiem_{sens.parent.name}"] = {**_json(sens)["h4"], "khong_dung_de_quyet_dinh": True}
     return res
 
 
@@ -221,6 +239,10 @@ def main() -> int:
     args = ap.parse_args()
     results = Path(args.results)
     project, models = load_project_config(), load_all_model_configs()
+    state = git_code_state(ROOT, project["provenance"]["code_paths"])
+    if state["git_dirty"] and not args.partial:
+        print(f"Dung: code ban {state['git_dirty_files']} (chinh thuc can code sach; dung --partial de nhap)")
+        return 1
     gate = {}
     if not args.partial:
         if not (args.expected_commit and GIT_SHA.fullmatch(args.expected_commit)):
@@ -239,7 +261,6 @@ def main() -> int:
     for name, table in summaries(rows, idx).items():
         _write_csv(out / f"{name}.csv", table)
     hyp = hypotheses(idx, project["seeds"]["tune"])
-    state = git_code_state(ROOT, project["provenance"]["code_paths"])
     report = {"partial": args.partial, "gate": gate, "runs_by_experiment": {e: sum(r["experiment"] == e for r in rows)
                                                                            for e in EXPERIMENTS},
               "run_commits": sorted({r["git_head"] for r in rows}), "analysis_code": {k: state[k] for k in

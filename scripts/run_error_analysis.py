@@ -2,8 +2,9 @@
 
 Dung: python -I scripts/run_error_analysis.py [--results DIR]
        python -I scripts/run_error_analysis.py --dev MANIFEST OUT_DIR   (thu tren manifest bat ky; khong chinh thuc)
-Cong (chinh thuc): results/frozen/e10_selection.json phai nam trong HEAD va trung noi dung voi HEAD (da commit
-TRUOC khi doc preds_test); sha256 preds.npz phai khop manifest. Khong huan luyen lai, khong lua chon nao o day.
+Cong (chinh thuc): code sach (git_dirty = False; review R12-M4); results/frozen/e10_selection.json phai nam
+trong HEAD va trung noi dung voi HEAD (da commit TRUOC khi doc preds_test); sha256 preds.npz phai khop manifest.
+summary.json ghi commit code phan tich. Khong huan luyen lai, khong lua chon nao o day.
 Tinh tren clean_test (test_original bao kem AUC): AUC, accuracy@nguong, confusion, ECE + calibration (15 bin) cho
 GBDT, DL, ensemble; bang bat dong 2x2 + phan bo dac trung tung o; AUC theo decile m_bb, m_wwbb, jet1_pt va theo
 so jet co b-tag; loi tu tin cao (1% loi xa nguong nhat); bootstrap ghep cap theo dong AUC(DL) - AUC(GBDT).
@@ -26,6 +27,7 @@ from btl7.error_analysis import (
     paired_bootstrap_auc,
 )
 from btl7.metrics import accuracy_at, calibration_curve, ece, roc_auc
+from btl7.repro import git_code_state
 
 MANIFEST = "results/frozen/e10_selection.json"
 PROFILE = ("m_bb", "m_wwbb", "m_jjj", "m_jlv", "jet1_pt", "lepton_pT", "missing_energy_magnitude")
@@ -50,9 +52,13 @@ def main() -> int:
     ap.add_argument("--n-boot", type=int, default=1000, help="so lan bootstrap theo dong (chinh thuc: 1000)")
     args = ap.parse_args()
     project, results = load_project_config(), Path(args.results)
+    state = git_code_state(ROOT, project["provenance"]["code_paths"])
     if args.dev:
         manifest_path, out = Path(args.dev[0]), Path(args.dev[1])
     else:
+        if state["git_dirty"]:
+            print(f"Dung: code ban {state['git_dirty_files']}")
+            return 1
         if not committed(MANIFEST):
             print(f"Dung: {MANIFEST} chua duoc commit (hoac khac HEAD); dong bang truoc khi doc preds_test")
             return 1
@@ -105,7 +111,8 @@ def main() -> int:
                "cells": {CELL_NAMES[c]: int((cells == c).sum()) for c in range(4)},
                "paired_bootstrap_dl_minus_tree": paired_bootstrap_auc(
                    y, p["dl"], p["tree"], args.n_boot, np.random.default_rng(project["seeds"]["tune"])),
-               "btag_rule": "jet*_btag > 0.5", "dev": bool(args.dev)}
+               "btag_rule": "jet*_btag > 0.5", "dev": bool(args.dev),
+               "analysis_code": {"git_head": state["git_head"], "git_dirty": state["git_dirty"]}}
     (out / "summary.json").write_text(json.dumps(summary, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     print(json.dumps({k: summary[k] for k in ("models", "cells", "paired_bootstrap_dl_minus_tree")}, indent=2))
     return 0

@@ -54,8 +54,8 @@ def test_random_init_encoder_matches_train_dl_initialisation():
     assert rep.shape == (10, 16) and (rep >= 0).all() and np.array_equal(rep, representation(a, X))
 
 
-def test_rarely_active_column_is_dropped_and_cannot_explode():
-    """Don vi ReLU gan chet (khac 0 o 1 dong train, gia tri lon o test) bi loai; ket qua bang khi khong co cot do."""
+def test_sensitivity_filter_drops_rarely_active_column_but_locked_protocol_keeps_all():
+    """R12-H2: bo loc chi chay khi goi tuong minh (phan tich do nhay); mac dinh giu moi cot nhu protocol khoa."""
     rng = np.random.default_rng(0)
     Z = {k: rng.normal(size=(n, 4)) for k, n in (("probe_train", 2000), ("probe_val", 1000), ("probe_test", 1000))}
     T = {k: (z @ np.array([1.0, 2.0, 0.0, 0.0]))[:, None] for k, z in Z.items()}
@@ -63,6 +63,8 @@ def test_rarely_active_column_is_dropped_and_cannot_explode():
     rare["probe_train"][0, 0] = 1e-6
     rare["probe_val"][:5, 0] = rare["probe_test"][:5, 0] = 1.0
     Zr = {k: np.hstack([Z[k], rare[k]]) for k in Z}
-    out = ridge_probe(Zr, T)
+    out = ridge_probe(Zr, T, min_active=1e-3)                       # phan tich do nhay
     assert out["dims_used"] == 4 and out["dims_total"] == 5
     assert out["r2_test"] == ridge_probe(Z, T)["r2_test"] and out["r2_test"][0] > 0.99
+    locked = ridge_probe(Zr, T)                                     # protocol khoa: khong loc cot nao
+    assert locked["dims_used"] == locked["dims_total"] == 5

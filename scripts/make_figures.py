@@ -171,7 +171,7 @@ def fig_dfe(hyp: dict, out: Path):
     runs = read_csv(out.parent / ("analysis_partial" if "partial" in out.name else "analysis") / "runs_long.csv")
     auc = defaultdict(dict)
     for r in runs:
-        if r["experiment"] in ("E3", "E4"):
+        if r["experiment"] in ("E3", "E4") and r["variant"] == "tuned":       # khong lan E4s (R12-L1)
             auc[(r["experiment"], r["model"], r["feature_set"], int(r["n"]))][int(r["seed"])] = float(r["clean_test_roc_auc"])
     ns = [10000, 100000, 1000000]
     fig, ax = plt.subplots(figsize=(6.4, 3.6))

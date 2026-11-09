@@ -42,3 +42,34 @@ def test_hypotheses_pair_by_model_n_seed():
     assert 1e4 < hyp["H2"]["n_star"]["n_star"] < 1e5
     assert hyp["H3"]["verdict"] == "xac_nhan_tham_do"
     assert hyp["H5"] == {"status": "thieu_du_lieu"}                      # chua co E7
+
+
+def _script(name):
+    spec = importlib.util.spec_from_file_location(name, ROOT / "scripts" / f"{name}.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def test_official_analysis_steps_refuse_dirty_code(monkeypatch, tmp_path):
+    """R12-M4: analyze_results, freeze_e10, run_error_analysis chinh thuc tu choi code ban."""
+    import sys
+
+    dirty = lambda root, paths: {"git_head": "a" * 40, "git_dirty": True, "git_dirty_files": ["btl7/x.py"]}
+    sha = "b" * 40
+    for name, argv in (("analyze_results", ["--expected-commit", sha]), ("freeze_e10", ["--expected-commit", sha]),
+                       ("run_error_analysis", [])):
+        mod = _script(name)
+        monkeypatch.setattr(mod, "git_code_state", dirty)
+        monkeypatch.setattr(sys, "argv", [name, *argv])
+        assert mod.main() == 1, name
+
+
+def test_h5_contrasts_are_paired_and_directed():
+    ar = _mod()
+    rows = [{"experiment": "E7", "model": "mlp", "feature_set": "all", "preprocessing": p, "variant": "tuned",
+             "n": 10000, "seed": s, "clean_test_roc_auc": base + 0.001 * s}
+            for p, base in (("none", 0.74), ("standard", 0.76), ("quantile", 0.77)) for s in range(3)]
+    c = [r for r in ar.h5_contrasts(ar.index(rows)) if r["model"] == "mlp" and r["n"] == 10000]
+    got = {r["contrast"]: round(r["mean"], 6) for r in c}
+    assert got == {"standard - none": 0.02, "quantile - none": 0.03, "quantile - standard": 0.01}
