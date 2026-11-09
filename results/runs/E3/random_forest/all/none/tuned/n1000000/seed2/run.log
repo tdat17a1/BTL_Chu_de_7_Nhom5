@@ -1,0 +1,2 @@
+2026-11-08 05:17:05,729 INFO run E3/random_forest/all/none/tuned/n1000000/seed2 | hash 8d84ab62ce77 | git 82bd1abde8fd5abfa8eb40b2bc5fd795ca388b4b dirty=False
+2026-11-08 05:21:15,548 INFO xong: clean_val AUC 0.81554 | clean_test AUC 0.81530 | fit 239.6s

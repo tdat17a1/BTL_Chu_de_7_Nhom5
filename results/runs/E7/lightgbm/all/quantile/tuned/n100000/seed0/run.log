@@ -1,0 +1,2 @@
+2026-11-08 20:48:13,502 INFO run E7/lightgbm/all/quantile/tuned/n100000/seed0 | hash edc24b1b5fc2 | git 82bd1abde8fd5abfa8eb40b2bc5fd795ca388b4b dirty=False
+2026-11-08 20:49:55,159 INFO xong: clean_val AUC 0.81642 | clean_test AUC 0.81618 | fit 53.6s

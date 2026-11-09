@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "run_id": "E7/mlp/all/quantile/tuned/n100000/seed0",
+  "config_hash": "21fc4dad5169c2f62c10a42a21719e805d4c50064e1c6720a4f314ee4450e8a9",
+  "files": {
+    "artifacts.json": "011bea5aeda6275098bc71064b53ba0d09fe592476cfa7ac6c8f4ee4e95a8782",
+    "config.json": "bcf7a63916257b355764febc7c22d939fa86ef5a93126b7b2db9d1b3f211036b",
+    "metrics.json": "f02fcbb94278e1b2a81945dd80ccdfb539e5b8a9d3547c08c39099736fe81335",
+    "model.pt": "fa4c741e1cfede236e085e6a5ec5293e09129b0d96f11ba843731ba6be4971c0",
+    "preds.npz": "85d6115060287d8e16b17193acdcf3f7467fd5098f34d75fef9c45e55e65f371",
+    "preprocessor.joblib": "631eed0740909a608cd9b4c07b6b1634d85f339c13cd77e7d743e4182fc7e3be",
+    "rng_state.json": "9ccb522236885bb70fd1250032071a6bd6d9637ac42cf70aca599a2da2002371",
+    "run.log": "c5fa7eaacf8b84f5c3644cb566240a4bbb0e7dd6ff8bb9df03e75539086d2585",
+    "train_log.csv": "89af38771119d244ca57df9baac684cf2b59377dd5b4f30d94b70b9ea3982c51"
+  }
+}

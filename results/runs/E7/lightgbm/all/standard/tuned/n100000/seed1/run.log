@@ -1,0 +1,2 @@
+2026-11-08 20:44:07,916 INFO run E7/lightgbm/all/standard/tuned/n100000/seed1 | hash 6dd0aa83fe00 | git 82bd1abde8fd5abfa8eb40b2bc5fd795ca388b4b dirty=False
+2026-11-08 20:46:16,188 INFO xong: clean_val AUC 0.81688 | clean_test AUC 0.81620 | fit 71.1s

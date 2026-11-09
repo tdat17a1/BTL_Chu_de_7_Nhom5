@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "run_id": "E3/logreg/all/standard/tuned/n3000/seed0",
+  "config_hash": "2b089296475c28f161624f8c98ac76c1c1b6bb03b371cd9b6ee9e88baf1d48b7",
+  "files": {
+    "artifacts.json": "0e2d6bf707b2d2ee56eb6325a759362ae9fb9964c271feb090d0e7923900d4ee",
+    "config.json": "3b5af15e45a1158d8c8d64a419c5b3d0d578ae05e35d23e23d824dd53c4c48fd",
+    "metrics.json": "a3c083bd4578ae0d1233e3385343ffaee1aa73016fc5a0b78f62d2ea8c83c18a",
+    "model.joblib": "a4665fc66744e90dac5ff4d8c10125f16d09213d0ee9bf1777c01b60624fafd5",
+    "preds.npz": "f8a7e429e2ccb2afb884104e2c3c05a8d9da39c95b0ab24bd120564dbd3e94cf",
+    "preprocessor.joblib": "8204460b472657d0792fd9f634070943881fca067ae8530631c61a7316d65a54",
+    "rng_state.json": "cc3ce4c7a77d6511c3a718ab90b607944511d0b93fc2b95b19500c3d6e08567a",
+    "run.log": "161fac3433520469e6823a8be82f813946a838d01d2514c31c392030c7eae757"
+  }
+}

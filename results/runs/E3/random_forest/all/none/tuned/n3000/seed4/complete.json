@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "run_id": "E3/random_forest/all/none/tuned/n3000/seed4",
+  "config_hash": "107d27f9f7c78e9d4c3f06b3b8a4d4e57767903072fc8f2ad0fd7edefe4a996e",
+  "files": {
+    "artifacts.json": "520fce0aa232aa9aa69477cc89e399bf638e4105e66779b9d11407a73fac6fab",
+    "config.json": "dc52f8aa6a857a90aeb69261cf43e147860108a025384e8fb7ea2ee2cec1aecd",
+    "metrics.json": "40eb32b5abfa184edce8f2a925deb1f1702091f4690f03513ebf93705ec6017e",
+    "model.joblib": "3c981a8022b11e1e85f8cf25d067d0884f9999cdbd879e32d81229595d368029",
+    "preds.npz": "d41846172b5d9a44bc6d306c574d4d7d46a43dec1fe08d297d1c169e15bf4b38",
+    "rng_state.json": "298bd39b338704e0b95282266bd0121f3bc7b11d53ea1898e0fa7de5fb430fe6",
+    "run.log": "023b16959035f2e9965fc782211a1527b7922263ad3082387f7546b990d8ca2a"
+  }
+}

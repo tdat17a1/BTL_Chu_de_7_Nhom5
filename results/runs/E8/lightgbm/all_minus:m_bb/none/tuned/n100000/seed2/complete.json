@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "run_id": "E8/lightgbm/all_minus:m_bb/none/tuned/n100000/seed2",
+  "config_hash": "59d3cffd84e6ddf46ddd0192430030c1e970a0d2521ef0c5794eb67df604819c",
+  "files": {
+    "artifacts.json": "95ec07bcfcd6ee05436086c5a9b54ed3ca10f5d19d5c754452211ade7107f503",
+    "config.json": "381aa78bc040ef3a44a612c8403762ba2b8d7ae0d853a3d30ba0dc0704916ec2",
+    "metrics.json": "501cd2fb52b79b1663c36d47091bc23a627e2c3ee075162dd97ee7a1ec38344c",
+    "model.txt": "fc68fa919fd243a8e9d137afd8325cf6137abbb5a36b433732326bf2d9af2d4d",
+    "preds.npz": "719cea9f3f215cadf8de57dc7822ce80d428d77d36c30ff44df12a3fd73fb05d",
+    "rng_state.json": "7925f10a993e22843976350544c7442ef882a9fba95b966fcd54325d2976b33d",
+    "run.log": "afa94b4507fe44d2dad3875b7ebe7e6bfd0830b80489ba31a5273f590ddb3877",
+    "train_log.csv": "7e79fde58aca3f77a7d196d202b0ea2b1ac40235489c2d1b1ad512c346f5c23e"
+  }
+}

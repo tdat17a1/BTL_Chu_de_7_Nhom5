@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "run_id": "E4/mlp/low/standard/tuned/n100000/seed1",
+  "config_hash": "cb9439ec2bfe61696aec683d2e22e9e3dc5afb1aa3675072130c3490180a2f14",
+  "files": {
+    "artifacts.json": "43df5d9d898067deeaf496a7e42aa38eeb03dd0069f12d26ce72f29990c4a315",
+    "config.json": "31a5e2dffe7df44b039d07431751c03d631cc383caaf977150d21bfd5a0bae95",
+    "metrics.json": "a81b422968e8e9290a2d8890482b43311d3eaeb4f85c6494e949359ea44c0830",
+    "model.pt": "20d598a0ba3dc6fb4abfb4954196849840bc40eabfe7a37735268fc212cee933",
+    "preds.npz": "28614fea2968b06914391647a3b819930ee770e6ec70e48bc293431699db50a9",
+    "preprocessor.joblib": "7c48c5fd96f0509203eafa63737ab8932bf0dda363ea2fd60af6b3993a2a4c2e",
+    "rng_state.json": "c46fbf6ebd8eaa1ecea2af6f7500f7c4f0ea6320fd05884b4bd8e2f915f5f067",
+    "run.log": "a74bbb42e5466613909b94bc7f16e5a90bfe5b92642613ef0c2158331b235936",
+    "train_log.csv": "3debdc9491158e622f9fd55f47e4bad40d750c4b2d55258198607a66058feb20"
+  }
+}

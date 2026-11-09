@@ -414,3 +414,28 @@ cd ../BTL_Chu_de_7_RUN && nohup caffeinate -ims sh -c 'for e in E3 E4 E7 E8 E5 E
 ```
 
 Bắt đầu 07/11 khoảng 17:50 (giờ máy), cắm sạc. Run đầu `E3/logreg/all/standard/tuned/n1000/seed0`: `validate_run(..., 82bd1ab)` hợp lệ; manifest `ok`, `git_dirty False`, host `local_m2`. Kết quả nằm trong `../BTL_Chu_de_7_RUN/results`; gộp về repo chính bằng `merge_results.py ../BTL_Chu_de_7_RUN/results --experiment <EX> --expected-commit 82bd1ab…` (có thể gộp từng phần khi một experiment xong). E9 (probe) chưa có code (`btl7/probe.py`), viết sau ở repo chính.
+
+### Theo dõi 07/11/2026 18:14:50 +0700
+
+Chạy các lệnh theo dõi trong worktree RUN (`grep '^=== '`, dòng tiến độ cuối, đếm `Traceback`, kiểm manifest và tiến trình). E3 đang chạy; lúc lấy mốc đầu là `[43/147] E3/mlp/all/standard/tuned/n10000/seed2`, sau đó log đã sang `[44/147] .../seed3`. Manifest có **43 E3 `ok`, 0 E3 non-ok**; `Traceback` = **0**. Các dòng `error` mà lệnh tổng quát in ra đều là 20 lỗi E2 lịch sử đã ghi nhận, không phải lỗi E3. Tiến trình điều phối E3 và `caffeinate` còn hoạt động.
+
+## 09/11/2026 — Sự cố tiến trình E5 và gộp E3, E4, E7, E8
+
+**Sự cố:** khoảng 01:10 ngày 09/11, toàn bộ nhóm tiến trình chạy (vòng lặp shell, `caffeinate`, run `E5/.../opt_momentum_lr0.01/n100000/seed1`) bị kill cùng lúc; không có Traceback trong log, máy không khởi động lại (uptime 72 ngày). Nhiều khả năng do phiên VS Code chứa tiến trình bị đóng (`nohup` chỉ chặn SIGHUP). Đã xong trước đó: E3, E4, E7, E8 (exit 0) và 13/51 run E5. Run dở để lại `.seed1.inprogress` (runner làm lại).
+
+**Chạy lại** 09/11 khoảng 07:36, tách session (cha = launchd) để không phụ thuộc phiên editor:
+
+```bash
+cd ../BTL_Chu_de_7_RUN
+perl -e 'use POSIX qw(setsid); exit 1 if fork; setsid(); exec @ARGV' /bin/sh -c 'exec nohup caffeinate -ims sh -c "for e in E5 E6; do ...run_experiment.py --experiment $e; done" >> run_e3_e8.log 2>&1 < /dev/null'
+```
+Code RUN vẫn sạch ở `82bd1ab` trước khi chạy lại; các run E5 đã xong được `skipped`.
+
+**Gộp và nghiệm thu** (repo chính, `C = 82bd1ab…`):
+
+```bash
+python -I scripts/merge_results.py ../BTL_Chu_de_7_RUN/results --experiment EX --expected-commit $C
+python -I scripts/check_complete.py --experiment EX --expected-commit $C --config-commit $C
+# E3: copied 147, rejected 0, conflicts 0 -> 147/147 hop le
+# E4: copied 78 -> 78/78; E7: copied 54 -> 54/54; E8: copied 42 -> 42/42
+```

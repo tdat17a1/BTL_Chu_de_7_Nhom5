@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "run_id": "E4/lightgbm/low/none/retuned_low/n1000000/seed1",
+  "config_hash": "ff2bdb908ca67dc2338b9f51376746d75b5d84e2c0d3b4263d030f62726cf16b",
+  "files": {
+    "artifacts.json": "1b326ece057d102f263a6d3677027b1acc691e711864dabed6139d319cff3071",
+    "config.json": "ffac2d635793c10fff7c4c32d91c4ad3328f1b07d62d759d22b5517536623bfe",
+    "metrics.json": "e4da851cc16472aa493d30cd7602f522b38525e7d4d3cee032cdace8602ad00b",
+    "model.txt": "d7f0939bff9c28385f76547e74e7a3cf9f5524fd59df5a380982a6de1b95cde3",
+    "preds.npz": "bea913e069fa915e9ce3f01a7e4638972bbf373dc3a3df5dc3b2cb11ff84a0fb",
+    "rng_state.json": "38f951014ccdad9eb383ea3b03962bf765f11d7b2ad798c4074d5e0618c6e0a8",
+    "run.log": "f19fa42b7e88281c0723838abf06180a1f78476db7624412eb4571f46c9e7816",
+    "train_log.csv": "2b74e91e04a51ad7662369463ecd8fbb859978b2a1aa493d7984b217c9572109"
+  }
+}

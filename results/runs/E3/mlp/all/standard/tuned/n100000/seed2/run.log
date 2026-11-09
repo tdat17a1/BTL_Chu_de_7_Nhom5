@@ -1,0 +1,2 @@
+2026-11-07 20:28:10,880 INFO run E3/mlp/all/standard/tuned/n100000/seed2 | hash c5ab352455d6 | git 82bd1abde8fd5abfa8eb40b2bc5fd795ca388b4b dirty=False
+2026-11-07 20:31:53,534 INFO xong: clean_val AUC 0.82291 | clean_test AUC 0.82309 | fit 218.1s

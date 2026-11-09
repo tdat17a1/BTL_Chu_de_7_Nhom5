@@ -1,0 +1,2 @@
+2026-11-08 05:21:41,302 INFO run E4/logreg/high/standard/tuned/n100000/seed2 | hash 90e49ae518aa | git 82bd1abde8fd5abfa8eb40b2bc5fd795ca388b4b dirty=False
+2026-11-08 05:21:42,185 INFO xong: clean_val AUC 0.64698 | clean_test AUC 0.64496 | fit 0.1s

@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "run_id": "E7/mlp/all/none/tuned/n100000/seed0",
+  "config_hash": "940f5572b93f5afc660e6cf429caaf87eb417b2223fdf0286a0c8f6fe8372e44",
+  "files": {
+    "artifacts.json": "d4bec1a9c50748a9c4f66b0e2899ffa97728fdb91ea8f505825ef354cb5a9d8b",
+    "config.json": "7c933fcec973ce6db0bbc3dfa91f5e33908535a4203def8a6b9f600d49c6a520",
+    "metrics.json": "75c0d159624f606bd603731c6062fc0cf9941f6e1cc5bfc383c5172c33bcda37",
+    "model.pt": "ac861bbfac01efdb5e3ad8043932f00938494673d34e4b2fa786f0daf0a7a92d",
+    "preds.npz": "a2fe5ed3ac6579edc46935637ff612c766c3c5e1c9cc86e205c8fc522820a4bd",
+    "rng_state.json": "9ccb522236885bb70fd1250032071a6bd6d9637ac42cf70aca599a2da2002371",
+    "run.log": "b383497ebf640110b1f33d18b1e484aaa9604cb41bcc9eda4d008ec6125584a9",
+    "train_log.csv": "b9b3b100a91aba0c722ce8e24781f91936418d53ad85cc0b5276781761ed1ae3"
+  }
+}

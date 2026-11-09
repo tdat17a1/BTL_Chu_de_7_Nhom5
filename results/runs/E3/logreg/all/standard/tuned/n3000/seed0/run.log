@@ -1,0 +1,2 @@
+2026-11-07 17:52:09,331 INFO run E3/logreg/all/standard/tuned/n3000/seed0 | hash 2b089296475c | git 82bd1abde8fd5abfa8eb40b2bc5fd795ca388b4b dirty=False
+2026-11-07 17:52:10,453 INFO xong: clean_val AUC 0.68374 | clean_test AUC 0.68279 | fit 0.1s

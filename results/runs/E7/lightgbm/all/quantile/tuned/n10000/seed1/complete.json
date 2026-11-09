@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "run_id": "E7/lightgbm/all/quantile/tuned/n10000/seed1",
+  "config_hash": "4b5ec75e9100b7d2293a5b6ff9e7f9eb7ddbbadaf8d129486fd70ccf092222a6",
+  "files": {
+    "artifacts.json": "63fd83b99852974d995435505a010dc1223e50c71c29820010c7e7ebec597f26",
+    "config.json": "13734f18b0fbfb706393dd4add1413c6cfb2e70af5f5349bfbbb98ca9d744991",
+    "metrics.json": "1f7d334c9873ce47d1fbb447c312d30fca549b96ec8e6adcd372918b4698ab5b",
+    "model.txt": "febe73cad6b960e7a899e39bb7826ae67baee7e8c9bd8be6159d06d08da94676",
+    "preds.npz": "d3d55916c122e7ec43be7394270b11929017cdbef63e60d94270681e8dbb91a1",
+    "preprocessor.joblib": "bb119d60afa1bfc3a5318c1e232c8bdf897c5d4decdf129376fce0d251d07508",
+    "rng_state.json": "5286426c87d96d4ce969dfc39705f15f77b22dffe9664c224328c32618144a34",
+    "run.log": "89b5e159f6171c2d03b8c95e262ecc386254cb954979c2230ee65b798e0a2a41",
+    "train_log.csv": "7f9fcda6021bff58315357faca34b0804ef3f0c8605e6dec2029b7e8998528e1"
+  }
+}

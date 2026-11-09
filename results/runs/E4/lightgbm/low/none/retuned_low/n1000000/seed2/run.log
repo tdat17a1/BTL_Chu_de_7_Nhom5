@@ -1,0 +1,2 @@
+2026-11-08 16:47:12,789 INFO run E4/lightgbm/low/none/retuned_low/n1000000/seed2 | hash 256daf81b663 | git 82bd1abde8fd5abfa8eb40b2bc5fd795ca388b4b dirty=False
+2026-11-08 17:00:47,569 INFO xong: clean_val AUC 0.76869 | clean_test AUC 0.76925 | fit 348.9s

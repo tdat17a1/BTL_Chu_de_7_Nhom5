@@ -1,0 +1,2 @@
+2026-11-07 17:53:53,232 INFO run E3/lightgbm/all/none/tuned/n3000/seed1 | hash febf7fbc8ca3 | git 82bd1abde8fd5abfa8eb40b2bc5fd795ca388b4b dirty=False
+2026-11-07 17:54:05,683 INFO xong: clean_val AUC 0.76685 | clean_test AUC 0.76677 | fit 6.7s

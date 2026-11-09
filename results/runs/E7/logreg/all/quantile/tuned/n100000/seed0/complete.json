@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "run_id": "E7/logreg/all/quantile/tuned/n100000/seed0",
+  "config_hash": "f74a0167def9b1cee45d05300c7cbbe9a1839518ff197c364c2c05e5e9b2c00a",
+  "files": {
+    "artifacts.json": "8d640e36d7d156c66c3e9b6719786ec8639407e1f543bfe4ba71110a7c2d8349",
+    "config.json": "4c4973dfd1494175b0f76de044e2633f57ecc81f48c0b08d5108687df13a48cc",
+    "metrics.json": "2b13fe6fdf6cf9d314a023958f2183ff16d9d0c2ae21c51945d05522e8646734",
+    "model.joblib": "5b7d4c961e0f5c199d3712f8c388b7a8813fd1ad30baf282dda8734f1f4342a5",
+    "preds.npz": "d8fd41c3998c6059e92ccc6094361a289d62d621586f7b2feb466802f59bf3a1",
+    "preprocessor.joblib": "631eed0740909a608cd9b4c07b6b1634d85f339c13cd77e7d743e4182fc7e3be",
+    "rng_state.json": "9ccb522236885bb70fd1250032071a6bd6d9637ac42cf70aca599a2da2002371",
+    "run.log": "de4977826ccff450fc0212b13e6c8800c32a0352ef6b8a13ac9afef053e815a7"
+  }
+}

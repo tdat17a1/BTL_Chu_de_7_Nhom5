@@ -1,0 +1,2 @@
+2026-11-08 20:32:42,331 INFO run E7/logreg/all/quantile/tuned/n10000/seed2 | hash 9df8bc294170 | git 82bd1abde8fd5abfa8eb40b2bc5fd795ca388b4b dirty=False
+2026-11-08 20:32:47,267 INFO xong: clean_val AUC 0.66552 | clean_test AUC 0.66485 | fit 0.1s

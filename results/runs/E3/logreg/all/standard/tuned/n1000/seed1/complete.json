@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "run_id": "E3/logreg/all/standard/tuned/n1000/seed1",
+  "config_hash": "60e12a9dbdbdc4e9d26c85b9cef3c87242cff754802241e23535eb057cc23082",
+  "files": {
+    "artifacts.json": "fa0c3c8f71538bbc7a57c03cbab59249dfa9e0b3a696a2aad69bc2541f16d061",
+    "config.json": "9cc50d49d3717d5b1dc06834c95a743a9e9a789084be04dce611209e32fcef44",
+    "metrics.json": "b5b184f8cdd48631ef16dbe9cc3f007fd972dda9889aa8de0ab3a32a3cdffe8c",
+    "model.joblib": "745896d8b56931d81da9eaefe9390b7228a0d44587ebdd5e17a011c6a63740c0",
+    "preds.npz": "4b3373d1adface883694b497d8589045fefb983eac2038c872ccedc279665fc1",
+    "preprocessor.joblib": "575ab0f24deab0d0626b502ab352cb6326e290e0ef427f18b62ffc9481aa2eca",
+    "rng_state.json": "4a8ff38f870d3e49539583bd345345365f8b0bd883487f5a969a5544adf1bfe8",
+    "run.log": "a874607304c266703124701cd011b80ed3f0d1916b4ac6e14ce2532e8a8dfc37"
+  }
+}

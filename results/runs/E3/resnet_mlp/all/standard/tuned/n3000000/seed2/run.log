@@ -1,0 +1,2 @@
+2026-11-08 04:44:00,666 INFO run E3/resnet_mlp/all/standard/tuned/n3000000/seed2 | hash 7c97da561f81 | git 82bd1abde8fd5abfa8eb40b2bc5fd795ca388b4b dirty=False
+2026-11-08 05:02:47,611 INFO xong: clean_val AUC 0.86188 | clean_test AUC 0.86228 | fit 1116.9s

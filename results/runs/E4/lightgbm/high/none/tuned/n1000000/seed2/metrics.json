@@ -1,0 +1,130 @@
+{
+  "schema_version": 1,
+  "run_id": "E4/lightgbm/high/none/tuned/n1000000/seed2",
+  "config_hash": "fc8922d2e8d869f57d431c63dbc9af2537e39dec9e0c514ff3639de6e6eeae09",
+  "host": "local_m2",
+  "finished_utc": "2026-11-07T23:17:23.051035+00:00",
+  "eval_sets": {
+    "clean_val": {
+      "rows": 477163,
+      "label_counts": {
+        "0": 212052,
+        "1": 265111
+      },
+      "signal_ratio": 0.5555984013848517,
+      "index_digest": "794f4b164fc3aed0ebe3bc496dd5dedce413b1e6989ae6b8dbfcdbb7a02d2d17",
+      "mask_sha256": "9451710cbdb6e1bf74c1ec14f4d004dbe184cd39a75f5701fd925c6f0ae5fb8c",
+      "metrics": {
+        "roc_auc": 0.7931002542370815,
+        "log_loss": 0.5422359561579406,
+        "brier": 0.18375939297931654,
+        "ece": 0.019746514972022376,
+        "accuracy_at_threshold": 0.7165748392058898,
+        "accuracy_at_0.5": 0.7152859714604862
+      }
+    },
+    "val_original": {
+      "rows": 500000,
+      "label_counts": {
+        "0": 234889,
+        "1": 265111
+      },
+      "signal_ratio": 0.530222,
+      "index_digest": "dbc6977f6bce94533f0e0a35915dee90af3337e82b87d796abee4ecef48ba7b2",
+      "mask_sha256": null,
+      "metrics": {
+        "roc_auc": 0.7933023674694843,
+        "log_loss": 0.5442055731269004,
+        "brier": 0.1845485730940764,
+        "ece": 0.0036633011200295296,
+        "accuracy_at_threshold": 0.71322,
+        "accuracy_at_0.5": 0.713774
+      }
+    },
+    "clean_test": {
+      "rows": 476089,
+      "label_counts": {
+        "0": 211582,
+        "1": 264507
+      },
+      "signal_ratio": 0.5555830947574928,
+      "index_digest": "2e88d37b70fce4f7c0da370aca20ea397dc1becb213de940aefa32cb0c65e828",
+      "mask_sha256": "57d0435bc8a2aa7ade8f38b4cb83f212f8a2c3c927a61a9d961fe274e6d761eb",
+      "metrics": {
+        "roc_auc": 0.7924732473727646,
+        "log_loss": 0.5429246435776502,
+        "brier": 0.18405847151691346,
+        "ece": 0.01997109543718576,
+        "accuracy_at_threshold": 0.7158493474959514,
+        "accuracy_at_0.5": 0.7148495344357882
+      }
+    },
+    "test_original": {
+      "rows": 500000,
+      "label_counts": {
+        "0": 235493,
+        "1": 264507
+      },
+      "signal_ratio": 0.529014,
+      "index_digest": "7a703d10eedc8b8d10a84c7dd40ef7f1a058acfbe4bc5dae10a6d2400f85e598",
+      "mask_sha256": null,
+      "metrics": {
+        "roc_auc": 0.7922949697213636,
+        "log_loss": 0.5453075871648032,
+        "brier": 0.18503118550300182,
+        "ece": 0.0023209247425696813,
+        "accuracy_at_threshold": 0.712172,
+        "accuracy_at_0.5": 0.713142
+      }
+    }
+  },
+  "selection": {
+    "selection_set": "clean_val",
+    "early_stopping_metric": "clean_val roc_auc",
+    "checkpoint_rule": "best_iteration_clean_val_auc",
+    "best_epoch_or_iteration": 1198,
+    "threshold": {
+      "value": 0.4726871848106384,
+      "source": "clean_val",
+      "objective": "max accuracy",
+      "clean_val_accuracy": 0.7165748392058898
+    }
+  },
+  "train_auc_subset": {
+    "rows": 100000,
+    "roc_auc": 0.814669021905178
+  },
+  "generalization_gap": 0.021568767668096456,
+  "cost": {
+    "fit_seconds": [
+      87.62319754203781
+    ],
+    "fit_seconds_median": 87.62319754203781,
+    "load_seconds": 2.9413278331048787,
+    "preprocess_seconds": 4.729209467768669e-05,
+    "predict_seconds_per_100k": 3.2860234160907567,
+    "predict_seconds_per_100k_iqr": 0.030159374698996544,
+    "peak_rss_gb": 1.441726464,
+    "peak_mps_driver_gb": null,
+    "peak_cuda_max_allocated_gb": null,
+    "benchmark_protocol": null
+  },
+  "model_info": {
+    "best_iteration": 1198,
+    "n_trees": 1198,
+    "effective_hp": {
+      "learning_rate": 0.022319352256440696,
+      "num_leaves": 220,
+      "min_child_samples": 604,
+      "feature_fraction": 0.559484951791344,
+      "bagging_fraction": 0.6999128656977276,
+      "lambda_l2": 0.05640006601072624
+    },
+    "early_stopping_enabled": true,
+    "checkpoint_rule": "best_iteration_clean_val_auc"
+  },
+  "runtime": {
+    "host": "local_m2",
+    "fingerprint_digest": "24eb516c172b885d5f2f8e01e83a163b839091e604cba3229f5b90cf6d72a2c5"
+  }
+}

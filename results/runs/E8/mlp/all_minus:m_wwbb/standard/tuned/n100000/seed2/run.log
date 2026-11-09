@@ -1,0 +1,2 @@
+2026-11-09 00:09:41,459 INFO run E8/mlp/all_minus:m_wwbb/standard/tuned/n100000/seed2 | hash 3e68ead834ba | git 82bd1abde8fd5abfa8eb40b2bc5fd795ca388b4b dirty=False
+2026-11-09 00:14:40,955 INFO xong: clean_val AUC 0.81600 | clean_test AUC 0.81642 | fit 292.4s
