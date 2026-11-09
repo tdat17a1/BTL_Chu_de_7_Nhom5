@@ -20,7 +20,7 @@
     "82bd1abde8fd5abfa8eb40b2bc5fd795ca388b4b"
   ],
   "analysis_code": {
-    "git_head": "d853cb17c4b48b3fccfad389d3c19fc997b4d592",
+    "git_head": "42b486ec4932163e13d8828c5876511e50817aee",
     "git_dirty": false
   },
   "decision_metric": "clean_test roc_auc",
@@ -291,6 +291,36 @@
     "H4": {
       "random_init_encoder": {
         "d_per_seed": [
+          0.03944338217434795,
+          0.7084984614546607,
+          0.047276625489718394
+        ],
+        "mean": 0.26507282303957563,
+        "ci95": [
+          -0.6889300579666313,
+          1.2190757040457827
+        ],
+        "lower_gt_0": false
+      },
+      "raw_input": {
+        "d_per_seed": [
+          0.06106405594371814,
+          0.06099574600010227,
+          0.06358026257068108
+        ],
+        "mean": 0.06188002150483383,
+        "ci95": [
+          0.05822126416635973,
+          0.06553877884330793
+        ],
+        "lower_gt_0": true
+      },
+      "confirmed_exploratory": false,
+      "note": "k = 3 seed: tham do (PROJECT_SPEC muc 7.2)"
+    },
+    "H4_do_nhay_hau_nghiem_sensitivity_min_active_0.001": {
+      "random_init_encoder": {
+        "d_per_seed": [
           0.008099705403735502,
           0.01106769288820314,
           0.0158027683589142
@@ -316,7 +346,8 @@
         "lower_gt_0": true
       },
       "confirmed_exploratory": true,
-      "note": "k = 3 seed: tham do (PROJECT_SPEC muc 7.2)"
+      "note": "k = 3 seed: tham do (PROJECT_SPEC muc 7.2)",
+      "khong_dung_de_quyet_dinh": true
     }
   }
 }
