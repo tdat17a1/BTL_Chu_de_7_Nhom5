@@ -87,7 +87,7 @@ tests/              test_configs, test_repro, test_analysis, test_data, test_met
 data/DATA_CARD.md   mô tả dữ liệu, toàn vẹn, kết quả audit, dòng trùng
 notebooks/01_eda.ipynb  EDA (đã chạy)
 results/            data_audit/, figures/eda_*, tables/eda_*, env/repro_check_*.json, runs/E0/, manifest.csv
-docs/               EXPERIMENT_LOG.md
+docs/               EXPERIMENT_LOG.md, COMMIT_MAP.md
 ```
 
 Cấu trúc đầy đủ dự kiến: [PROJECT_SPEC.md, mục 16](PROJECT_SPEC.md#16-cấu-trúc-thư-mục).
