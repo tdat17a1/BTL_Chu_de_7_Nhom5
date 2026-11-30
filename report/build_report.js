@@ -704,22 +704,24 @@ add(H1("Phân công công việc"),
         + "cơ chế lưu vết (config hash, commit, fingerprint) và bộ kiểm thử tự động.",
       "Huấn luyện: tuning E2 trên Google Colab (146/152 trial hoàn tất); chạy và nghiệm thu 390 run E3–E8 trên máy M2.",
       "Phân tích: kiểm định thống kê H1–H5, linear probe E9, phân tích lỗi E10, vẽ hình và lập bảng.",
-      "Viết báo cáo, quản lý kho mã nguồn GitHub, soạn bộ câu hỏi vấn đáp; giao việc và tổng hợp góp ý của các thành viên.",
+      "Viết báo cáo, quản lý kho mã nguồn GitHub; giao việc và tổng hợp kết quả kiểm tra của các thành viên.",
     ]],
-    ["Phạm Minh Tú", "23174600120", "Kiểm tra tái lập", [
-      "Clone kho mã từ GitHub, cài môi trường theo requirements.txt, chạy bộ kiểm thử tự động.",
-      "Chạy lại scripts/make_figures.py và report/build_report.js từ kết quả trong kho; đối chiếu hình, bảng với bản báo cáo.",
-      "Đọc soát mục 1–4 (giới thiệu, dữ liệu, phương pháp, giao thức thực nghiệm).",
+    ["Phạm Minh Tú", "23174600120", "Kiểm tra tái lập độc lập", [
+      "Dựng lại môi trường từ kho GitHub trên máy riêng; chạy bộ kiểm thử tự động.",
+      "Chạy lại pipeline dữ liệu (tải, kiểm SHA256, tiền xử lý, tập đánh giá sạch) và các run E3 ở n = 10k "
+        + "(LightGBM, MLP, seed 0) trên máy riêng; đối chiếu AUC với kết quả của nhóm.",
+      "Dựng lại hình và báo cáo từ kết quả trong kho (scripts/make_figures.py, report/build_report.js), đối chiếu với bản nộp.",
     ]],
-    ["Nguyễn Huy Hoàng", "23174600010", "Đối chiếu số liệu", [
-      "Đối chiếu số liệu trong Bảng 2–18, Tóm tắt và Kết luận với các file kết quả (results/analysis, "
+    ["Nguyễn Huy Hoàng", "23174600010", "Kiểm định số liệu", [
+      "Đối chiếu toàn bộ số liệu trong các bảng, Tóm tắt và Kết luận với các file kết quả (results/analysis, "
         + "results/error_analysis, results/probe).",
-      "Đọc soát mục 5–6 (kết quả Q1, Q2); kiểm tra định dạng: mục lục, đánh số và nguồn của bảng, hình.",
+      "Kiểm tra lại các đại lượng dẫn xuất (ΔAUC, ΔFE, tỉ lệ chi phí, tỉ lệ phần trăm) và tính nhất quán giữa hình, "
+        + "bảng và phần diễn giải ở mục 5–8.",
     ]],
-    ["Lê Khắc Dương", "23174600094", "Đọc soát và chuẩn bị vấn đáp", [
-      "Đọc soát mục 7–11 và các phụ lục.",
-      "Ôn bộ câu hỏi vấn đáp, đánh dấu các câu chưa rõ; cùng trưởng nhóm tập trả lời thử.",
-      "Tổng hợp danh sách lỗi và góp ý của cả nhóm để trưởng nhóm sửa trong bản cuối.",
+    ["Lê Khắc Dương", "23174600094", "Biên tập báo cáo", [
+      "Đọc soát và biên tập toàn bộ báo cáo: chính tả, câu chữ, thống nhất thuật ngữ Anh–Việt.",
+      "Kiểm tra định dạng: mục lục, đánh số và chú thích nguồn của bảng, hình; danh mục tài liệu tham khảo.",
+      "Tổng hợp góp ý của các thành viên thành danh sách chỉnh sửa cho bản cuối.",
     ]],
   ]),
   caption("Bảng 19. Phân công công việc"),
