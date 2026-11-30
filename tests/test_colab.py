@@ -368,28 +368,36 @@ EXEMPT = PROJECT["tuning"]["budget_exceptions"]["runs"]
 HAS_DATA = (ROOT / "data" / "processed" / "checksums.json").exists()
 
 
-def _readable_commit(old: str) -> str:
-    """Ma commit doc duoc noi dung trong repo nay. Lich su Git da viet lai sau khi chay (docs/COMMIT_MAP.md): ban clone
-    cong khai khong co object cua ma cu, nen dung ma hien tai tuong ung (cung cay ma nguon, config, ma tran)."""
-    if subprocess.run(["git", "cat-file", "-e", f"{old}^{{commit}}"], cwd=ROOT, capture_output=True).returncode == 0:
-        return old
+def _commit_map() -> dict:
+    """Ma cu -> ma hien tai trong docs/COMMIT_MAP.md (lich su Git da viet lai sau khi chay; cung logic ma nguon)."""
     rows = {}
     for line in (ROOT / "docs" / "COMMIT_MAP.md").read_text(encoding="utf-8").splitlines():
         cells = [c.strip().strip("`") for c in line.strip().strip("|").split("|")]
         if len(cells) >= 2 and all(len(c) == 40 and set(c) <= set("0123456789abcdef") for c in cells[:2]):
             rows[cells[0]] = cells[1]
+    return rows
+
+
+def _has_commit(sha: str) -> bool:
+    return subprocess.run(["git", "cat-file", "-e", f"{sha}^{{commit}}"], cwd=ROOT, capture_output=True).returncode == 0
+
+
+def _readable_commit(old: str) -> str:
+    """Ma commit doc duoc noi dung trong repo nay: ma cu neu object con, neu khong (ban clone cong khai) thi ma hien tai
+    tuong ung trong docs/COMMIT_MAP.md."""
+    if _has_commit(old):
+        return old
+    rows = _commit_map()
     assert old in rows, f"{old} khong co trong repo va khong co trong docs/COMMIT_MAP.md"
     return rows[old]
 
 
 def test_readable_commit_maps_rewritten_history():
-    """Ma cu E2 doc duoc: hoac object con trong repo, hoac thay bang ma hien tai trong COMMIT_MAP (cung cay btl7/,
-    configs/, config.json)."""
+    """Ma cu E2 co trong COMMIT_MAP, ma hien tai tuong ung co trong repo, va _readable_commit tra ve mot commit doc duoc."""
+    current = _commit_map()[E2_COMMIT]
+    assert _has_commit(current)
     commit = _readable_commit(E2_COMMIT)
-    assert commit == E2_COMMIT or commit.startswith("002b3e8")
-    tree = lambda c, p: subprocess.run(["git", "rev-parse", f"{c}:{p}"], cwd=ROOT, capture_output=True,
-                                       text=True, check=True).stdout.strip()
-    assert tree(commit, "btl7") == tree("002b3e8371b7d1200b5adade02ecab52e96687fb", "btl7")
+    assert commit in (E2_COMMIT, current) and _has_commit(commit)
 
 
 def test_check_complete_reports_missing_runs(tmp_path):

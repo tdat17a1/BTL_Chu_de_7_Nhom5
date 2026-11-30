@@ -529,3 +529,9 @@ Sửa test (commit `c262ff7`): `tests/test_colab.py` thêm `_readable_commit()`:
 ## 30/11/2026 — Biểu đồ hiệu chuẩn E10
 
 `scripts/plot_calibration.py` (chỉ đọc `results/error_analysis/calibration.csv` và `summary.json`, không chạy lại mô hình) vẽ `results/figures/fig_e10_calibration.png` cho LightGBM, ResNet-MLP và ensemble 0,5/0,5 (n = 3M, seed 0, 15 bin đều trên clean_test) và ghi `results/error_analysis/calibration_ece_check.json`. ECE tính lại từ CSV khớp `summary.json`: LightGBM 0,019432, ResNet-MLP 0,015763, ensemble 0,019909; chênh lệch tuyệt đối tối đa 3,5·10⁻¹⁸ (dung sai 10⁻¹²). Khổ hình được thu lại (6,6 × 8,4 in) để chữ đọc được trong báo cáo; số liệu không đổi. Báo cáo: thêm mục 2 (Cơ sở lý thuyết), Hình 7 và nhận xét hiệu chuẩn ở mục 9, Phụ lục C; các mục cũ 2–11 thành 3–12.
+
+## 30/11/2026 — Viết lại lịch sử Git lần 3
+
+Gỡ tên công cụ review khỏi chú thích, docstring và tài liệu trong 56 phiên bản file (22 đường dẫn) ở các commit cũ; trước đây phần này được sửa bằng một commit mới (`ba350dd`), nay sửa thẳng trong lịch sử bằng cùng quy tắc (kết quả trùng bản đã sửa ở commit đó). Kiểm tra: mọi file Python có AST (bỏ qua docstring) trùng khít bản cũ, notebook chỉ khác chú thích; 37 cặp commit giữ nguyên tác giả và thời điểm; cây file ở HEAD không đổi; với 28 commit gốc, `configs/`, `config.json`, `results/`, `report/` có cùng mã băm. Không còn commit nào chứa tên công cụ. Sao lưu lịch sử trước khi viết lại: `../BTL7_backup/BTL_Chu_de_7_history_truoc_viet_lai_lan3_20261130.bundle`.
+
+Các mã commit nhắc ở các mục ngày 30/11 phía trên là **mã trung gian**: `002b3e8` → `d90b55d`, `6afb09c` → `ddc9328`, `f54a719` → `8f11d8c`, `c262ff7` → `79f5d95` (đầy đủ ở `docs/COMMIT_MAP.md`, Bảng 2). Bộ kiểm thử trên bản clone mới được chạy lại ở mã mới; `results/env/pytest_public_clone_20261130.json` ghi kết quả lần chạy lại này.

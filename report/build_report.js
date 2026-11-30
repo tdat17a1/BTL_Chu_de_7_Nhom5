@@ -900,6 +900,22 @@ add(H1("Phân công công việc"),
   caption("Bảng 19. Phân công công việc"),
 );
 
+// Doi chieu ma commit (docs/COMMIT_MAP.md): ma goc / trung gian -> ma hien tai (lich su Git da viet lai, cung logic)
+const COMMIT_MAP = (() => {
+  const m = {};
+  if (!exists(R("docs/COMMIT_MAP.md"))) return m;
+  for (const line of fs.readFileSync(R("docs/COMMIT_MAP.md"), "utf8").split("\n")) {
+    const c = line.split("|").map((x) => x.trim().replace(/`/g, "")).filter(Boolean);
+    if (c.length >= 2 && /^[0-9a-f]{40}$/.test(c[0]) && /^[0-9a-f]{40}$/.test(c[1])) m[c[0]] = c[1];
+  }
+  return m;
+})();
+const curSha = (sha) => {
+  const k = Object.keys(COMMIT_MAP).find((x) => x.startsWith(sha));
+  if (!k) throw new Error(`docs/COMMIT_MAP.md khong co ${sha}`);
+  return COMMIT_MAP[k].slice(0, 7);
+};
+
 // Phu luc C: kiem tra tai lap tu ban clone cong khai (Pham Minh Tu). So lieu doc tu repro_check_independent_review_*.json.
 function appendixC() {
   const rv = json(R("results/env/repro_check_independent_review_20261130.json"));
@@ -912,7 +928,8 @@ function appendixC() {
   const allMatch = rv.all_listed_numbers_match && rv.comparisons.every((c) => c.difference === 0);
   return [
     H1("Phụ lục C. Kết quả kiểm tra tái lập"),
-    P(`Ngày 30/11/2026, dự án được dựng lại từ bản clone công khai trên GitHub (commit ${rv.git_head.slice(0, 7)}) trong môi `
+    P(`Ngày 30/11/2026, dự án được dựng lại từ bản clone công khai trên GitHub (commit ${rv.git_head.slice(0, 7)}, nay là `
+      + `${curSha(rv.git_head)}, cùng nội dung) trong môi `
       + `trường Python mới (Python ${env.python.split(" ")[0]}, cài đúng requirements.txt), không sửa mã nguồn. Kiểm tra chạy `
       + `trên chính máy ${env.cpu} (${int(env.ram_bytes / 2 ** 30)} GB RAM) của nhóm, nên đây là tái lập trong môi trường sạch, `
       + "chưa phải trên phần cứng độc lập. Các bước: cài đặt và chạy bộ kiểm thử; tải dữ liệu và kiểm SHA256; "
@@ -933,8 +950,8 @@ function appendixC() {
     P(`Bộ kiểm thử: trước khi có dữ liệu, ${pb.passed} test đạt, ${pb.skipped} bỏ qua; sau khi có dữ liệu, ${pa.passed} đạt, `
       + `${pa.skipped} bỏ qua (cần artifact E1/E2 không nằm trong Git) và ${pa.failed} thất bại. Test thất bại `
       + "(test_resolve_at_runs_snapshot_code_and_config) đọc mã nguồn tại commit E2 theo mã cũ 94574c9, không còn trong kho "
-      + "công khai sau khi lịch sử Git được chỉnh lại. Chạy lại phép kiểm tra này với mã hiện tại tương ứng 002b3e8 (cùng mã "
-      + "nguồn, docs/COMMIT_MAP.md) thì đạt."
+      + "công khai sau khi lịch sử Git được chỉnh lại. Chạy lại phép kiểm tra này với mã hiện tại tương ứng "
+      + `${curSha("94574c9")} (cùng logic mã nguồn, docs/COMMIT_MAP.md) thì đạt.`
       + (pc && pcData && pc.passed ? ` Sau đó test được sửa để tự dùng mã hiện tại khi bản clone không có mã cũ; trên một bản `
         + `clone mới chỉ có lịch sử công khai (commit ${pc.git_head.slice(0, 7)}), bộ kiểm thử có dữ liệu cho ${pcData.passed} đạt, `
         + `${pcData.skipped} bỏ qua, ${pcData.failed} thất bại (results/env/pytest_public_clone_20261130.json).` : "")
@@ -973,10 +990,11 @@ add(H1("Tài liệu tham khảo"),
   H1("Phụ lục A. Tái lập"),
   P("Mã nguồn, cấu hình, kết quả và nhật ký nằm trong kho Git của dự án: https://github.com/tdat17a1/BTL_Chu_de_7_Nhom5. "
     + "Các mã commit ghi trong file kết quả (trường git_head) là mã trước khi lịch sử Git được chỉnh lại; bảng đối chiếu "
-    + "sang mã hiện tại (cùng mã nguồn) nằm ở docs/COMMIT_MAP.md. Các bước chính:"),
+    + "sang mã hiện tại (cùng logic mã nguồn, chỉ khác câu chữ trong chú thích và tài liệu) nằm ở docs/COMMIT_MAP.md. "
+    + "Các bước chính:"),
   bullet("Dữ liệu: scripts/prepare_data.py, scripts/check_leakage.py (audit), kiểm SHA256 trong data/processed/checksums.json."),
-  bullet("Tuning E2 (Colab): notebooks/colab_e2.ipynb ở commit 002b3e8 (mã cũ 94574c9); nghiệm thu scripts/check_complete.py --config-commit; gộp scripts/aggregate_tuning.py."),
-  bullet("E3–E8: scripts/run_experiment.py --experiment EX ở commit 6afb09c (mã cũ 82bd1ab); nghiệm thu check_complete."),
+  bullet(`Tuning E2 (Colab): notebooks/colab_e2.ipynb ở commit ${curSha("94574c9")} (mã gốc 94574c9); nghiệm thu scripts/check_complete.py --config-commit; gộp scripts/aggregate_tuning.py.`),
+  bullet(`E3–E8: scripts/run_experiment.py --experiment EX ở commit ${curSha("82bd1ab")} (mã gốc 82bd1ab); nghiệm thu check_complete.`),
   bullet("Phân tích: scripts/analyze_results.py, scripts/make_figures.py, scripts/run_probe.py, scripts/freeze_e10.py, scripts/run_error_analysis.py, scripts/plot_calibration.py."),
   bullet("Báo cáo: node report/build_report.js."),
   H1("Phụ lục B. Siêu tham số đã chọn"),

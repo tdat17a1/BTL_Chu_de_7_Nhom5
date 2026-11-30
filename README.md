@@ -97,7 +97,7 @@ npm ci --prefix report && node report/build_report.js                          #
 - Chạy lại trực tiếp được: bộ kiểm thử, dữ liệu và audit, `repro_check`, E0, từng run riêng lẻ, `make_figures.py`, `plot_calibration.py` và `build_report.js` (ba bước cuối dùng kết quả đã commit trong `results/`). Trên một bản clone mới, bộ kiểm thử đạt toàn bộ (201 đạt, 4 bỏ qua vì cần artifact E1/E2 ngoài Git; `results/env/pytest_public_clone_20261130.json`).
 - Bốn bước nghiệm thu và phân tích chính thức (`check_complete`, `analyze_results`, `run_probe`, `freeze_e10` / `run_error_analysis`) cần thêm hai thứ không có trong bản clone:
   - Các artifact lớn (`preds.npz`, `model.*`, `preprocessor.joblib`). Chúng không nằm trong Git (PROJECT_SPEC mục 10.3, hai lớp lưu trữ) mà được sao lưu riêng, kèm danh sách SHA256.
-  - Các commit gốc ghi trong trường `git_head` của từng run. Lịch sử Git đã được viết lại sau khi chạy, nên mã commit trong các file kết quả là mã cũ; mã hiện tại tương ứng (cùng mã nguồn) nằm ở [docs/COMMIT_MAP.md](docs/COMMIT_MAP.md). Ví dụ: E3–E8 chạy ở `82bd1ab` (cũ), tương ứng `6afb09c` (mới).
+  - Các commit gốc ghi trong trường `git_head` của từng run. Lịch sử Git đã được viết lại sau khi chạy, nên mã commit trong các file kết quả là mã cũ; mã hiện tại tương ứng (cùng logic mã nguồn, chỉ khác câu chữ trong chú thích và tài liệu) nằm ở [docs/COMMIT_MAP.md](docs/COMMIT_MAP.md). Ví dụ: E3–E8 chạy ở `82bd1ab` (gốc), tương ứng `ddc9328` (hiện tại).
 
 ## Cấu trúc thư mục
 
