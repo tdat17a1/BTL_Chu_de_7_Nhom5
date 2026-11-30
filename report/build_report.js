@@ -38,7 +38,11 @@ const csv = (p) => (exists(p) ? parseCSV(fs.readFileSync(p, "utf8")) : null);
 const json = (p) => (exists(p) ? JSON.parse(fs.readFileSync(p, "utf8")) : null);
 
 const num = (x, d = 4) => (x === null || x === undefined || x === "" ? "—"
-  : Number(x).toFixed(d).replace(".", ","));
+  : Number(x).toFixed(d).replace(".", ",").replace(/^-(0,?0*)$/, "$1").replace(/^-/, "−"));   // -0,0000 -> 0,0000;
+                                                                 // dau tru that (U+2212), thong nhat voi phan chu
+// thoi gian (giay): du chu so de gia tri nho khong bi lam tron ve 0
+const secs = (x) => (x === null || x === undefined || x === "" ? "—"
+  : num(x, +x < 1 ? 2 : +x < 10 ? 1 : 0));
 const int = (x) => Number(x).toLocaleString("de-DE");          // 11.000.000
 const fmtN = (n) => (n >= 1e6 ? `${n / 1e6}M` : `${n / 1e3}k`);
 
@@ -75,7 +79,7 @@ function table(header, rows, widths, opt = {}) {
     rows: [
       new TableRow({ tableHeader: true, children: header.map((h, i) => cell(h, widths[i], true, AlignmentType.CENTER)) }),
       ...rows.map((r) => new TableRow({ children: r.map((v, i) => cell(v, widths[i], false,
-        i === 0 ? AlignmentType.LEFT : AlignmentType.CENTER)) })),
+        i === 0 || (opt.left || []).includes(i) ? AlignmentType.LEFT : AlignmentType.CENTER)) })),
     ],
   });
 }
@@ -87,7 +91,8 @@ function pngSize(file) {
 function figure(file, cap, what) {
   if (!exists(file)) return [PENDING(`${what} (${path.relative(ROOT, file)})`), caption(cap)];
   const { w, h } = pngSize(file);
-  const width = 570;                                             // ~15 cm
+  // ~13 cm, cao toi da 340 px (~9 cm): hinh nho hon de khong bi day sang trang sau, tranh khoang trang lon
+  const width = Math.min(500, Math.round((340 * w) / h));
   return [new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 0 },
     children: [new ImageRun({ type: "png", data: fs.readFileSync(file),
       transformation: { width, height: Math.round((width * h) / w) } })] }), caption(cap)];
@@ -353,7 +358,7 @@ function q1() {
   })]), [900, 1634, 1634, 1634, 1634, 1635], { size: 19 });
   const maxDiff = Math.max(...e3.map((r) => Math.abs(+r.mean - +r.test_original_auc_mean)));
   const cost = table(["n", ...M3.map((m) => MODEL[m])], ns.filter((n) => [1000, 100000, 1000000, 3000000].includes(n))
-    .map((n) => [fmtN(n), ...M3.map((m) => (cell(m, n) ? num(cell(m, n).fit_seconds_median, 0) : "—"))]),
+    .map((n) => [fmtN(n), ...M3.map((m) => (cell(m, n) ? secs(cell(m, n).fit_seconds_median) : "—"))]),
   [900, 1634, 1634, 1634, 1634, 1635], { size: 20 });
   const h1 = h("H1"), h2 = h("H2"), h2r = h("H2_resnet_mlp_phu"), h1r = h("H1_resnet_mlp_phu");
   const d = (n, m) => +cell(m, n).mean - +cell("lightgbm", n).mean;
@@ -383,11 +388,10 @@ function q1() {
       + "Ở dữ liệu ít, mô hình cây với độ thiên lệch quy nạp phù hợp dữ liệu bảng (chia ngưỡng theo từng đặc trưng) học "
       + "hiệu quả hơn mạng nơ-ron nhiều tham số."]));
   } else out.push(PENDING("H1"));
-  out.push(H2("5.2. Chênh lệch theo n và điểm giao nhau (H2)"),
-    ...figure(FIG("fig_q1_delta_auc.png"), "Hình 2. ΔAUC(DL − LightGBM) theo n; đường mảnh là từng seed", "ΔAUC theo n"));
+  out.push(H2("5.2. Chênh lệch theo n và điểm giao nhau (H2)"));     // chu truoc hinh: tranh khoang trang cuoi trang
   if (h2) {
     const st = h2.n_star, str = h2r && h2r.n_star;
-    out.push(P([`Slope của ΔAUC(MLP − LightGBM) theo log₁₀ n là ${h2.slopes.map((x) => num(x, 4)).join("; ")} (seed 0, 1, 2), `
+    out.push(P([`Slope của ΔAUC(MLP − LightGBM) theo log₁₀ n (Hình 2) là ${h2.slopes.map((x) => num(x, 4)).join("; ")} (seed 0, 1, 2), `
       + `trung bình ${num(h2.mean, 4)} với t-CI 95% ${ci(h2.ci95[0], h2.ci95[1])}; cận dưới dương nên H2 được `
       + `${h2.confirmed_exploratory ? "xác nhận (thăm dò, k = 3)" : "không xác nhận"}. Nói cách khác, mỗi lần n tăng 10 lần, `
       + `MLP thu hẹp khoảng cách với LightGBM thêm khoảng ${num(h2.mean, 3)} AUC. Đường trung bình đổi dấu tại n* ≈ `
@@ -400,6 +404,7 @@ function q1() {
       + "mô hình đều bị ngân sách huấn luyện ràng buộc, nên khoảng cách ở 3M là so sánh dưới ngân sách cố định, không đủ để "
       + "kết luận xu hướng sau 1M."));
   } else out.push(PENDING("H2"));
+  out.push(...figure(FIG("fig_q1_delta_auc.png"), "Hình 2. ΔAUC(DL − LightGBM) theo n; đường mảnh là từng seed", "ΔAUC theo n"));
   out.push(H2("5.3. Chi phí huấn luyện"),
     ...figure(FIG("fig_q1_cost.png"), "Hình 3. Thời gian fit theo n trên M2 (thang log)", "chi phí E3"),
     cost, caption("Bảng 10. Thời gian fit (giây, median theo seed) trên M2 với HP đã tune. Nguồn: e3_summary.csv"),
@@ -551,8 +556,8 @@ function ablation() {
     + "weight decay tuned ở anchor nhỏ chỉ khoảng 4,9·10⁻⁶; với AdamW, mỗi bước nhân trọng số với 1 − lr·wd ≈ 1 − 3·10⁻⁹, nhỏ "
     + "hơn độ phân giải của float32, nên bước decay không làm đổi trọng số. Tắt early stopping (chạy đủ 200 epoch, lấy "
     + "epoch cuối) cũng không đổi AUC, vì lịch cosine đưa learning rate về rất nhỏ ở cuối nên mô hình ổn định."]),
-  P(`Về optimizer, SGD thuần kém rõ rệt ngay cả ở learning rate tốt nhất (Δ = ${num(d(best[0]).mean, 3)}) và nhiều run chạy hết `
-    + `200 epoch mà chưa hội tụ. Thêm momentum 0,9 đưa SGD về gần baseline (Δ = ${num(d(best[1]).mean, 4)}); RMSprop và Adam ở `
+  P(`Về optimizer, SGD thuần kém rõ rệt ngay cả ở learning rate tốt nhất (Δ = ${num(d(best[0]).mean, 3)}); một số run SGD `
+    + `(learning rate nhỏ) có best epoch đúng bằng giới hạn 200, tức chưa hội tụ. Thêm momentum 0,9 đưa SGD về gần baseline (Δ = ${num(d(best[1]).mean, 4)}); RMSprop và Adam ở `
     + "learning rate phù hợp ngang hoặc nhỉnh hơn baseline AdamW rất ít. Đúng như bài giảng về tối ưu, momentum và learning "
     + "rate thích nghi là điều kiện để MLP sâu học tốt; còn giữa các optimizer thích nghi, khác biệt nhỏ hơn nhiều so với "
     + "khác biệt do regularization.")
@@ -670,6 +675,21 @@ add(H1("9. Thảo luận"),
     + "sách huấn luyện cố định đã mô tả."),
 );
 
+// Phan cong: chi ghi phan viec da xac nhan; o vang = nhom tu dien phan viec thuc te truoc khi nop
+const TODO_ROLE = () => pending("Nhóm điền phần việc thực tế", "ĐIỀN");
+add(H1("Phân công công việc"),
+  table(["Thành viên", "MSSV", "Vai trò và công việc"], [
+    ["Đỗ Tuấn Đạt", "23174600041", [run("Trưởng nhóm, bao quát toàn bộ dự án: ", { bold: true, size: 22 }),
+      run("xây dựng đặc tả, giả thuyết và giao thức thực nghiệm; xử lý và kiểm tra dữ liệu (audit, tập đánh giá sạch, EDA); "
+        + "cài đặt mô hình và pipeline huấn luyện; tuning E2 trên Colab; chạy thực nghiệm E3–E10; phân tích thống kê H1–H5; "
+        + "viết báo cáo, quản lý mã nguồn và chuẩn bị vấn đáp.", { size: 22 })]],
+    ["Phạm Minh Tú", "23174600120", [TODO_ROLE()]],
+    ["Nguyễn Huy Hoàng", "23174600010", [TODO_ROLE()]],
+    ["Lê Khắc Dương", "23174600094", [TODO_ROLE()]],
+  ], [2300, 1500, 5271], { left: [2] }),
+  caption("Bảng 19. Phân công công việc"),
+);
+
 // Tai lieu tham khao, phu luc
 add(H1("Tài liệu tham khảo"),
   P("[1] Whiteson, D. (2014). HIGGS [Dataset]. UCI Machine Learning Repository. https://doi.org/10.24432/C5V312"),
@@ -679,10 +699,12 @@ add(H1("Tài liệu tham khảo"),
     + "Optimization)."),
   P("[4] Thư viện: PyTorch 2.14.1, LightGBM 4.7.0, scikit-learn 1.9.1, NumPy 2.5.4 (requirements.txt)."),
   H1("Phụ lục A. Tái lập"),
-  P("Mã nguồn, cấu hình và nhật ký nằm trong kho Git của dự án. Các bước chính:"),
+  P("Mã nguồn, cấu hình, kết quả và nhật ký nằm trong kho Git của dự án: https://github.com/tdat17a1/BTL_Chu_de_7_Nhom5. "
+    + "Các mã commit ghi trong file kết quả (trường git_head) là mã trước khi lịch sử Git được chỉnh lại; bảng đối chiếu "
+    + "sang mã hiện tại (cùng mã nguồn) nằm ở docs/COMMIT_MAP.md. Các bước chính:"),
   bullet("Dữ liệu: scripts/prepare_data.py, scripts/check_leakage.py (audit), kiểm SHA256 trong data/processed/checksums.json."),
-  bullet("Tuning E2 (Colab): notebooks/colab_e2.ipynb ở commit 94574c9; nghiệm thu scripts/check_complete.py --config-commit; gộp scripts/aggregate_tuning.py."),
-  bullet("E3–E8: scripts/run_experiment.py --experiment EX ở commit 82bd1ab; nghiệm thu check_complete."),
+  bullet("Tuning E2 (Colab): notebooks/colab_e2.ipynb ở commit 002b3e8 (mã cũ 94574c9); nghiệm thu scripts/check_complete.py --config-commit; gộp scripts/aggregate_tuning.py."),
+  bullet("E3–E8: scripts/run_experiment.py --experiment EX ở commit 6afb09c (mã cũ 82bd1ab); nghiệm thu check_complete."),
   bullet("Phân tích: scripts/analyze_results.py, scripts/make_figures.py, scripts/run_probe.py, scripts/freeze_e10.py, scripts/run_error_analysis.py."),
   bullet("Báo cáo: node report/build_report.js."),
   H1("Phụ lục B. Siêu tham số đã chọn"),
