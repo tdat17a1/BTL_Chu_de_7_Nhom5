@@ -1,0 +1,35 @@
+{
+  "calibration_sha256": "5f60956117eb634ccdb69d41a93ff82f401777fecbdcfdfd9bb773f923a3ccf0",
+  "summary_sha256": "553c2059950f5aa42a9fb8575961cee87fd7af2eb7b7d75fb80f7e324685320d",
+  "bins": 15,
+  "clean_test_rows": 476089,
+  "absolute_tolerance": 1e-12,
+  "formula": "sum((count / N) * abs(mean_y - mean_p)); empty bins contribute 0",
+  "models": {
+    "tree": {
+      "n": 476089,
+      "nonempty_bins": 15,
+      "ece_from_csv": 0.019432400791865118,
+      "ece_summary": 0.019432400791865114,
+      "absolute_difference": 3.469446951953614e-18,
+      "passed": true
+    },
+    "dl": {
+      "n": 476089,
+      "nonempty_bins": 15,
+      "ece_from_csv": 0.015762578717966408,
+      "ece_summary": 0.01576257871796641,
+      "absolute_difference": 3.469446951953614e-18,
+      "passed": true
+    },
+    "ensemble": {
+      "n": 476089,
+      "nonempty_bins": 15,
+      "ece_from_csv": 0.01990938732380713,
+      "ece_summary": 0.01990938732380713,
+      "absolute_difference": 0.0,
+      "passed": true
+    }
+  },
+  "passed": true
+}

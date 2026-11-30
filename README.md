@@ -27,9 +27,9 @@ AUC là ROC-AUC trên `clean_test` (tập test đã loại các dòng trùng v�
 | GĐ3. Tuning | Hoàn thành: E2 trên Google Colab, 146/152 trial + 6 miễn trừ ngân sách có ghi lý do (`config.json` → `tuning.budget_exceptions`); cắt giảm phạm vi ngày 07/11 (dừng ở n = 3M) |
 | GĐ4. Thực nghiệm Q1, Q2 | Hoàn thành: E3, E4, E7, E8 |
 | GĐ5. Ablation, probe, phân tích lỗi | Hoàn thành: E5, E6 (ablation), E9 (linear probe), E10 (phân tích lỗi trên lựa chọn đã đóng băng trước khi đọc test). E3–E8: 390/390 run nghiệm thu ở cùng một commit sạch |
-| GĐ6. Báo cáo | Hoàn thành: [report/BaoCao_ChuDe7.pdf](report/BaoCao_ChuDe7.pdf) |
+| GĐ6. Báo cáo | Hoàn thành: [report/BaoCao_ChuDe7.pdf](report/BaoCao_ChuDe7.pdf) (gồm Cơ sở lý thuyết, phân tích hiệu chuẩn E10, Phụ lục C kiểm tra tái lập) |
 | GĐ7. Slide | Không làm (quyết định ngày 09/11) |
-| GĐ8. Đóng băng, kiểm tra tái lập | Artifact lớn E1–E8 đã sao lưu ngoài Git và kiểm SHA256; kiểm tra tái lập độc lập trên máy khác đang thực hiện |
+| GĐ8. Đóng băng, kiểm tra tái lập | Artifact lớn E1–E8 đã sao lưu ngoài Git và kiểm SHA256. Đã dựng lại từ bản clone công khai trong môi trường mới (30/11): dữ liệu, `repro_check` và hai run E3 n = 10k khớp chính xác (Phụ lục C, `results/env/repro_check_independent_review_20261130.json`); chưa kiểm tra trên phần cứng độc lập |
 
 ## Cài đặt
 
@@ -88,12 +88,13 @@ E2 (tuning) chạy **chỉ** trên Google Colab: `notebooks/colab_e2.ipynb` (ven
 .venv/bin/python -I scripts/freeze_e10.py --expected-commit <SHA_E3_E8>        # E10: đóng băng lựa chọn (chỉ clean_val), commit file trước bước sau
 .venv/bin/python -I scripts/run_error_analysis.py                              # E10 -> results/error_analysis/
 .venv/bin/python -I scripts/make_figures.py                                    # -> results/figures/
+.venv/bin/python -I scripts/plot_calibration.py                                # E10: biểu đồ hiệu chuẩn + đối chiếu ECE (chỉ đọc calibration.csv, summary.json)
 npm ci --prefix report && node report/build_report.js                          # -> report/BaoCao_ChuDe7.docx (mọi số liệu đọc từ results/)
 ```
 
 **Phạm vi tái lập từ một bản clone:**
 
-- Chạy lại trực tiếp được: bộ kiểm thử, dữ liệu và audit, `repro_check`, E0, từng run riêng lẻ, `make_figures.py` và `build_report.js` (hai bước cuối dùng kết quả đã commit trong `results/`).
+- Chạy lại trực tiếp được: bộ kiểm thử, dữ liệu và audit, `repro_check`, E0, từng run riêng lẻ, `make_figures.py`, `plot_calibration.py` và `build_report.js` (ba bước cuối dùng kết quả đã commit trong `results/`). Một test (`test_resolve_at_runs_snapshot_code_and_config`) cần commit gốc `94574c9` nên thất bại trên bản clone; xem Phụ lục C.
 - Bốn bước nghiệm thu và phân tích chính thức (`check_complete`, `analyze_results`, `run_probe`, `freeze_e10` / `run_error_analysis`) cần thêm hai thứ không có trong bản clone:
   - Các artifact lớn (`preds.npz`, `model.*`, `preprocessor.joblib`). Chúng không nằm trong Git (PROJECT_SPEC mục 10.3, hai lớp lưu trữ) mà được sao lưu riêng, kèm danh sách SHA256.
   - Các commit gốc ghi trong trường `git_head` của từng run. Lịch sử Git đã được viết lại sau khi chạy, nên mã commit trong các file kết quả là mã cũ; mã hiện tại tương ứng (cùng mã nguồn) nằm ở [docs/COMMIT_MAP.md](docs/COMMIT_MAP.md). Ví dụ: E3–E8 chạy ở `82bd1ab` (cũ), tương ứng `6afb09c` (mới).
@@ -113,7 +114,7 @@ btl7/                   gói Python: config, data, preprocessing, metrics, model
 scripts/                dữ liệu (download_data, prepare_data, check_leakage, verify_processed), thực nghiệm
                         (run_experiment, repro_check, merge_results, check_complete, aggregate_tuning, bench_epoch,
                         estimate_runtime), phân tích (analyze_results, run_probe, freeze_e10, run_error_analysis,
-                        make_figures)
+                        make_figures, plot_calibration)
 tests/                  bộ kiểm thử pytest
 notebooks/              01_eda.ipynb (EDA), colab_e2.ipynb (tuning E2 trên Colab)
 data/DATA_CARD.md       mô tả dữ liệu, toàn vẹn, kết quả audit, dòng trùng

@@ -1,0 +1,32 @@
+[PASS] danh tinh nguon: raw khop kich thuoc + sha256 tham chieu: HIGGS.csv.gz: size_ok=True, reference_present=True, sha_ok=True (ea302c18164d4e3d... vs ea302c18164d4e3d...)
+[PASS] X dtype/shape: dtype=<f4, shape=(11000000, 28)
+[PASS] y dtype/shape: dtype=uint8, shape=(11000000,)
+[PASS] label domain {0,1}: unique=[0, 1]
+[PASS] X finite (khong NaN/Inf): quet toan bo 11000000 dong
+Quet raw (parser doc lap) ...
+[PASS] raw so dong: 11000000 dong
+[PASS] raw moi dong 29 truong: dong loi dau tien: []
+[PASS] raw == processed tai dong kiem: 1010 dong (10 co dinh + 1000 ngau nhien seed 2026); lech: []
+[PASS] split roi nhau va phu kin [0, N): {"train_pool": {"start": 0, "stop": 10000000}, "val": {"start": 10000000, "stop": 10500000}, "test": {"start": 10500000, "stop": 11000000, "note": "500k dong cuoi, theo split goc cua Baldi et al. 2014"}}
+[PASS] test = 500000 dong cuoi cua raw: dong [10500000, 10999999] cua raw khop processed; khong co hoan vi truoc khi ghi
+[PASS] schema 28 cot (ten + thu tu) khop schema chuan: feature_schema_sha256 = 05f7956e77f91d80... (chuan 05f7956e77f91d80...)
+[PASS] perm_seed0 la hoan vi cua train_pool: dtype=int32, size=10000000; chi so trong [0, 10000000)
+[PASS] perm_seed1 la hoan vi cua train_pool: dtype=int32, size=10000000; chi so trong [0, 10000000)
+[PASS] perm_seed2 la hoan vi cua train_pool: dtype=int32, size=10000000; chi so trong [0, 10000000)
+[PASS] perm_seed3 la hoan vi cua train_pool: dtype=int32, size=10000000; chi so trong [0, 10000000)
+[PASS] perm_seed4 la hoan vi cua train_pool: dtype=int32, size=10000000; chi so trong [0, 10000000)
+[PASS] perm_seed2026 la hoan vi cua train_pool: dtype=int32, size=10000000; chi so trong [0, 10000000)
+[PASS] sha256 khop checksums.json: 13 file; lech: []
+Tim dong trung ...
+[WARN] dong trung giua cac split: 46651 nhom; test co ban sao trong train_pool: {'count': 22767, 'denominator': 500000, 'percent': 4.5534}
+[WARN] dong trung trong cung split: tong 274574 nhom (553272 dong); theo split: {'train_pool': 226823, 'val': 532, 'test': 568}; nhan mau thuan: 0 nhom
+[PASS] mat na sach khop dinh nghia (tinh lai tu nhom trung): clean_val=477163, clean_test=476089
+[PASS] clean_val khong trung train_pool; clean_test khong trung train_pool/val: dong clean_val co hash trong train_pool: 0; dong clean_test co hash trong train_pool/val: 0
+[PASS] khong co cot tuong quan voi so thu tu dong (ID/thoi gian): max |Spearman| = 0.0023 (jet3_eta), mau 1000000 dong
+[PASS] nhan khong phu thuoc thu tu dong (tu tuong quan lag-1): lag-1 = 0.00015
+[PASS] ti le nhan theo khoi 500k on dinh: min=0.5282, max=0.5320, 22 khoi
+[PASS] cot pT/nang luong/b-tag/khoi luong khong am: {'lepton_pT': 0.2747, 'missing_energy_magnitude': 0.0002, 'jet1_pt': 0.1375, 'jet1_btag': 0.0, 'jet2_pt': 0.189, 'jet2_btag': 0.0, 'jet3_pt': 0.2636, 'jet3_btag': 0.0, 'jet4_pt': 0.3654, 'jet4_btag': 0.0, 'm_jj': 0.0751, 'm_jjj': 0.1987, 'm_lv': 0.083, 'm_jlv': 0.132, 'm_bb': 0.0479, 'm_wbb': 0.2951, 'm_wwbb': 0.3307}
+[PASS] cot b-tag chi co it gia tri roi rac: {'jet1_btag': 3, 'jet2_btag': 3, 'jet3_btag': 3, 'jet4_btag': 3}
+[PASS] cot phi doi xung quanh 0: {'lepton_phi': [-1.7425, 1.7432], 'missing_energy_phi': [-1.7439, 1.7433], 'jet1_phi': [-1.7412, 1.7415], 'jet2_phi': [-1.7424, 1.7432], 'jet3_phi': [-1.7421, 1.7429], 'jet4_phi': [-1.7427, 1.7434]}
+
+HARD FAIL: 0 | WARN: 2 | bao cao: results/data_audit/audit_report.json

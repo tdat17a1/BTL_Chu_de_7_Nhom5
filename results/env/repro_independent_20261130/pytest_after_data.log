@@ -1,0 +1,35 @@
+.............................................Fsss...........s........... [ 35%]
+........................................................................ [ 70%]
+............................................................             [100%]
+=================================== FAILURES ===================================
+________________ test_resolve_at_runs_snapshot_code_and_config _________________
+
+    @pytest.mark.skipif(not HAS_DATA, reason="can data/processed (checksums.json)")
+    def test_resolve_at_runs_snapshot_code_and_config():
+        """GD3-E2-M1: resolve bang code + config + ma tran TAI commit (worktree tam), khong phai cay hien tai."""
+        cc = _script("check_complete")
+        rid = "E2/mlp/all/standard/trial_03/n10000/seed2026"
+>       configs, logu = cc.resolve_at(E2_COMMIT, "E2", [rid])
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_colab.py:436: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+scripts/check_complete.py:114: in resolve_at
+    snap = load_strict_json(_git_show(commit, "results/data_audit/processed_checksums.json"))
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+commit = '94574c9f9a36363ae0cdf72350648b300f771800'
+path = 'results/data_audit/processed_checksums.json'
+
+    def _git_show(commit: str, path: str) -> str:
+        out = subprocess.run(["git", "show", f"{commit}:{path}"], cwd=ROOT, capture_output=True, text=True)
+        if out.returncode != 0:
+>           raise ValueError(f"khong doc duoc {path} tai commit {commit}: {out.stderr.strip()[:200]}")
+E           ValueError: khong doc duoc results/data_audit/processed_checksums.json tai commit 94574c9f9a36363ae0cdf72350648b300f771800: fatal: path 'results/data_audit/processed_checksums.json' exists on disk, but not in '94574c9f9a36363ae0cdf72350648b300f771800'
+
+scripts/check_complete.py:86: ValueError
+=========================== short test summary info ============================
+SKIPPED [3] tests/test_colab.py:450: can artifact E2 that
+SKIPPED [1] tests/test_colab.py:592: artifact store E1 (preds.npz, model.*, preprocessor.joblib - ngoai Git) chua duoc phuc hoi vao results/runs/E1
+1 failed, 199 passed, 4 skipped in 27.09s

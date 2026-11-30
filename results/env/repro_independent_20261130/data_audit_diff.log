@@ -1,0 +1,58 @@
+diff --git a/results/data_audit/audit_report.json b/results/data_audit/audit_report.json
+index d9ab7d2..951e21e 100644
+--- a/results/data_audit/audit_report.json
++++ b/results/data_audit/audit_report.json
+@@ -1,6 +1,6 @@
+ {
+-  "created_utc": "2026-10-22T01:07:43.435051+00:00",
+-  "raw_file": "HIGGS.csv",
++  "created_utc": "2026-11-30T13:53:23.943489+00:00",
++  "raw_file": "HIGGS.csv.gz",
+   "rows": 11000000,
+   "feature_names": [
+     "lepton_pT",
+@@ -68,13 +68,13 @@
+   ],
+   "float32_cast_max_ulp": 3.725290298461914e-09,
+   "source_identity": {
+-    "file": "HIGGS.csv",
+-    "kind": "csv",
+-    "bytes": 8035497980,
+-    "expected_bytes": 8035497980,
++    "file": "HIGGS.csv.gz",
++    "kind": "gz",
++    "bytes": 2816407858,
++    "expected_bytes": 2816407858,
+     "size_ok": true,
+-    "sha256": "9a7cf07203c2e348a261920a80179e42024b8c43cc6e39d4c42a7b0aa8114815",
+-    "expected_sha256": "9a7cf07203c2e348a261920a80179e42024b8c43cc6e39d4c42a7b0aa8114815",
++    "sha256": "ea302c18164d4e3d916a1e2e83a9a8d07069fa6ebc7771e4c0540d54e593b698",
++    "expected_sha256": "ea302c18164d4e3d916a1e2e83a9a8d07069fa6ebc7771e4c0540d54e593b698",
+     "reference_present": true,
+     "sha_ok": true,
+     "verified": true
+@@ -208,13 +208,13 @@
+     }
+   },
+   "checksums": {
+-    "raw/HIGGS.csv": "9a7cf07203c2e348a261920a80179e42024b8c43cc6e39d4c42a7b0aa8114815",
++    "raw/HIGGS.csv.gz": "ea302c18164d4e3d916a1e2e83a9a8d07069fa6ebc7771e4c0540d54e593b698",
+     "X.npy": "bd19c9d3a95392a2f6dbb36b5aa29809ce10a94cf5b58096689efa839dd6ae38",
+     "y.npy": "f763a609c14cfc51a1653adc7a8219f9bb9fff2454fa41490087c885f43e23d7",
+     "row_hash.npy": "2e384ea84ea8cd8ea335c05acdaf534d38dfd6c3666abebcdee37fa074d08c6f",
+     "clean_val_idx.npy": "9451710cbdb6e1bf74c1ec14f4d004dbe184cd39a75f5701fd925c6f0ae5fb8c",
+     "clean_test_idx.npy": "57d0435bc8a2aa7ade8f38b4cb83f212f8a2c3c927a61a9d961fe274e6d761eb",
+-    "metadata.json": "4e3cfab20dcfba377d4ff48416071b90cc966cbc63fa6b77325c5b279bf25085",
++    "metadata.json": "0392fd929ed3a11c4bc605f1369e52c9a3c0a0d99c71f55281d8d6e58c2b6dfb",
+     "perm_seed0.npy": "9815c81063e197ab3a723c3fb108fe04b3b94c60bf6e753054e55093eb653e03",
+     "perm_seed1.npy": "c95e8fe7ef7acf0823f6405d601c8dfdbc363c07c70d5a6c59ae30b20cb6270a",
+     "perm_seed2.npy": "3e438c99a63b7f20c9f676cb3c2da39008c7e0f58de01d24795d8d1bbfc75f0a",
+@@ -227,7 +227,7 @@
+       "check": "danh tinh nguon: raw khop kich thuoc + sha256 tham chieu",
+       "status": "PASS",
+       "level": "hard",
+-      "detail": "HIGGS.csv: size_ok=True, reference_present=True, sha_ok=True (9a7cf07203c2e348... vs 9a7cf07203c2e348...)"
++      "detail": "HIGGS.csv.gz: size_ok=True, reference_present=True, sha_ok=True (ea302c18164d4e3d... vs ea302c18164d4e3d...)"
+     },
+     {
+       "check": "X dtype/shape",

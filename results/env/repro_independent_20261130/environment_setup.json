@@ -1,0 +1,30 @@
+{
+  "recorded_utc": "2026-11-30T13:41:23.157645+00:00",
+  "repository": "https://github.com/tdat17a1/BTL_Chu_de_7_Nhom5.git",
+  "git_head": "f54a71900e7b6d444dfa813cce8bb8ed3a1a557b",
+  "python": "3.12.7 (v3.12.7:0b05ead877f, Sep 30 2024, 23:18:00) [Clang 13.0.0 (clang-1300.0.29.30)]",
+  "os": "macOS-27.2.1-arm64-arm-64bit",
+  "arch": "arm64",
+  "cpu": "Apple M2",
+  "ram_bytes": 8589934592,
+  "logical_cpus": 8,
+  "package_versions": {
+    "numpy": "2.5.4",
+    "pandas": "3.0.6",
+    "scipy": "1.18.1",
+    "scikit-learn": "1.9.1",
+    "lightgbm": "4.7.0",
+    "torch": "2.14.1",
+    "matplotlib": "3.11.2",
+    "pytest": "9.1.1"
+  },
+  "independence_scope": "Fresh public clone and fresh venv; same physical Apple M2 used by the user/group. Not independent hardware.",
+  "reference_files": [
+    "results/env/repro_check_dl.json",
+    "results/env/repro_check_lightgbm.json",
+    "results/data_audit/audit_report.json",
+    "results/data_audit/eval_sets.json",
+    "results/runs/E3/lightgbm/all/none/tuned/n10000/seed0/metrics.json",
+    "results/runs/E3/mlp/all/standard/tuned/n10000/seed0/metrics.json"
+  ]
+}

@@ -1,0 +1,90 @@
+{
+  "n": 10000,
+  "seed": 0,
+  "eval_set": "clean_val",
+  "tolerance": {
+    "device": "cpu",
+    "repeats": 2,
+    "max_abs_pred_diff": 1e-06,
+    "max_abs_auc_diff": 1e-06,
+    "max_epochs": 20
+  },
+  "passed": true,
+  "fails": [],
+  "results": {
+    "mlp": {
+      "cpu_vs_cpu": {
+        "max_abs_pred_diff": 0.0,
+        "abs_auc_diff": 0.0
+      },
+      "best_epoch": {
+        "cpu_1": 15,
+        "cpu_2": 15,
+        "mps_1": 12,
+        "mps_2": 12
+      },
+      "clean_val_auc": {
+        "cpu_1": 0.7375497476269028,
+        "cpu_2": 0.7375497476269028,
+        "mps_1": 0.7382651954834355,
+        "mps_2": 0.7382651954834355
+      },
+      "mps_vs_mps": {
+        "max_abs_pred_diff": 0.0,
+        "abs_auc_diff": 0.0
+      },
+      "mps_vs_cpu": {
+        "max_abs_pred_diff": 0.7561731338500977,
+        "abs_auc_diff": 0.0007154478565326583
+      }
+    },
+    "resnet_mlp": {
+      "cpu_vs_cpu": {
+        "max_abs_pred_diff": 0.0,
+        "abs_auc_diff": 0.0
+      },
+      "best_epoch": {
+        "cpu_1": 14,
+        "cpu_2": 14,
+        "mps_1": 12,
+        "mps_2": 12
+      },
+      "clean_val_auc": {
+        "cpu_1": 0.7523371201474403,
+        "cpu_2": 0.7523371201474403,
+        "mps_1": 0.7534110971156207,
+        "mps_2": 0.7534110971156207
+      },
+      "mps_vs_mps": {
+        "max_abs_pred_diff": 0.0,
+        "abs_auc_diff": 0.0
+      },
+      "mps_vs_cpu": {
+        "max_abs_pred_diff": 0.775274932384491,
+        "abs_auc_diff": 0.0010739769681804567
+      }
+    }
+  },
+  "host": "local_m2",
+  "runtime": {
+    "fingerprint_version": 1,
+    "system": "Darwin",
+    "machine": "arm64",
+    "cpu_model": "arm",
+    "cpu_count": 8,
+    "python_version": "3.12.7",
+    "package_versions": {
+      "numpy": "2.5.4",
+      "pandas": "3.0.6",
+      "scipy": "1.18.1",
+      "scikit-learn": "1.9.1",
+      "lightgbm": "4.7.0",
+      "torch": "2.14.1",
+      "psutil": "7.2.2"
+    },
+    "device": null,
+    "session": {},
+    "fingerprint_digest": "3fddb1d6303476cc2ca78b0e0a37db80670db2ede43c1c12e2a8671a1257eec3"
+  },
+  "max_epochs": 20
+}

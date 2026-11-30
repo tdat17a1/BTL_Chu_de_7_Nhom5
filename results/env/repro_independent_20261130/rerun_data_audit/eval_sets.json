@@ -1,0 +1,47 @@
+{
+  "definition": "clean_val = dong val co vector 28 dac trung KHONG xuat hien o bat ky dau trong train_pool; clean_test = dong test co vector 28 dac trung KHONG xuat hien trong train_pool HOAC val. Chi dua vao dac trung va split, khong dua vao du doan hay metric. Trung chi nam ben trong val/test KHONG bi loai.",
+  "val_original": {
+    "file": null,
+    "rows": 500000,
+    "label_counts": {
+      "0": 234889,
+      "1": 265111
+    },
+    "signal_ratio": 0.530222,
+    "sha256": null,
+    "index_digest": "dbc6977f6bce94533f0e0a35915dee90af3337e82b87d796abee4ecef48ba7b2"
+  },
+  "test_original": {
+    "file": null,
+    "rows": 500000,
+    "label_counts": {
+      "0": 235493,
+      "1": 264507
+    },
+    "signal_ratio": 0.529014,
+    "sha256": null,
+    "index_digest": "7a703d10eedc8b8d10a84c7dd40ef7f1a058acfbe4bc5dae10a6d2400f85e598"
+  },
+  "clean_val": {
+    "file": "clean_val_idx.npy",
+    "rows": 477163,
+    "label_counts": {
+      "0": 212052,
+      "1": 265111
+    },
+    "signal_ratio": 0.555598,
+    "sha256": "9451710cbdb6e1bf74c1ec14f4d004dbe184cd39a75f5701fd925c6f0ae5fb8c",
+    "index_digest": "794f4b164fc3aed0ebe3bc496dd5dedce413b1e6989ae6b8dbfcdbb7a02d2d17"
+  },
+  "clean_test": {
+    "file": "clean_test_idx.npy",
+    "rows": 476089,
+    "label_counts": {
+      "0": 211582,
+      "1": 264507
+    },
+    "signal_ratio": 0.555583,
+    "sha256": "57d0435bc8a2aa7ade8f38b4cb83f212f8a2c3c927a61a9d961fe274e6d761eb",
+    "index_digest": "2e88d37b70fce4f7c0da370aca20ea397dc1becb213de940aefa32cb0c65e828"
+  }
+}

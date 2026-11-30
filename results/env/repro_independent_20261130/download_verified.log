@@ -1,0 +1,14 @@
+/Users/dotuandat/Documents/học sâu 2/BTL7_REPRO_20261130.4SkF3u/repo/data/raw/HIGGS.csv.gz da ton tai voi dung kich thuoc; bo qua tai.
+{
+  "source_page": "https://archive.ics.uci.edu/dataset/280/higgs",
+  "started_utc": "2026-11-30T13:50:40.806838+00:00",
+  "url": "(bản sao Google Drive riêng của nhóm; link đã lược khỏi bản công khai)",
+  "downloaded_file": "HIGGS.csv.gz",
+  "downloaded_by": "ngoai script (curl/trinh duyet)",
+  "raw_file": "HIGGS.csv.gz",
+  "raw_bytes": 2816407858,
+  "raw_sha256": "ea302c18164d4e3d916a1e2e83a9a8d07069fa6ebc7771e4c0540d54e593b698",
+  "reference_sha256": "ea302c18164d4e3d916a1e2e83a9a8d07069fa6ebc7771e4c0540d54e593b698",
+  "reference_sha256_verified": true,
+  "finished_utc": "2026-11-30T13:50:42.702027+00:00"
+}

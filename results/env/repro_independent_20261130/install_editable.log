@@ -1,0 +1,20 @@
+Obtaining file:///Users/dotuandat/Documents/ho%CC%A3c%20sa%CC%82u%202/BTL7_REPRO_20261130.4SkF3u/repo
+  Installing build dependencies: started
+  Installing build dependencies: finished with status 'done'
+  Checking if build backend supports build_editable: started
+  Checking if build backend supports build_editable: finished with status 'done'
+  Getting requirements to build editable: started
+  Getting requirements to build editable: finished with status 'done'
+  Preparing editable metadata (pyproject.toml): started
+  Preparing editable metadata (pyproject.toml): finished with status 'done'
+Building wheels for collected packages: btl7
+  Building editable for btl7 (pyproject.toml): started
+  Building editable for btl7 (pyproject.toml): finished with status 'done'
+  Created wheel for btl7: filename=btl7-0.1.0-0.editable-py3-none-any.whl size=2707 sha256=6de24414cbe24dd07fad9bde59fdd6c2ee2307cc1d06aa82ef9e30de891d6817
+  Stored in directory: /private/var/folders/94/k9m5nfmn58z2kkj9pg7l9lxh0000gn/T/pip-ephem-wheel-cache-t2z2hhaq/wheels/ba/92/63/5315c6136d451297976f093bd9ac30a0e7e615cf60c4d737af
+Successfully built btl7
+Installing collected packages: btl7
+Successfully installed btl7-0.1.0
+
+[notice] A new release of pip is available: 24.2 -> 26.3
+[notice] To update, run: /Users/dotuandat/Documents/học sâu 2/BTL7_REPRO_20261130.4SkF3u/repo/.venv/bin/python -m pip install --upgrade pip

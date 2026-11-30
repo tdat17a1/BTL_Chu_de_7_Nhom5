@@ -1,0 +1,18 @@
+{
+  "git_head": "f54a71900e7b6d444dfa813cce8bb8ed3a1a557b",
+  "git_dirty": false,
+  "git_dirty_files": [],
+  "git_diff_sha256": null,
+  "code_paths": [
+    "btl7",
+    "scripts",
+    "configs",
+    "tests",
+    "notebooks",
+    "config.json",
+    "requirements.txt",
+    "pyproject.toml",
+    "Makefile",
+    "results/data_audit/processed_checksums.json"
+  ]
+}

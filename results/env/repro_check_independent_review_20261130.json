@@ -1,0 +1,241 @@
+{
+  "created_utc": "2026-11-30T14:04:02.455838+00:00",
+  "git_head": "f54a71900e7b6d444dfa813cce8bb8ed3a1a557b",
+  "environment": {
+    "recorded_utc": "2026-11-30T13:41:23.157645+00:00",
+    "repository": "https://github.com/tdat17a1/BTL_Chu_de_7_Nhom5.git",
+    "git_head": "f54a71900e7b6d444dfa813cce8bb8ed3a1a557b",
+    "python": "3.12.7 (v3.12.7:0b05ead877f, Sep 30 2024, 23:18:00) [Clang 13.0.0 (clang-1300.0.29.30)]",
+    "os": "macOS-27.2.1-arm64-arm-64bit",
+    "arch": "arm64",
+    "cpu": "Apple M2",
+    "ram_bytes": 8589934592,
+    "logical_cpus": 8,
+    "package_versions": {
+      "numpy": "2.5.4",
+      "pandas": "3.0.6",
+      "scipy": "1.18.1",
+      "scikit-learn": "1.9.1",
+      "lightgbm": "4.7.0",
+      "torch": "2.14.1",
+      "matplotlib": "3.11.2",
+      "pytest": "9.1.1"
+    },
+    "independence_scope": "Fresh public clone and fresh venv; same physical Apple M2 used by the user/group. Not independent hardware.",
+    "reference_files": [
+      "results/env/repro_check_dl.json",
+      "results/env/repro_check_lightgbm.json",
+      "results/data_audit/audit_report.json",
+      "results/data_audit/eval_sets.json",
+      "results/runs/E3/lightgbm/all/none/tuned/n10000/seed0/metrics.json",
+      "results/runs/E3/mlp/all/standard/tuned/n10000/seed0/metrics.json"
+    ]
+  },
+  "independence_scope": "Fresh clone and venv on the same physical Apple M2; not independent hardware.",
+  "git_code_state_before_e3": {
+    "git_head": "f54a71900e7b6d444dfa813cce8bb8ed3a1a557b",
+    "git_dirty": false,
+    "git_dirty_files": [],
+    "git_diff_sha256": null,
+    "code_paths": [
+      "btl7",
+      "scripts",
+      "configs",
+      "tests",
+      "notebooks",
+      "config.json",
+      "requirements.txt",
+      "pyproject.toml",
+      "Makefile",
+      "results/data_audit/processed_checksums.json"
+    ]
+  },
+  "pytest_before_data": {
+    "passed": 196,
+    "skipped": 8,
+    "failed": 0,
+    "seconds": 44.64,
+    "exit_code": 0
+  },
+  "pytest_after_data": {
+    "passed": 199,
+    "skipped": 4,
+    "failed": 1,
+    "seconds": 27.09,
+    "exit_code": 1
+  },
+  "failed_test": {
+    "name": "tests/test_colab.py::test_resolve_at_runs_snapshot_code_and_config",
+    "location": "tests/test_colab.py:436; scripts/check_complete.py:86",
+    "error": "ValueError: cannot read results/data_audit/processed_checksums.json at commit 94574c9f9a36363ae0cdf72350648b300f771800",
+    "historical_snapshot_check": {
+      "94574c9f9a36363ae0cdf72350648b300f771800": {
+        "exit_code": 128,
+        "stdout": "",
+        "stderr": "fatal: git cat-file: could not get object info"
+      },
+      "82bd1abde8fd5abfa8eb40b2bc5fd795ca388b4b": {
+        "exit_code": 128,
+        "stdout": "",
+        "stderr": "fatal: git cat-file: could not get object info"
+      },
+      "is_shallow_repository": "false"
+    }
+  },
+  "download": {
+    "python_script_initial_exit_code": 1,
+    "initial_error": "CERTIFICATE_VERIFY_FAILED: unable to get local issuer certificate",
+    "effective_source": "User-provided Google Drive copy, downloaded with verified TLS using curl",
+    "bytes": 2816407858,
+    "seconds": 214.277229,
+    "sha256": "ea302c18164d4e3d916a1e2e83a9a8d07069fa6ebc7771e4c0540d54e593b698",
+    "sha256_verified": true
+  },
+  "data_audit": {
+    "exit_code": 0,
+    "hard_failures": 0,
+    "warnings": 2,
+    "npy_sha256_match_count": 11,
+    "npy_checks": {
+      "X.npy": {
+        "group": "bd19c9d3a95392a2f6dbb36b5aa29809ce10a94cf5b58096689efa839dd6ae38",
+        "rerun": "bd19c9d3a95392a2f6dbb36b5aa29809ce10a94cf5b58096689efa839dd6ae38",
+        "match": true
+      },
+      "y.npy": {
+        "group": "f763a609c14cfc51a1653adc7a8219f9bb9fff2454fa41490087c885f43e23d7",
+        "rerun": "f763a609c14cfc51a1653adc7a8219f9bb9fff2454fa41490087c885f43e23d7",
+        "match": true
+      },
+      "row_hash.npy": {
+        "group": "2e384ea84ea8cd8ea335c05acdaf534d38dfd6c3666abebcdee37fa074d08c6f",
+        "rerun": "2e384ea84ea8cd8ea335c05acdaf534d38dfd6c3666abebcdee37fa074d08c6f",
+        "match": true
+      },
+      "clean_val_idx.npy": {
+        "group": "9451710cbdb6e1bf74c1ec14f4d004dbe184cd39a75f5701fd925c6f0ae5fb8c",
+        "rerun": "9451710cbdb6e1bf74c1ec14f4d004dbe184cd39a75f5701fd925c6f0ae5fb8c",
+        "match": true
+      },
+      "clean_test_idx.npy": {
+        "group": "57d0435bc8a2aa7ade8f38b4cb83f212f8a2c3c927a61a9d961fe274e6d761eb",
+        "rerun": "57d0435bc8a2aa7ade8f38b4cb83f212f8a2c3c927a61a9d961fe274e6d761eb",
+        "match": true
+      },
+      "perm_seed0.npy": {
+        "group": "9815c81063e197ab3a723c3fb108fe04b3b94c60bf6e753054e55093eb653e03",
+        "rerun": "9815c81063e197ab3a723c3fb108fe04b3b94c60bf6e753054e55093eb653e03",
+        "match": true
+      },
+      "perm_seed1.npy": {
+        "group": "c95e8fe7ef7acf0823f6405d601c8dfdbc363c07c70d5a6c59ae30b20cb6270a",
+        "rerun": "c95e8fe7ef7acf0823f6405d601c8dfdbc363c07c70d5a6c59ae30b20cb6270a",
+        "match": true
+      },
+      "perm_seed2.npy": {
+        "group": "3e438c99a63b7f20c9f676cb3c2da39008c7e0f58de01d24795d8d1bbfc75f0a",
+        "rerun": "3e438c99a63b7f20c9f676cb3c2da39008c7e0f58de01d24795d8d1bbfc75f0a",
+        "match": true
+      },
+      "perm_seed3.npy": {
+        "group": "52a508df8b6c47d73af019d5cd11201f2e5e04e51922f7b37af0518d0554eb97",
+        "rerun": "52a508df8b6c47d73af019d5cd11201f2e5e04e51922f7b37af0518d0554eb97",
+        "match": true
+      },
+      "perm_seed4.npy": {
+        "group": "d745b188662585ba862fa452140ae772c0276a95587670d3f68abb30e7235eae",
+        "rerun": "d745b188662585ba862fa452140ae772c0276a95587670d3f68abb30e7235eae",
+        "match": true
+      },
+      "perm_seed2026.npy": {
+        "group": "a16b7ccced9c88a25164305d39e60381b14c303b6d46505170f8159d17d6052a",
+        "rerun": "a16b7ccced9c88a25164305d39e60381b14c303b6d46505170f8159d17d6052a",
+        "match": true
+      }
+    },
+    "duplicates_match_reference": true,
+    "eval_sets_match_reference": true,
+    "git_diff_stat": "results/data_audit/audit_report.json | 22 +++++++++++-----------\n 1 file changed, 11 insertions(+), 11 deletions(-)",
+    "diff_explanation": "Only audit_report.json changed: timestamp, raw .gz vs .csv identity, metadata checksum; numerical audit results unchanged."
+  },
+  "model_repeat_gates": {
+    "dl": true,
+    "lightgbm": true
+  },
+  "e3": {
+    "lightgbm": {
+      "run_id": "E3/lightgbm/all/none/tuned/n10000/seed0",
+      "config_hash": "d0c713b49504e218c55a1367cb7a8dcffd675a957ea036874a98d90733658c8d",
+      "matches_group_config_hash": true,
+      "artifact_validator_passed": true
+    },
+    "mlp": {
+      "run_id": "E3/mlp/all/standard/tuned/n10000/seed0",
+      "config_hash": "90cb50b4a37a3888f359405311d54da16cf419cb77f72fee2c6693e7db2ba476",
+      "matches_group_config_hash": true,
+      "artifact_validator_passed": true
+    }
+  },
+  "comparisons": [
+    {
+      "label": "Nhóm dòng trùng",
+      "kind": "count",
+      "group": 274574,
+      "reproduced": 274574,
+      "difference": 0
+    },
+    {
+      "label": "Số dòng clean_val",
+      "kind": "count",
+      "group": 477163,
+      "reproduced": 477163,
+      "difference": 0
+    },
+    {
+      "label": "Số dòng clean_test",
+      "kind": "count",
+      "group": 476089,
+      "reproduced": 476089,
+      "difference": 0
+    },
+    {
+      "label": "MLP CPU: AUC clean_val",
+      "kind": "auc",
+      "group": 0.7375497476269028,
+      "reproduced": 0.7375497476269028,
+      "difference": 0.0
+    },
+    {
+      "label": "ResNet-MLP CPU: AUC clean_val",
+      "kind": "auc",
+      "group": 0.7523371201474403,
+      "reproduced": 0.7523371201474403,
+      "difference": 0.0
+    },
+    {
+      "label": "LightGBM CPU: AUC clean_val",
+      "kind": "auc",
+      "group": 0.7878707240291065,
+      "reproduced": 0.7878707240291065,
+      "difference": 0.0
+    },
+    {
+      "label": "E3 LightGBM: AUC clean_test",
+      "kind": "auc",
+      "group": 0.7920056837638931,
+      "reproduced": 0.7920056837638931,
+      "difference": 0.0
+    },
+    {
+      "label": "E3 MLP (MPS): AUC clean_test",
+      "kind": "auc",
+      "group": 0.7630546737498054,
+      "reproduced": 0.7630546737498054,
+      "difference": 0.0
+    }
+  ],
+  "all_listed_numbers_match": true,
+  "passed": false,
+  "reason_not_full_pass": "One post-data pytest failure from unpublished historical Git objects; same hardware, not an independent machine.",
+  "conclusion_text": "Dữ liệu và cả năm AUC trong bảng khớp chính xác (Δ = 0). Hai lần lặp CPU có dự đoán và checkpoint trùng nhau; các lặp MPS cũng trùng nhau, nhưng MPS khác CPU như hồ sơ gốc. Chưa thể tuyên bố tái lập trọn vẹn vì một test snapshot Git thất bại; cần cung cấp lịch sử/bundle chứa 94574c9 và 82bd1ab. Phạm vi kiểm tra mô hình chỉ ở n = 10k."
+}

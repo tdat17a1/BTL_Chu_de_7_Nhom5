@@ -1,0 +1,13 @@
+Tai https://archive.ics.uci.edu/static/public/280/higgs.zip (lan 1)
+  loi: <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1000)>
+Tai https://archive.ics.uci.edu/static/public/280/higgs.zip (lan 2)
+  loi: <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1000)>
+Tai https://archive.ics.uci.edu/static/public/280/higgs.zip (lan 3)
+  loi: <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1000)>
+Tai https://archive.ics.uci.edu/ml/machine-learning-databases/00280/HIGGS.csv.gz (lan 1)
+  loi: <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1000)>
+Tai https://archive.ics.uci.edu/ml/machine-learning-databases/00280/HIGGS.csv.gz (lan 2)
+  loi: <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1000)>
+Tai https://archive.ics.uci.edu/ml/machine-learning-databases/00280/HIGGS.csv.gz (lan 3)
+  loi: <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1000)>
+Khong tai duoc tu bat ky URL nao.

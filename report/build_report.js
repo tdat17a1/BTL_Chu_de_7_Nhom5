@@ -7,6 +7,8 @@ const path = require("path");
 const {
   AlignmentType, BorderStyle, Document, Footer, HeadingLevel, ImageRun, LevelFormat, Packer, PageBreak,
   PageNumber, Paragraph, ShadingType, Table, TableCell, TableOfContents, TableRow, TextRun, WidthType,
+  Math: OMath, MathFraction, MathFunction, MathRadical, MathRoundBrackets, MathRun, MathSquareBrackets, MathSubScript,
+  MathSubSuperScript, MathSum, MathSuperScript, XmlAttributeComponent, XmlComponent,
 } = require("docx");
 
 const ROOT = path.resolve(__dirname, "..");
@@ -88,11 +90,50 @@ function pngSize(file) {
   const b = fs.readFileSync(file);
   return { w: b.readUInt32BE(16), h: b.readUInt32BE(20) };
 }
-function figure(file, cap, what) {
+// Cong thuc: phuong trinh Word that (OMML). mx() nhan chuoi / thanh phan / mang long nhau.
+const mx = (xs) => [xs].flat(Infinity).map((x) => (typeof x === "string" ? new MathRun(x) : x));
+const msub = (b, s) => new MathSubScript({ children: mx(b), subScript: mx(s) });
+const msup = (b, s) => new MathSuperScript({ children: mx(b), superScript: mx(s) });
+const msubsup = (b, s, p) => new MathSubSuperScript({ children: mx(b), subScript: mx(s), superScript: mx(p) });
+const mfrac = (n, d) => new MathFraction({ numerator: mx(n), denominator: mx(d) });
+const msum = (lo, hi, body) => new MathSum({ children: mx(body), subScript: mx(lo), superScript: mx(hi) });
+const msqrt = (x) => new MathRadical({ children: mx(x) });
+const mrb = (x) => new MathRoundBrackets({ children: mx(x) });
+const msb = (x) => new MathSquareBrackets({ children: mx(x) });
+const mfn = (name, x) => new MathFunction({ name: mx(name), children: mx(x) });
+// Dau tren ky tu (mu, nga, gach): phan tu OMML m:acc (docx khong xuat san lop nay)
+class AccChr extends XmlAttributeComponent {
+  constructor(v) { super(v); this.xmlKeys = { val: "m:val" }; }
+}
+class MathAcc extends XmlComponent {
+  constructor(chr, children) {
+    super("m:acc");
+    const pr = new XmlComponent("m:accPr"), c = new XmlComponent("m:chr"), e = new XmlComponent("m:e");
+    c.root.push(new AccChr({ val: chr })); pr.root.push(c); mx(children).forEach((x) => e.root.push(x));
+    this.root.push(pr, e);
+  }
+}
+// Chu dung trong cong thuc (ten ham, chi so dang chu): m:r voi m:sty = p
+class MathUp extends XmlComponent {
+  constructor(text) {
+    super("m:r");
+    const rpr = new XmlComponent("m:rPr"), sty = new XmlComponent("m:sty"), t = new XmlComponent("m:t");
+    sty.root.push(new AccChr({ val: "p" })); rpr.root.push(sty); t.root.push(text);
+    this.root.push(rpr, t);
+  }
+}
+const up = (t) => new MathUp(t);
+const mhat = (x) => new MathAcc("\u0302", x), mtilde = (x) => new MathAcc("\u0303", x), mbar = (x) => new MathAcc("\u0305", x);
+const SP = "\u2003\u2003";
+const im = (...parts) => new OMath({ children: mx(parts) });                       // cong thuc trong dong
+const EQ = (...parts) => new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 60, after: 120 },
+  children: [new OMath({ children: mx(parts) })] });
+
+function figure(file, cap, what, maxH = 340) {
   if (!exists(file)) return [PENDING(`${what} (${path.relative(ROOT, file)})`), caption(cap)];
   const { w, h } = pngSize(file);
   // ~13 cm, cao toi da 340 px (~9 cm): hinh nho hon de khong bi day sang trang sau, tranh khoang trang lon
-  const width = Math.min(500, Math.round((340 * w) / h));
+  const width = Math.min(500, Math.round((maxH * w) / h));
   return [new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 0 },
     children: [new ImageRun({ type: "png", data: fs.readFileSync(file),
       transformation: { width, height: Math.round((width * h) / w) } })] }), caption(cap)];
@@ -178,7 +219,7 @@ add(H1("1. Giới thiệu"),
     + "FE so với tree-based, và mức mất này thay đổi theo n thế nào."]),
   H2("1.3. Giả thuyết"),
   P("Các giả thuyết được đặt ra để kiểm định, không phải kết luận có sẵn; kết quả trái giả thuyết vẫn được báo cáo "
-    + "nguyên trạng. Quy tắc quyết định chi tiết ở mục 4.4."),
+    + "nguyên trạng. Quy tắc quyết định chi tiết ở mục 5.4."),
   table(["Mã", "Giả thuyết", "Thực nghiệm"], [
     ["H1", "Ở n nhỏ (1k, 3k, 10k), LightGBM có AUC cao hơn MLP", "E3"],
     ["H2", "ΔAUC(MLP − LightGBM) tăng theo n và có thể đổi dấu (điểm n*)", "E3"],
@@ -194,23 +235,113 @@ add(H1("1. Giới thiệu"),
     + "chạy; mọi lựa chọn (siêu tham số, checkpoint, ngưỡng, mô hình đại diện) chỉ dựa trên tập validation sạch."]),
   bullet(["Mỗi run lưu cấu hình đã resolve, commit Git, môi trường và dự đoán, để mọi con số trong báo cáo truy được "
     + "về artifact."]),
-  bullet(["Vì giới hạn thời gian, phạm vi đã được cắt giảm so với thiết kế ban đầu (mục 4.6); các phần bị cắt được "
+  bullet(["Vì giới hạn thời gian, phạm vi đã được cắt giảm so với thiết kế ban đầu (mục 5.6); các phần bị cắt được "
     + "liệt kê ở mục Hạn chế."]),
 );
 
-// 2. Du lieu
+// 2. Co so ly thuyet (Le Khac Duong viet; doi chieu voi ma nguon: BCEWithLogits, warmup + cosine theo buoc voi
+// eta_min = 0,01 eta_max va W = 1 epoch, early stopping theo AUC clean_val, ECE 15 bin deu tren xac suat lop tin hieu)
+const hsub = (x) => msub("h", up(x));
+add(H1("2. Cơ sở lý thuyết"),
+  P("Mục này tóm tắt cơ sở lý thuyết của các mô hình, kỹ thuật huấn luyện và metric được dùng trong các thực nghiệm."),
+  H2("2.1. Phân loại nhị phân và hàm mất mát"),
+  P(["Trong HIGGS, mỗi mẫu có vector đặc trưng ", im("x∈", msup("ℝ", "d")), " và nhãn ", im("y∈{0,1}"),
+    ", tương ứng nền và tín hiệu. Mô hình ước lượng xác suất tín hiệu ", im(msub("p", "θ"), mrb("x"), "=P", mrb("y=1|x")),
+    ". Binary cross-entropy (BCE) là âm log-likelihood trung bình của các nhãn Bernoulli; dự đoán sai với độ tin cậy cao "
+    + "bị phạt mạnh [3]:"]),
+  EQ(msub("ℒ", up("BCE")), "=−", mfrac("1", "N"), msum("i=1", "N", msb([msub("y", "i"), mfn(up("log"), msub("p", "i")), "+",
+    mrb(["1−", msub("y", "i")]), mfn(up("log"), mrb(["1−", msub("p", "i")]))])), "."),
+  P(["Ở đây ", im("N"), " là số mẫu, ", im(msub("p", "i"), "=", msub("p", "θ"), mrb(msub("x", "i"))), ". Hai mô hình DL dùng "
+    + "BCEWithLogits, kết hợp sigmoid và BCE theo cách ổn định số học. Tối thiểu hóa BCE là mục tiêu huấn luyện; ROC-AUC là "
+    + "tiêu chí chọn checkpoint và đánh giá chính."]),
+  H2("2.2. Logistic Regression"),
+  P("Mô hình tính logit tuyến tính rồi ánh xạ qua sigmoid:"),
+  EQ("z=", msup("w", "⊤"), "x+b,", SP, "p=σ", mrb("z"), "=", mfrac("1", ["1+", msup("e", "−z")]), "."),
+  P("Sigmoid biến điểm số thành xác suất, nhưng log-odds vẫn tuyến tính theo đầu vào. Với ngưỡng xác suất cố định, biên "
+    + "quyết định vẫn là siêu phẳng trong không gian đầu vào. Vì vậy, Logistic Regression không tự học được các tương tác "
+    + "như tích hai biến nếu không bổ sung đặc trưng biến đổi. Vai trò baseline của mô hình giúp phân biệt lợi ích của "
+    + "biểu diễn phi tuyến với một bộ phân loại tuyến tính [3]."),
+  H2("2.3. Cây quyết định và các mô hình tổ hợp"),
+  P(["Cây chia không gian bằng các điều kiện dạng ", im(msub("x", "j"), "≤c"), "; chuỗi phép chia tạo tương tác phi tuyến và "
+    + "mỗi lá đưa ra dự đoán. Random Forest huấn luyện nhiều cây trên các mẫu bootstrap (lấy mẫu có hoàn lại), đồng thời "
+    + "chỉ xét một tập đặc trưng ngẫu nhiên tại mỗi nút. Trung bình xác suất của các cây giúp giảm phương sai nhờ hạn chế "
+    + "tương quan giữa chúng [4]. Gradient Boosting xây cây tuần tự: cây mới xấp xỉ hướng gradient âm của hàm mất mát để "
+    + "sửa sai của tổ hợp hiện có, chứ không chỉ sửa các nhãn bị phân loại sai [5]:"]),
+  EQ(msub("p", up("RF")), mrb("x"), "=", mfrac("1", "M"), msum("m=1", "M", [msub("p", "m"), mrb("x")]), ",", SP,
+    msub("F", "t"), mrb("x"), "=", msub("F", "t−1"), mrb("x"), "+η", msub("f", "t"), mrb("x"), "."),
+  P(["Ở đây ", im("M"), " là số cây, ", im(msub("f", "t")), " là cây mới và ", im("η"), " là learning rate; xác suất GBDT là ",
+    im("p=σ", mrb(msub("F", "t"))), ". LightGBM là triển khai GBDT dùng histogram để gom giá trị liên tục thành bin, giảm "
+    + "chi phí xét điểm chia. Chiến lược leaf-wise ưu tiên tách lá có mức giảm loss lớn nhất; cách này linh hoạt nhưng cần "
+    + "kiểm soát độ phức tạp khi dữ liệu ít [6]."]),
+  H2("2.4. MLP và lan truyền ngược"),
+  P(["MLP xếp chồng các lớp tuyến tính và hàm kích hoạt phi tuyến. Với ", im(msup("h", "(0)"), "=x"),
+    ", lớp ẩn cơ bản có dạng"]),
+  EQ(msup("h", "(ℓ)"), "=", up("ReLU"), mrb([msup("W", "(ℓ)"), msup("h", "(ℓ−1)"), "+", msup("b", "(ℓ)")]), ",", SP,
+    up("ReLU"), mrb("u"), "=", mfn(up("max"), mrb("0, u")), "."),
+  P("ReLU cho phép học biểu diễn và tương tác; nếu bỏ mọi hàm phi tuyến, chuỗi lớp tuyến tính chỉ tương đương một lớp "
+    + "tuyến tính. Lan truyền thuận tạo logit và loss; lan truyền ngược áp dụng quy tắc dây chuyền để tính gradient của "
+    + "loss theo từng tham số, phục vụ cập nhật bằng optimizer. Kiến trúc thực nghiệm bổ sung BatchNorm và Dropout quanh "
+    + "các lớp ẩn (mục 4.1) [3]."),
+  H2("2.5. ResNet-MLP và kết nối tắt"),
+  P("Khối residual cộng đầu vào với biến đổi do nhánh mạng học được:"),
+  EQ(hsub("out"), "=", hsub("in"), "+F", mrb([hsub("in"), ";θ"]), ",", SP, mfrac(["∂", hsub("out")], ["∂", hsub("in")]), "=I+",
+    mfrac("∂F", ["∂", hsub("in")]), "."),
+  P("Hai nhánh phải cùng kích thước. Thành phần đồng nhất tạo đường truyền trực tiếp cho thông tin và gradient, giúp tối "
+    + "ưu mạng sâu dễ hơn; nhánh residual có thể học phần điều chỉnh thay vì toàn bộ ánh xạ [7]. Đây là động cơ của E6 khi "
+    + "so sánh bật/tắt residual ở các độ sâu, không phải bảo đảm mạng sâu luôn tốt hơn."),
+  H2("2.6. Các kỹ thuật huấn luyện"),
+  P(["BatchNorm chuẩn hóa từng chiều hoạt hóa theo thống kê mini-batch, rồi học hệ số co giãn ", im("γ"), " và dịch chuyển ",
+    im("β"), "; khi suy luận dùng thống kê tích lũy [8]. Dropout ngẫu nhiên tắt hoạt hóa với xác suất ", im("q"),
+    " lúc huấn luyện, giúp hạn chế phụ thuộc giữa các nơ-ron; khi suy luận tắt Dropout [3]:"]),
+  EQ(up("BN"), mrb("a"), "=γ", mfrac(["a−", msub("μ", "B")], msqrt([msubsup("σ", "B", "2"), "+ε"])), "+β,", SP,
+    mtilde("h"), "=", mfrac("m⊙h", "1−q"), ",", SP, msub("m", "j"), "∼", up("Bernoulli"), mrb("1−q"), "."),
+  P("Weight decay co nhỏ trọng số. AdamW kết hợp moment gradient, moment bình phương gradient và hiệu chỉnh độ chệch của "
+    + "Adam, nhưng tách phép co trọng số khỏi cập nhật gradient thích nghi [9]:"),
+  EQ(msub("θ", "t+1"), "=", mrb(["1−", msub("η", "t"), "λ"]), msub("θ", "t"), "−", msub("η", "t"),
+    mfrac(msub(mhat("m"), "t"), [msqrt(msub(mhat("v"), "t")), "+ε"]), "."),
+  P(["Trong đó ", im("λ"), " điều khiển weight decay; ", im(msub(mhat("m"), "t"), ", ", msub(mhat("v"), "t")),
+    " là các moment đã hiệu chỉnh. Với Adam, cộng phạt L2 vào loss không tương đương weight decay tách rời. E5 kiểm tra "
+    + "optimizer (SGD, SGD + momentum, RMSprop, Adam so với AdamW) và regularization (Dropout, weight decay)."]),
+  P(["Warmup tăng learning rate tuyến tính từ mức nhỏ đến ", im(msub("η", up("max"))), " trong ", im("W"),
+    " bước; sau đó cosine giảm dần về ", im(msub("η", up("min"))), " [3]:"]),
+  EQ(msub("η", "t"), "=", msub("η", up("min")), "+", mrb([msub("η", up("max")), "−", msub("η", up("min"))]), mfrac("t", "W"), ",", SP,
+    "0≤t<W,"),
+  EQ(msub("η", "t"), "=", msub("η", up("min")), "+", mfrac([msub("η", up("max")), "−", msub("η", up("min"))], "2"),
+    msb(["1+", mfn(up("cos"), mrb(["π", mfrac("t−W", "T−W")]))]), ",", SP, "W≤t≤T."),
+  P([im("T"), " là tổng số bước dự kiến. Trong thực nghiệm, learning rate được cập nhật theo từng bước, ", im("W"),
+    " bằng số bước của epoch đầu tiên và ", im(msub("η", up("min"))), " bằng 0,01 lần ", im(msub("η", up("max"))), ". Early stopping dừng khi "
+    + "ROC-AUC trên clean_val không cải thiện trong số epoch/vòng quy định và khôi phục checkpoint tốt nhất; không dùng "
+    + "test để chọn thời điểm dừng."]),
+  H2("2.7. ROC-AUC và hiệu chuẩn xác suất"),
+  P("ROC biểu diễn TPR (tỉ lệ nhận đúng tín hiệu) theo FPR (tỉ lệ nền bị nhận nhầm) khi quét ngưỡng. AUC đo khả năng xếp "
+    + "hạng tín hiệu cao hơn nền, tính nửa điểm cho cặp hòa [11]:"),
+  EQ(up("AUC"), "=P", mrb([msup("p", "+"), ">", msup("p", "−")]), "+", mfrac("1", "2"), "P", mrb([msup("p", "+"), "=",
+    msup("p", "−")]), ","),
+  P(["với ", im(msup("p", "+")), " và ", im(msup("p", "−")), " là xác suất dự đoán của một mẫu tín hiệu và một mẫu nền chọn "
+    + "ngẫu nhiên. ROC-AUC không phụ thuộc một ngưỡng cố định nhưng không phản ánh đầy đủ độ đúng của xác suất. Báo cáo "
+    + "dùng ROC-AUC trên clean_test làm metric chính. ECE (Expected Calibration Error) đo sai lệch hiệu chuẩn [10]. Báo cáo "
+    + "dùng biến thể theo xác suất lớp tín hiệu: chia [0, 1] thành 15 bin bằng nhau, so sánh trung bình dự đoán với tỉ lệ "
+    + "tín hiệu thực trong từng bin:"]),
+  EQ(up("ECE"), "=", msum("k=1", "15", [mfrac(["|", msub("B", "k"), "|"], "N"), "|", msub(mbar("p"), msub("B", "k")), "−",
+    msub(mbar("y"), msub("B", "k")), "|"]), ","),
+  P(["trong đó ", im(msub(mbar("p"), msub("B", "k"))), " và ", im(msub(mbar("y"), msub("B", "k"))), " là xác suất dự đoán "
+    + "trung bình và tỉ lệ tín hiệu thực của bin ", im(msub("B", "k")), ". Bin rỗng đóng góp bằng không. ECE càng nhỏ thể "
+    + "hiện sai lệch hiệu chuẩn theo cách chia bin này càng ít; AUC cao vẫn có thể đi cùng ECE lớn."]),
+);
+
+// 3. Du lieu
 const sp = config.splits;
 const ds = audit.duplicates;
 const cv = evalSets.clean_val, ct = evalSets.clean_test, to = evalSets.test_original;
-add(H1("2. Dữ liệu"),
-  H2("2.1. Benchmark HIGGS"),
+add(H1("3. Dữ liệu"),
+  H2("3.1. Benchmark HIGGS"),
   P(["HIGGS (UCI Machine Learning Repository, dataset 280; Baldi, Sadowski và Whiteson, 2014) là dữ liệu mô phỏng "
     + `Monte Carlo cho bài toán phân loại nhị phân: tín hiệu (quá trình sinh boson Higgs, nhãn 1) và nền (nhãn 0). `
     + `Dữ liệu có ${int(audit.rows)} dòng, 21 đặc trưng low-level (động lượng ngang, góc, b-tag của lepton và bốn jet, `
     + "năng lượng thiếu) và 7 đặc trưng high-level (khối lượng bất biến m_jj, m_jjj, m_lv, m_jlv, m_bb, m_wbb, m_wwbb) "
     + "là hàm của low-level. Không có giá trị thiếu. Danh tính file được xác minh bằng kích thước và SHA256 đối chiếu "
     + "với bản công bố trên UCI (chi tiết ở data/DATA_CARD.md)."]),
-  H2("2.2. Chia tập"),
+  H2("3.2. Chia tập"),
   P("Tập test là 500.000 dòng cuối, theo cách chia gốc của bộ dữ liệu. 500.000 dòng ngay trước đó làm tập validation; "
     + "10 triệu dòng đầu là kho huấn luyện (train_pool)."),
   table(["Tập", "Chỉ số dòng", "Số dòng", "Tỉ lệ tín hiệu"], [
@@ -219,7 +350,7 @@ add(H1("2. Dữ liệu"),
     ["test", `[${int(sp.test.start)}, ${int(sp.test.stop)})`, int(sp.test.stop - sp.test.start), num(audit.label_ratio_by_split.test, 4)],
   ], [1800, 3271, 2000, 2000]),
   caption("Bảng 2. Chia tập (nguồn: results/data_audit/audit_report.json)"),
-  H2("2.3. Dòng trùng và tập đánh giá sạch"),
+  H2("3.3. Dòng trùng và tập đánh giá sạch"),
   P([`Kiểm tra dữ liệu phát hiện ${int(ds.groups)} nhóm dòng có vector 28 đặc trưng trùng khít (${int(ds.duplicate_rows_total)} dòng), `
     + `tất cả mang nhãn nền. ${num(ds.test_rows_with_train_duplicate.percent, 2)}% dòng test có bản sao trong train_pool, và `
     + "vì các tập con huấn luyện lồng nhau, mức nhiễm này tăng theo n. Để đánh giá không bị rò rỉ và cố định qua mọi n, "
@@ -234,15 +365,15 @@ add(H1("2. Dữ liệu"),
   caption("Bảng 3. Tập đánh giá (nguồn: results/data_audit/eval_sets.json)"),
   P("Vì chỉ dòng nền bị loại, tỉ lệ tín hiệu của tập sạch cao hơn tập gốc; ROC-AUC không phụ thuộc tỉ lệ lớp nên vẫn so "
     + "sánh được giữa hai tập."),
-  H2("2.4. Tập con huấn luyện và tập đặc trưng"),
+  H2("3.4. Tập con huấn luyện và tập đặc trưng"),
   P(["Với mỗi seed s, train_pool được hoán vị một lần; tập huấn luyện kích thước n là n chỉ số đầu của hoán vị. Do đó "
     + "các tập con ", I("lồng nhau"), " và mọi mô hình dùng cùng tập con cho cùng (n, s), cho phép so sánh ghép cặp. "
     + "Ba tập đặc trưng: F_all (28), F_low (21 low-level), F_high (7 high-level)."]),
 );
 
-// 3. Phuong phap
-add(H1("3. Phương pháp"),
-  H2("3.1. Mô hình"),
+// 4. Phuong phap
+add(H1("4. Phương pháp"),
+  H2("4.1. Mô hình"),
   table(["Vai trò", "Mô hình", "Mô tả"], [
     ["Baseline 1", "Logistic Regression", "L2, lbfgs, max_iter 1000; C ∈ {0,01; 0,1; 1; 10}"],
     ["Baseline 2", "Random Forest", "200 cây, max_samples 0,5; chỉ chạy đến n = 1M (giới hạn RAM)"],
@@ -254,14 +385,14 @@ add(H1("3. Phương pháp"),
   P("Hai mô hình DL dùng hàm mất mát BCEWithLogits, khởi tạo mặc định của PyTorch. Kích thước batch, số epoch tối đa và "
     + "patience phụ thuộc n: batch 256 (n ≤ 30k), 1024 (n ≤ 300k), 4096; tối đa 200 epoch (n ≤ 100k), 100 (n ≤ 1M), 30 "
     + "(n > 1M); patience 20, 10, 5 tương ứng. Checkpoint là epoch có AUC trên clean_val cao nhất."),
-  H2("3.2. Tiền xử lý"),
+  H2("4.2. Tiền xử lý"),
   P("Mặc định: tree-based dùng dữ liệu thô; LR, MLP, ResNet-MLP dùng chuẩn hóa (StandardScaler). Thực nghiệm E7 so sánh "
     + "ba pipeline: không biến đổi, StandardScaler, QuantileTransformer (1000 quantile, đầu ra phân phối chuẩn). Bộ biến "
     + "đổi chỉ được fit trên tập huấn luyện của từng run."),
-  H2("3.3. Lựa chọn mô hình và ngưỡng"),
+  H2("4.3. Lựa chọn mô hình và ngưỡng"),
   P("Mọi lựa chọn chỉ dựa trên clean_val: siêu tham số, early stopping và checkpoint, ngưỡng phân loại (tối đa accuracy "
     + "trên clean_val), mô hình đại diện cho phân tích lỗi và ngưỡng của ensemble. Không lựa chọn nào dùng tập test."),
-  H2("3.4. Tuning siêu tham số (E2)"),
+  H2("4.4. Tuning siêu tham số (E2)"),
   P(["Random search (LR: grid) trên tập con của seed 2026, F_all, tại hai anchor n = 10k và n = 1M; run có n ≤ 100k dùng "
     + "cấu hình của anchor nhỏ, n > 100k dùng anchor lớn. Trial 0 luôn là cấu hình mặc định. Mục tiêu là AUC trên "
     + "clean_val; hòa thì chọn log-loss thấp hơn, rồi trial có chỉ số nhỏ hơn. E2 chạy trên Google Colab (GPU T4) với "
@@ -275,11 +406,11 @@ add(H1("3. Phương pháp"),
     I("depth"), " 6, ", I("width"), " 1024. Toàn bộ cấu hình đã chọn nằm ở results/tuning/ (Phụ lục B)."]),
 );
 
-// 4. Giao thuc
+// 5. Giao thuc
 const counts = {};
 (matrix || []).forEach((r) => { if (r.optional !== "True") counts[r.experiment] = (counts[r.experiment] || 0) + 1; });
-add(H1("4. Giao thức thực nghiệm"),
-  H2("4.1. Ma trận thực nghiệm"),
+add(H1("5. Giao thức thực nghiệm"),
+  H2("5.1. Ma trận thực nghiệm"),
   table(["Mã", "Nội dung", "Số run"], [
     ["E0", "Kiểm tra pipeline (không dùng cho kết luận)", String(counts.E0)],
     ["E1", "Pilot thời gian và bộ nhớ (LightGBM, MLP, ResNet-MLP ở 100k/1M/3M; RF ở 100k/1M)", String(counts.E1)],
@@ -294,14 +425,14 @@ add(H1("4. Giao thức thực nghiệm"),
     ["E10", "Phân tích lỗi trên dự đoán đã đóng băng", "—"],
   ], [800, 6871, 1400]),
   caption("Bảng 6. Ma trận thực nghiệm sau cắt giảm (nguồn: configs/run_matrix.csv, không tính phần tùy chọn)"),
-  H2("4.2. Seed và ghép cặp"),
+  H2("5.2. Seed và ghép cặp"),
   P("E3 dùng 5 seed (0–4) ở n ≤ 10k và 3 seed (0–2) ở n ≥ 30k; E4–E8 dùng seed 0–2. Đơn vị ghép cặp là seed: hiệu "
     + "d_s(n) = AUC_A(n, s) − AUC_B(n, s) được tính trên cùng tập con (n, s). Khi lấy mẫu lại, đơn vị là nguyên quỹ đạo "
     + "của một seed qua các mức n (các tập con lồng nhau nên các giá trị cùng seed tương quan)."),
-  H2("4.3. Metric"),
+  H2("5.3. Metric"),
   P("Metric chính là ROC-AUC trên clean_test. Báo kèm: AUC trên test gốc, log-loss, Brier, ECE (15 bin), accuracy tại "
     + "ngưỡng chọn trên clean_val, thời gian fit và bộ nhớ đỉnh (chỉ đo trên máy M2)."),
-  H2("4.4. Thống kê và quy tắc quyết định"),
+  H2("5.4. Thống kê và quy tắc quyết định"),
   bullet([B("H1: "), "tại mỗi n ∈ {1k, 3k, 10k}, t-test ghép cặp một phía trên seed 0–4 (H₁: mean d < 0 với "
     + "d = AUC_MLP − AUC_LightGBM); hiệu chỉnh Holm α = 0,05 trên 3 p-value; xác nhận nếu cả 3 bị bác bỏ."]),
   bullet([B("H2: "), "với mỗi seed 0–2, slope OLS của d_s(n) theo log₁₀ n trên 8 mức n; xác nhận (thăm dò) nếu cận dưới "
@@ -314,15 +445,15 @@ add(H1("4. Giao thức thực nghiệm"),
     + "mean (R_MLP − R_LightGBM) > 0 ở cả hai mức n."]),
   P("Với k = 3 seed, các kết luận dựa trên CI theo seed được gắn nhãn thăm dò. CI theo dòng test (bootstrap ghép cặp "
     + "1000 lần) chỉ báo riêng, không gộp với CI theo seed."),
-  H2("4.5. Tái lập và môi trường"),
+  H2("5.5. Tái lập và môi trường"),
   P(["E3–E8 chạy trên một máy Apple M2 (8 GB RAM; DL trên MPS) từ một commit Git sạch; E2 chạy trên Google Colab "
     + "(GPU T4). Mỗi run ghi cấu hình đã resolve và mã băm của nó, commit, dấu vân tay môi trường và dự đoán; một validator "
     + "từ chối run thiếu file, sai mã băm hoặc sai commit. Kiểm thử tái lập (n = 10k, 2 lần chạy cùng seed): CPU và "
     + "CUDA cho dự đoán trùng khít; MPS lặp lại trùng khít nhưng lệch so với CPU "
     + `(|ΔAUC| = ${num(reproDL.results.mlp.mps_vs_cpu.abs_auc_diff, 4)} với MLP, `
     + `${num(reproDL.results.resnet_mlp.mps_vs_cpu.abs_auc_diff, 4)} với ResNet-MLP), nên mọi run DL so sánh với nhau `
-    + "đều chạy trên cùng thiết bị."]),
-  H2("4.6. Ngân sách tính toán và cắt giảm phạm vi"),
+    + "đều chạy trên cùng thiết bị. Kết quả dựng lại dự án từ bản clone công khai trong môi trường mới được báo ở Phụ lục C."]),
+  H2("5.6. Ngân sách tính toán và cắt giảm phạm vi"),
   P("Pilot E1 đo chi phí của cấu hình mặc định trên M2 trước khi chạy:"),
   table(["Mô hình", "n", "Fit (giây, median)", "RSS đỉnh (GB)", "Best epoch / vòng", "AUC clean_test"],
     (e1 || []).map((r) => [MODEL[r.model], fmtN(+r.n), num(r.fit_seconds_median, 1), num(r.peak_rss_gb, 2),
@@ -337,7 +468,7 @@ add(H1("4. Giao thức thực nghiệm"),
     + "quả E3–E8 và không phụ thuộc vào chúng."]),
 );
 
-// 5-8. Ket qua (so lieu chen tu results/analysis[_partial]; dien giai viet theo so lieu da kiem)
+// 6-9. Ket qua (so lieu chen tu results/analysis[_partial]; dien giai viet theo so lieu da kiem)
 const h = (k) => (hyp && hyp[k] && !hyp[k].status ? hyp[k] : null);
 const e3 = A("e3_summary.csv"), e4 = A("e4_summary.csv"), e7 = A("e7_summary.csv"), e8 = A("e8_summary.csv");
 const e7c = A("e7_contrasts.csv");
@@ -367,14 +498,14 @@ function q1() {
       + `từ n = 10k (${num(cell("logreg", 10000).mean, 3)} → ${num(cell("logreg", 3000000).mean, 3)} ở 3M), vì mô hình tuyến tính `
       + "không tận dụng được thêm dữ liệu; hai mô hình cây tăng đều theo log n; hai mô hình DL bắt đầu thấp nhất "
       + `(${num(cell("mlp", 1000).mean, 3)} ở 1k, ngang Logistic Regression) nhưng tăng nhanh nhất và vượt LightGBM trong khoảng `
-      + `n = 30k–100k (mục 5.2). Ở n = 3M, MLP đạt ${num(cell("mlp", 3000000).mean, 4)} và ResNet-MLP ${num(cell("resnet_mlp", 3000000).mean, 4)}, `
+      + `n = 30k–100k (mục 6.2). Ở n = 3M, MLP đạt ${num(cell("mlp", 3000000).mean, 4)} và ResNet-MLP ${num(cell("resnet_mlp", 3000000).mean, 4)}, `
       + `so với ${num(cell("lightgbm", 3000000).mean, 4)} của LightGBM. Random Forest luôn dưới LightGBM. AUC trên test gốc chênh `
       + `với clean_test tối đa ${num(maxDiff, 4)} (trung bình theo nhóm), nên kết luận không phụ thuộc vào việc loại dòng trùng.`),
     auc,
     caption("Bảng 8. AUC clean_test, trung bình ± nửa độ rộng t-CI 95% theo seed (5 seed ở n ≤ 10k, 3 seed ở n ≥ 30k); "
       + "(k*) = số run chạm giới hạn epoch / vòng. Nguồn: e3_summary.csv"),
     ...figure(FIG("fig_q1_learning_curve.png"), "Hình 1. Learning curve trên F_all (AUC clean_test)", "learning curve E3"),
-    H2("5.1. Ở n nhỏ, tree-based tốt hơn (H1)"),
+    H2("6.1. Ở n nhỏ, tree-based tốt hơn (H1)"),
   ];
   if (h1) {
     out.push(table(["n", "ΔAUC MLP − LightGBM", "t-CI 95%", "p một phía", "Holm (α = 0,05)"],
@@ -388,7 +519,7 @@ function q1() {
       + "Ở dữ liệu ít, mô hình cây với độ thiên lệch quy nạp phù hợp dữ liệu bảng (chia ngưỡng theo từng đặc trưng) học "
       + "hiệu quả hơn mạng nơ-ron nhiều tham số."]));
   } else out.push(PENDING("H1"));
-  out.push(H2("5.2. Chênh lệch theo n và điểm giao nhau (H2)"));     // chu truoc hinh: tranh khoang trang cuoi trang
+  out.push(H2("6.2. Chênh lệch theo n và điểm giao nhau (H2)"));     // chu truoc hinh: tranh khoang trang cuoi trang
   if (h2) {
     const st = h2.n_star, str = h2r && h2r.n_star;
     out.push(P([`Slope của ΔAUC(MLP − LightGBM) theo log₁₀ n (Hình 2) là ${h2.slopes.map((x) => num(x, 4)).join("; ")} (seed 0, 1, 2), `
@@ -405,7 +536,7 @@ function q1() {
       + "kết luận xu hướng sau 1M."));
   } else out.push(PENDING("H2"));
   out.push(...figure(FIG("fig_q1_delta_auc.png"), "Hình 2. ΔAUC(DL − LightGBM) theo n; đường mảnh là từng seed", "ΔAUC theo n"));
-  out.push(H2("5.3. Chi phí huấn luyện"),
+  out.push(H2("6.3. Chi phí huấn luyện"),
     ...figure(FIG("fig_q1_cost.png"), "Hình 3. Thời gian fit theo n trên M2 (thang log)", "chi phí E3"),
     cost, caption("Bảng 10. Thời gian fit (giây, median theo seed) trên M2 với HP đã tune. Nguồn: e3_summary.csv"),
     P(`Ưu thế chất lượng của DL ở n lớn đi kèm chi phí cao hơn nhiều: ở n = 1M, MLP mất khoảng ${num(cell("mlp", 1000000).fit_seconds_median, 0)} `
@@ -457,7 +588,7 @@ function probeSection() {
 }
 
 function q2() {
-  const out = [...draftNote(), H2("6.1. Bỏ đặc trưng high-level (H3)")];
+  const out = [...draftNote(), H2("7.1. Bỏ đặc trưng high-level (H3)")];
   const h3 = h("H3");
   if (e4 && h3) {
     const ns = [10000, 100000, 1000000];
@@ -483,8 +614,8 @@ function q2() {
       + "hơn; thí nghiệm không đủ để kết luận các đặc trưng low-level là nhiễu. Kiểm tra độ nhạy E4s (tune lại siêu tham số trên F_low ở 1M) chọn đúng cấu hình đã chọn trên F_all cho cả "
       + "LightGBM và MLP, nên kết quả E4s trùng E4: kết luận H3 không do siêu tham số được tune trên F_all."));
   } else out.push(PENDING("H3 (E3 + E4)"));
-  out.push(H2("6.2. DL có tự học được đặc trưng high-level không (H4)"), ...probeSection());
-  out.push(H2("6.3. Tiền xử lý (H5)"));
+  out.push(H2("7.2. DL có tự học được đặc trưng high-level không (H4)"), ...probeSection());
+  out.push(H2("7.3. Tiền xử lý (H5)"));
   const h5 = h("H5");
   if (e7 && h5) {
     const g = (m, p, n) => e7.find((r) => r.model === m && r.preprocessing === p && +r.n === n);
@@ -507,7 +638,7 @@ function q2() {
         })])), [1600, 700, 2257, 2257, 2257], { size: 18 }),
     caption("Bảng 12b. Contrast có hướng giữa các pipeline, ghép cặp theo seed 0–2, kèm t-CI 95%. Nguồn: e7_contrasts.csv")] : []));
   } else out.push(PENDING("H5 (E7)"));
-  out.push(H2("6.4. Đóng góp của từng đặc trưng high-level (E8)"),
+  out.push(H2("7.4. Đóng góp của từng đặc trưng high-level (E8)"),
     ...figure(FIG("fig_e8_loo.png"), "Hình 5. AUC mất đi khi bỏ từng đặc trưng high-level (n = 100k)", "E8"));
   if (e8) {
     const top = (m) => e8.filter((r) => r.model === m).map((r) => [r.feature_set.split(":")[1], pj(r.paired_all_minus_loo).mean])
@@ -523,11 +654,11 @@ function q2() {
   return out;
 }
 
-add(H1("5. Kết quả Q1: tree-based và DL theo kích thước dữ liệu"), ...q1());
-add(H1("6. Kết quả Q2: vai trò của feature engineering"), ...q2());
+add(H1("6. Kết quả Q1: tree-based và DL theo kích thước dữ liệu"), ...q1());
+add(H1("7. Kết quả Q2: vai trò của feature engineering"), ...q2());
 function ablation() {
   const e5 = A("e5_summary.csv"), e6 = A("e6_paired.csv");
-  const out = [H2("7.1. MLP: optimizer và regularization (E5)"),
+  const out = [H2("8.1. MLP: optimizer và regularization (E5)"),
     P("Baseline là MLP với siêu tham số tuned ở anchor nhỏ (depth 6, width 256, AdamW, warmup + cosine, dropout và "
       + "weight decay tuned), n = 100k, seed 0–2; mỗi biến thể đổi đúng một yếu tố. Với mỗi optimizer, learning rate tốt "
       + "nhất được chọn theo AUC trung bình trên clean_val.")];
@@ -562,7 +693,7 @@ function ablation() {
     + "rate thích nghi là điều kiện để MLP sâu học tốt; còn giữa các optimizer thích nghi, khác biệt nhỏ hơn nhiều so với "
     + "khác biệt do regularization.")
   );
-  out.push(H2("7.2. Residual connection (E6)"));
+  out.push(H2("8.2. Residual connection (E6)"));
   if (!e6) return [...out, PENDING("E6")];
   out.push(table(["Độ sâu", "Có residual", "Không residual", "Δ (có − không) [t-CI]"], e6.map((r) => {
     const q = pj(r.paired_on_minus_off);
@@ -576,6 +707,45 @@ function ablation() {
     + "0,37 khi bật), có thể nhờ BatchNorm trong mỗi khối. Một phép đo ở một epoch và hai lớp biên chưa đủ để xác định cơ chế "
     + "của lợi ích residual ở đây."));
   return out;
+}
+
+// Hieu chuan xac suat (Nguyen Huy Hoang: scripts/plot_calibration.py + doi chieu ECE). So lieu doc tu calibration.csv;
+// cac nhan dinh dinh tinh duoc kiem lai o day, neu so lieu doi ma khong con dung thi dung han thay vi in sai.
+function calibrationPart(sm, nm) {
+  const cal = csv(R("results/error_analysis/calibration.csv"));
+  const chk = json(R("results/error_analysis/calibration_ece_check.json"));
+  if (!cal || !chk) return [PENDING("hiệu chuẩn E10 (calibration.csv, calibration_ece_check.json)")];
+  const g = (m) => cal.filter((r) => r.model === m).sort((a, b) => +a.bin - +b.bin)
+    .map((r) => ({ p: +r.mean_p, y: +r.mean_y, n: +r.count, gap: +r.mean_y - +r.mean_p }));
+  const T = g("tree"), D = g("dl"), E = g("ensemble"), M = sm.models;
+  const worst = (a) => a.reduce((b, r) => (Math.abs(r.gap) > Math.abs(b.gap) ? r : b));
+  const pp = (x) => num(100 * x, 1);                                   // diem phan tram
+  const flips = (a) => a.slice(0, 4).every((r) => r.gap < 0) && a.slice(4).every((r) => r.gap > 0);
+  const ok = T.length === 15 && D.length === 15 && E.length === 15 && flips(T) && flips(E) && D.every((r) => r.gap > 0)
+    && num(worst(T).p, 2) === num(worst(E).p, 2) && M.dl.ece < M.tree.ece && M.ensemble.ece >= M.tree.ece && chk.passed;
+  if (!ok) throw new Error("calibrationPart: mo ta trong bao cao khong con khop calibration.csv / summary.json");
+  const maxd = Math.max(...Object.values(chk.models).map((m) => m.absolute_difference));
+  const supDigits = (s) => s.replace(/-/g, "⁻").replace(/\d/g, (c) => "⁰¹²³⁴⁵⁶⁷⁸⁹"[c]);
+  return [
+    P([`Hình 7 là biểu đồ hiệu chuẩn (reliability diagram) [10] của ba mô hình ở Bảng 16, dùng đúng 15 bin như khi tính ECE. `
+      + `LightGBM và ensemble nằm dưới đường chéo ở bốn bin đầu (xác suất dự đoán trung bình ${num(T[0].p, 2)}–${num(T[3].p, 2)}), `
+      + "tức đánh giá cao xác suất tín hiệu ở vùng này; từ khoảng " + num(T[4].p, 2) + " trở lên, hai đường nằm trên đường "
+      + `chéo, tức đánh giá thấp xác suất tín hiệu, lệch nhiều nhất quanh ${num(worst(T).p, 2)} (${pp(worst(T).gap)} và `
+      + `${pp(worst(E).gap)} điểm phần trăm). ${nm.dl} nằm trên đường chéo ở cả 15 bin: ở vùng xác suất thấp, mô hình quá tự `
+      + `tin vào lớp nền; sai lệch lớn nhất ở vùng giữa (${pp(worst(D).gap)} điểm phần trăm quanh ${num(worst(D).p, 2)}); ở vùng `
+      + `xác suất cao, đường gần như trùng đường chéo (lệch khoảng ${pp(Math.max(D[13].gap, D[14].gap))} điểm phần trăm ở hai bin `
+      + `cuối). ${nm.dl} cũng đặt nhiều dòng hơn vào hai bin ngoài cùng (${int(D[0].n)} và ${int(D[14].n)} dòng, so với `
+      + `${int(T[0].n)} và ${int(T[14].n)} của LightGBM), tức dự đoán sắc hơn.`]),
+    ...figure(FIG("fig_e10_calibration.png"), "Hình 7. Biểu đồ hiệu chuẩn trên clean_test, 15 bin đều. Trên: tỉ lệ tín hiệu "
+      + "thực theo xác suất dự đoán trung bình của từng bin (đường đứt: hiệu chuẩn lý tưởng); dưới: số dòng mỗi bin. "
+      + "Nguồn: scripts/plot_calibration.py", "biểu đồ hiệu chuẩn E10", 520),
+    P(`Theo ECE tổng thể, ${nm.dl} hiệu chuẩn tốt nhất (${num(M.dl.ece, 4)} so với ${num(M.tree.ece, 4)} của LightGBM), dù `
+      + `không sát đường chéo nhất ở mọi bin; ensemble 0,5/0,5 (${num(M.ensemble.ece, 4)}) không cải thiện ECE so với từng mô `
+      + "hình thành phần. Đây là mô tả cho seed 0 với cách chia 15 bin; chưa có khoảng tin cậy nên không suy ra khác biệt có ý "
+      + "nghĩa thống kê từ thứ hạng ECE. Phép đối chiếu trong results/error_analysis/calibration_ece_check.json cho thấy ECE "
+      + "tính lại từ dữ liệu theo bin (calibration.csv) khớp với giá trị trong summary.json"
+      + `${maxd > 0 ? `, chênh lệch tối đa cỡ 10${supDigits(String(Math.floor(Math.log10(maxd))))}` : ""}.`),
+  ];
 }
 
 function errorAnalysis() {
@@ -602,6 +772,7 @@ function errorAnalysis() {
       + `${ci(sm.paired_bootstrap_dl_minus_tree.ci95[0], sm.paired_bootstrap_dl_minus_tree.ci95[1])}, 1000 lần). Ensemble không vượt `
       + `${nm.dl} (${num(M.ensemble.clean_test_auc, 4)}): khi một mô hình kém hơn rõ rệt, trộn đều 0,5/0,5 kéo kết quả xuống. Cả `
       + "hai mô hình được hiệu chỉnh tốt (ECE dưới 0,02); số lỗi dương tính giả nhiều hơn âm tính giả ở cả hai."),
+    ...calibrationPart(sm, nm),
     table(["Ô", "Số dòng", "Tỉ lệ tín hiệu", "m_bb (median)", "m_wwbb (median)"], cells.map((r) => [
       { ca_hai_dung: "Cả hai đúng", chi_gbdt_dung: "Chỉ LightGBM đúng", chi_dl_dung: `Chỉ ${nm.dl} đúng`, ca_hai_sai: "Cả hai sai" }[r.cell],
       int(r.rows), num(r.signal_ratio, 3), num(r.m_bb_median, 3), num(r.m_wwbb_median, 3)]), [2600, 1500, 1600, 1700, 1671]),
@@ -628,11 +799,11 @@ function errorAnalysis() {
   ];
 }
 
-add(H1("7. Ablation"), ...ablation());
-add(H1("8. Phân tích lỗi (E10)"), ...errorAnalysis());
+add(H1("8. Ablation"), ...ablation());
+add(H1("9. Phân tích lỗi (E10)"), ...errorAnalysis());
 
-// 9-11
-add(H1("9. Thảo luận"),
+// 10-12
+add(H1("10. Thảo luận"),
   P([B("Q1. "), "Tree-based ML và DL khác nhau chủ yếu ở hiệu quả mẫu và khả năng mở rộng. LightGBM học nhanh từ ít dữ liệu "
     + "nhưng tăng chậm theo n; MLP và ResNet-MLP cần nhiều dữ liệu hơn hẳn (ở 1k ngang Logistic Regression) nhưng tiếp tục "
     + "cải thiện đều theo log n. Điểm giao nhau nằm trong khoảng vài chục nghìn mẫu (khoảng 30k với ResNet-MLP, 47k với "
@@ -647,10 +818,11 @@ add(H1("9. Thảo luận"),
   P("Ablation cho thấy với MLP trên dữ liệu bảng, regularization bằng dropout và optimizer có momentum hoặc learning rate "
     + "thích nghi quan trọng hơn lựa chọn cụ thể giữa Adam, RMSprop và AdamW; residual connection có ích nhỏ nhưng có ý nghĩa "
     + "từ độ sâu 4. Phân tích lỗi cho thấy DL vượt GBDT đều trên mọi vùng m_bb, rõ hơn ở các sự kiện có nhiều b-tag và pT "
-    + "thấp; khoảng 18% sự kiện bị cả hai mô hình được chọn cùng phân loại sai."),
-  H1("10. Hạn chế"),
+    + "thấp; khoảng 18% sự kiện bị cả hai mô hình được chọn cùng phân loại sai. Về hiệu chuẩn, cả ba mô hình ở mục 9 đều "
+    + "có ECE dưới 0,02, thấp nhất là ResNet-MLP."),
+  H1("11. Hạn chế"),
   bullet("Dữ liệu mô phỏng Monte Carlo; kết luận chỉ áp dụng cho phân phối này và cho một benchmark."),
-  bullet("Phạm vi bị cắt (mục 4.6): không có n = 10M, ablation ở n = 100k, E7 chỉ ở 10k/100k, H3 dựa trên 3 mức n, "
+  bullet("Phạm vi bị cắt (mục 5.6): không có n = 10M, ablation ở n = 100k, E7 chỉ ở 10k/100k, H3 dựa trên 3 mức n, "
     + "không có FT-Transformer."),
   bullet("So sánh dưới ngân sách huấn luyện cố định: DL tối đa 30 epoch khi n > 1M, LightGBM tối đa 5000 vòng; ở n lớn "
     + "các giới hạn này có thể ràng buộc (số run chạm giới hạn được báo trong các bảng)."),
@@ -660,12 +832,12 @@ add(H1("9. Thảo luận"),
   bullet("Thời gian đo trên một máy M2 có các ứng dụng khác chạy song song; dùng để so sánh tương đối."),
   bullet("E9: H4 được quyết định theo protocol đã khóa (không xác nhận). Đối chứng encoder ngẫu nhiên ở seed 1 bị ảnh hưởng "
     + "bởi các đơn vị ReLU gần như không kích hoạt; quy tắc lọc 0,1% được đặt ra sau khi thấy kết quả nên chỉ báo như phân tích "
-    + "độ nhạy hậu nghiệm (mục 6.2). Một protocol có bước lọc khóa trước, chạy trên seed mới, là việc nên làm tiếp."),
-  bullet("Ablation weight decay không có tác dụng vì giá trị tuned quá nhỏ so với độ phân giải float32 (mục 7.1); E4s trùng "
+    + "độ nhạy hậu nghiệm (mục 7.2). Một protocol có bước lọc khóa trước, chạy trên seed mới, là việc nên làm tiếp."),
+  bullet("Ablation weight decay không có tác dụng vì giá trị tuned quá nhỏ so với độ phân giải float32 (mục 8.1); E4s trùng "
     + "E4 vì tuning lại chọn cùng cấu hình."),
   bullet("Phân tích lỗi dùng một seed (seed 0) và một cặp mô hình ở n = 3M."),
   bullet("Tuning E2 chạy trên GPU (Colab), các thực nghiệm khác trên MPS; siêu tham số được dùng nguyên giá trị đã chọn."),
-  H1("11. Kết luận"),
+  H1("12. Kết luận"),
   P("Trên HIGGS, câu trả lời cho câu hỏi ML hay DL phụ thuộc vào lượng dữ liệu. Với dưới khoảng 30–50 nghìn mẫu, "
     + "LightGBM cho AUC cao hơn với chi phí thấp; từ khoảng 100 nghìn mẫu trở lên, MLP và ResNet-MLP huấn luyện từ đầu "
     + "vượt LightGBM và giữ ưu thế khoảng 0,015 AUC đến 3 triệu mẫu, đổi lại thời gian huấn luyện dài hơn (MLP 4,6–10,4 lần, "
@@ -675,8 +847,7 @@ add(H1("9. Thảo luận"),
     + "sách huấn luyện cố định đã mô tả."),
 );
 
-// Phan cong: cong viec DUOC GIAO cho tung thanh vien. Truong nhom thuc hien toan bo phan chuyen mon; ba thanh vien
-// con lai duoc giao cac viec kiem tra / doc soat / chuan bi van dap that, thuc hien truoc khi nop.
+// Phan cong: phan viec cua tung thanh vien, khop voi phan dong gop co trong bao cao (muc 2, muc 9, Phu luc C).
 function roleTable(rows) {
   const widths = [2000, 1450, 5621];
   const txt = (t, o = {}) => run(t, { size: 22, ...o });
@@ -704,37 +875,95 @@ add(H1("Phân công công việc"),
         + "cơ chế lưu vết (config hash, commit, fingerprint) và bộ kiểm thử tự động.",
       "Huấn luyện: tuning E2 trên Google Colab (146/152 trial hoàn tất); chạy và nghiệm thu 390 run E3–E8 trên máy M2.",
       "Phân tích: kiểm định thống kê H1–H5, linear probe E9, phân tích lỗi E10, vẽ hình và lập bảng.",
-      "Viết báo cáo, quản lý kho mã nguồn GitHub; giao việc và tổng hợp kết quả kiểm tra của các thành viên.",
+      "Viết báo cáo, quản lý kho mã nguồn GitHub; giao việc, tổng hợp và biên tập phần đóng góp của các thành viên vào báo cáo.",
     ]],
-    ["Phạm Minh Tú", "23174600120", "Kiểm tra tái lập độc lập", [
-      "Dựng lại môi trường từ kho GitHub trên máy riêng; chạy bộ kiểm thử tự động.",
-      "Chạy lại pipeline dữ liệu (tải, kiểm SHA256, tiền xử lý, tập đánh giá sạch) và các run E3 ở n = 10k "
-        + "(LightGBM, MLP, seed 0) trên máy riêng; đối chiếu AUC với kết quả của nhóm.",
-      "Dựng lại hình và báo cáo từ kết quả trong kho (scripts/make_figures.py, report/build_report.js), đối chiếu với bản nộp.",
+    ["Phạm Minh Tú", "23174600120", "Kiểm tra tái lập", [
+      "Dựng lại dự án từ bản clone công khai trên GitHub trong môi trường Python mới (đúng requirements.txt); chạy bộ "
+        + "kiểm thử tự động.",
+      "Chạy lại pipeline dữ liệu (tải, kiểm SHA256, tiền xử lý, audit, tập đánh giá sạch) và kiểm thử tái lập DL, LightGBM "
+        + "trên CPU; chạy lại hai run E3 ở n = 10k (LightGBM, MLP, seed 0).",
+      "Đối chiếu kết quả với bản của nhóm và viết Phụ lục C.",
     ]],
-    ["Nguyễn Huy Hoàng", "23174600010", "Kiểm định số liệu", [
-      "Đối chiếu toàn bộ số liệu trong các bảng, Tóm tắt và Kết luận với các file kết quả (results/analysis, "
-        + "results/error_analysis, results/probe).",
-      "Kiểm tra lại các đại lượng dẫn xuất (ΔAUC, ΔFE, tỉ lệ chi phí, tỉ lệ phần trăm) và tính nhất quán giữa hình, "
-        + "bảng và phần diễn giải ở mục 5–8.",
+    ["Nguyễn Huy Hoàng", "23174600010", "Phân tích hiệu chuẩn xác suất (E10)", [
+      "Viết script scripts/plot_calibration.py vẽ biểu đồ hiệu chuẩn của LightGBM, ResNet-MLP và ensemble trên clean_test "
+        + "(Hình 7).",
+      "Tính lại ECE từ dữ liệu theo bin và đối chiếu với kết quả phân tích lỗi E10.",
+      "Viết phần nhận xét về hiệu chuẩn xác suất ở mục 9.",
     ]],
-    ["Lê Khắc Dương", "23174600094", "Biên tập báo cáo", [
-      "Đọc soát và biên tập toàn bộ báo cáo: chính tả, câu chữ, thống nhất thuật ngữ Anh–Việt.",
-      "Kiểm tra định dạng: mục lục, đánh số và chú thích nguồn của bảng, hình; danh mục tài liệu tham khảo.",
-      "Tổng hợp góp ý của các thành viên thành danh sách chỉnh sửa cho bản cuối.",
+    ["Lê Khắc Dương", "23174600094", "Cơ sở lý thuyết", [
+      "Viết mục 2: hàm mất mát BCE, Logistic Regression, Random Forest, GBDT/LightGBM, MLP và lan truyền ngược, ResNet-MLP.",
+      "Trình bày các kỹ thuật huấn luyện (BatchNorm, Dropout, AdamW, warmup + cosine, early stopping) và các metric "
+        + "ROC-AUC, ECE; liên hệ với các thực nghiệm E5, E6, E10.",
+      "Lập danh mục tài liệu tham khảo cho phần lý thuyết.",
     ]],
   ]),
   caption("Bảng 19. Phân công công việc"),
 );
 
+// Phu luc C: kiem tra tai lap tu ban clone cong khai (Pham Minh Tu). So lieu doc tu repro_check_independent_review_*.json.
+function appendixC() {
+  const rv = json(R("results/env/repro_check_independent_review_20261130.json"));
+  if (!rv) return [H1("Phụ lục C. Kết quả kiểm tra tái lập"), PENDING("kết quả kiểm tra tái lập")];
+  const env = rv.environment, pa = rv.pytest_after_data, pb = rv.pytest_before_data, da = rv.data_audit;
+  const val = (c, x) => (c.kind === "count" ? int(x) : num(x, 10));
+  const diff = (c) => (c.difference === 0 ? "0" : String(c.difference).replace(".", ","));
+  const allMatch = rv.all_listed_numbers_match && rv.comparisons.every((c) => c.difference === 0);
+  return [
+    H1("Phụ lục C. Kết quả kiểm tra tái lập"),
+    P(`Ngày 30/11/2026, dự án được dựng lại từ bản clone công khai trên GitHub (commit ${rv.git_head.slice(0, 7)}) trong môi `
+      + `trường Python mới (Python ${env.python.split(" ")[0]}, cài đúng requirements.txt), không sửa mã nguồn. Kiểm tra chạy `
+      + `trên chính máy ${env.cpu} (${int(env.ram_bytes / 2 ** 30)} GB RAM) của nhóm, nên đây là tái lập trong môi trường sạch, `
+      + "chưa phải trên phần cứng độc lập. Các bước: cài đặt và chạy bộ kiểm thử; tải dữ liệu và kiểm SHA256; "
+      + "prepare_data.py và check_leakage.py; repro_check.py cho DL và LightGBM; chạy lại hai run E3 bằng run_experiment.py "
+      + "--run-id."),
+    P(`File HIGGS.csv.gz (${int(rv.download.bytes)} byte) được tải từ bản sao trên Google Drive vì tải trực tiếp từ UCI bị lỗi `
+      + `chứng chỉ TLS; SHA256 khớp giá trị tham chiếu. Audit dữ liệu cho ${da.hard_failures} lỗi nghiêm trọng và ${da.warnings} `
+      + `cảnh báo (dòng trùng, như bản gốc); SHA256 của cả ${da.npy_sha256_match_count} mảng .npy đã xử lý trùng bản của nhóm. `
+      + "Bảng C1 so sánh các đại lượng chính."),
+    table(["Đại lượng", "Kết quả nhóm", "Kết quả tái lập", "Chênh lệch"],
+      rv.comparisons.map((c) => [c.label, val(c, c.group), val(c, c.reproduced), diff(c)]), [3571, 1900, 1900, 1700]),
+    caption("Bảng C1. Đối chiếu kết quả tái lập (chênh lệch = tái lập − nhóm, tính trên số đầy đủ). CPU: n = 10.000, seed 0, "
+      + "siêu tham số mặc định, DL tối đa 20 epoch. E3: n = 10.000, seed 0, siêu tham số tuned. "
+      + "Nguồn: results/env/repro_check_independent_review_20261130.json"),
+    P(`${allMatch ? "Mọi đại lượng trong Bảng C1 khớp chính xác (chênh lệch 0)." : "Có đại lượng trong Bảng C1 không khớp."} `
+      + "Hai lần chạy lặp trên CPU cho dự đoán và checkpoint trùng khít; các lần lặp trên MPS cũng trùng nhau nhưng khác CPU, "
+      + "đúng như mục 5.5. Hai run E3 có cùng config_hash với run gốc và qua bộ kiểm tra artifact."),
+    P(`Bộ kiểm thử: trước khi có dữ liệu, ${pb.passed} test đạt, ${pb.skipped} bỏ qua; sau khi có dữ liệu, ${pa.passed} đạt, `
+      + `${pa.skipped} bỏ qua (cần artifact E1/E2 không nằm trong Git) và ${pa.failed} thất bại. Test thất bại `
+      + "(test_resolve_at_runs_snapshot_code_and_config) đọc mã nguồn tại commit E2 theo mã cũ 94574c9, không còn trong kho "
+      + "công khai sau khi lịch sử Git được chỉnh lại. Chạy lại phép kiểm tra này với mã hiện tại tương ứng 002b3e8 (cùng mã "
+      + "nguồn, docs/COMMIT_MAP.md) thì đạt. Phạm vi kiểm tra mô hình chỉ ở n = 10k, seed 0."),
+    P("Minh chứng: results/env/repro_check_independent_review_20261130.json (tổng hợp), "
+      + "results/env/repro_check_{dl,lightgbm}_reviewer_local_m2_20261130.json và thư mục "
+      + "results/env/repro_independent_20261130/ (log lệnh, audit, môi trường, metrics của hai run E3)."),
+  ];
+}
+
 // Tai lieu tham khao, phu luc
+const REF = (t) => P(t, { alignment: AlignmentType.LEFT });                // URL dai: can trai, khong gian chu
 add(H1("Tài liệu tham khảo"),
-  P("[1] Whiteson, D. (2014). HIGGS [Dataset]. UCI Machine Learning Repository. https://doi.org/10.24432/C5V312"),
-  P("[2] Baldi, P., Sadowski, P., Whiteson, D. (2014). Searching for exotic particles in high-energy physics with deep "
+  REF("[1] Whiteson, D. (2014). HIGGS [Dataset]. UCI Machine Learning Repository. https://doi.org/10.24432/C5V312"),
+  REF("[2] Baldi, P., Sadowski, P., Whiteson, D. (2014). Searching for exotic particles in high-energy physics with deep "
     + "learning. Nature Communications."),
-  P("[3] Tài liệu học phần Học sâu: Bài 1–4 (Giới thiệu học sâu; Linear và Softmax Regression; Multilayer Perceptron; "
-    + "Optimization)."),
-  P("[4] Thư viện: PyTorch 2.14.1, LightGBM 4.7.0, scikit-learn 1.9.1, NumPy 2.5.4 (requirements.txt)."),
+  REF("[3] Tài liệu học phần Học sâu: Bài 1. Giới thiệu học sâu; Bài 2. Linear và Softmax Regression; Bài 3. Multilayer "
+    + "Perceptron (lan truyền ngược, regularization, Dropout, early stopping); Bài 4. Optimization (Adam, warmup, cosine "
+    + "annealing)."),
+  REF("[4] Breiman, L. (2001). Random forests. Machine Learning, 45, 5–32. https://doi.org/10.1023/A:1010933404324"),
+  REF("[5] Friedman, J. H. (2001). Greedy function approximation: A gradient boosting machine. The Annals of Statistics, "
+    + "29(5), 1189–1232. https://doi.org/10.1214/aos/1013203451"),
+  REF("[6] Ke, G., Meng, Q., Finley, T., Wang, T., Chen, W., Ma, W., Ye, Q., Liu, T.-Y. (2017). LightGBM: A highly efficient "
+    + "gradient boosting decision tree. NeurIPS 30. Mô tả histogram/leaf-wise: tài liệu LightGBM, mục Features, "
+    + "https://lightgbm.readthedocs.io/en/latest/Features.html"),
+  REF("[7] He, K., Zhang, X., Ren, S., Sun, J. (2016). Deep residual learning for image recognition. CVPR, 770–778. "
+    + "https://doi.org/10.1109/CVPR.2016.90"),
+  REF("[8] Ioffe, S., Szegedy, C. (2015). Batch normalization: Accelerating deep network training by reducing internal "
+    + "covariate shift. ICML, PMLR 37, 448–456. https://proceedings.mlr.press/v37/ioffe15.html"),
+  REF("[9] Loshchilov, I., Hutter, F. (2019). Decoupled weight decay regularization. ICLR. https://arxiv.org/abs/1711.05101"),
+  REF("[10] Guo, C., Pleiss, G., Sun, Y., Weinberger, K. Q. (2017). On calibration of modern neural networks. ICML, PMLR 70, "
+    + "1321–1330. https://proceedings.mlr.press/v70/guo17a.html"),
+  REF("[11] Fawcett, T. (2006). An introduction to ROC analysis. Pattern Recognition Letters, 27(8), 861–874. "
+    + "https://doi.org/10.1016/j.patrec.2005.10.010"),
+  REF("[12] Thư viện: PyTorch 2.14.1, LightGBM 4.7.0, scikit-learn 1.9.1, NumPy 2.5.4 (requirements.txt)."),
   H1("Phụ lục A. Tái lập"),
   P("Mã nguồn, cấu hình, kết quả và nhật ký nằm trong kho Git của dự án: https://github.com/tdat17a1/BTL_Chu_de_7_Nhom5. "
     + "Các mã commit ghi trong file kết quả (trường git_head) là mã trước khi lịch sử Git được chỉnh lại; bảng đối chiếu "
@@ -742,7 +971,7 @@ add(H1("Tài liệu tham khảo"),
   bullet("Dữ liệu: scripts/prepare_data.py, scripts/check_leakage.py (audit), kiểm SHA256 trong data/processed/checksums.json."),
   bullet("Tuning E2 (Colab): notebooks/colab_e2.ipynb ở commit 002b3e8 (mã cũ 94574c9); nghiệm thu scripts/check_complete.py --config-commit; gộp scripts/aggregate_tuning.py."),
   bullet("E3–E8: scripts/run_experiment.py --experiment EX ở commit 6afb09c (mã cũ 82bd1ab); nghiệm thu check_complete."),
-  bullet("Phân tích: scripts/analyze_results.py, scripts/make_figures.py, scripts/run_probe.py, scripts/freeze_e10.py, scripts/run_error_analysis.py."),
+  bullet("Phân tích: scripts/analyze_results.py, scripts/make_figures.py, scripts/run_probe.py, scripts/freeze_e10.py, scripts/run_error_analysis.py, scripts/plot_calibration.py."),
   bullet("Báo cáo: node report/build_report.js."),
   H1("Phụ lục B. Siêu tham số đã chọn"),
   table(["Mô hình", "F", "Anchor", "Siêu tham số"],
@@ -753,6 +982,7 @@ add(H1("Tài liệu tham khảo"),
       return [MODEL[r.model], r.feature_set, fmtN(+r.anchor), hp];
     }), [1900, 600, 900, 5671], { size: 20 }),
   caption("Bảng B1. Cấu hình tốt nhất mỗi nhóm tuning (nguồn: results/tuning/*/*/n*.json)"),
+  ...appendixC(),
 );
 
 // ------------------------------------------------------------------------------------------------ tai lieu

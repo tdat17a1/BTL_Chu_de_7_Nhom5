@@ -1,0 +1,448 @@
+{
+  "created_utc": "2026-10-22T01:07:43.435051+00:00",
+  "raw_file": "HIGGS.csv",
+  "rows": 11000000,
+  "feature_names": [
+    "lepton_pT",
+    "lepton_eta",
+    "lepton_phi",
+    "missing_energy_magnitude",
+    "missing_energy_phi",
+    "jet1_pt",
+    "jet1_eta",
+    "jet1_phi",
+    "jet1_btag",
+    "jet2_pt",
+    "jet2_eta",
+    "jet2_phi",
+    "jet2_btag",
+    "jet3_pt",
+    "jet3_eta",
+    "jet3_phi",
+    "jet3_btag",
+    "jet4_pt",
+    "jet4_eta",
+    "jet4_phi",
+    "jet4_btag",
+    "m_jj",
+    "m_jjj",
+    "m_lv",
+    "m_jlv",
+    "m_bb",
+    "m_wbb",
+    "m_wwbb"
+  ],
+  "feature_schema_sha256": "05f7956e77f91d80eea3ef380ec3ff159d215d13c1d0dfc0578a2dac0e5f0575",
+  "label_counts": {
+    "0": 5170877,
+    "1": 5829123
+  },
+  "label_ratio_by_split": {
+    "train_pool": 0.5299505,
+    "val": 0.530222,
+    "test": 0.529014
+  },
+  "label_ratio_per_block": [
+    0.529406,
+    0.52994,
+    0.5282,
+    0.53009,
+    0.53003,
+    0.530698,
+    0.530066,
+    0.529894,
+    0.529424,
+    0.530282,
+    0.52852,
+    0.53014,
+    0.531972,
+    0.529946,
+    0.530748,
+    0.52928,
+    0.529924,
+    0.52946,
+    0.530884,
+    0.530106,
+    0.530222,
+    0.529014
+  ],
+  "float32_cast_max_ulp": 3.725290298461914e-09,
+  "source_identity": {
+    "file": "HIGGS.csv",
+    "kind": "csv",
+    "bytes": 8035497980,
+    "expected_bytes": 8035497980,
+    "size_ok": true,
+    "sha256": "9a7cf07203c2e348a261920a80179e42024b8c43cc6e39d4c42a7b0aa8114815",
+    "expected_sha256": "9a7cf07203c2e348a261920a80179e42024b8c43cc6e39d4c42a7b0aa8114815",
+    "reference_present": true,
+    "sha_ok": true,
+    "verified": true
+  },
+  "duplicates": {
+    "definition": "nhom = cac dong co vector 28 dac trung float32 trung khop chinh xac (hash blake2b roi xac minh bytes)",
+    "groups": 274574,
+    "group_size_counts": {
+      "2": 270450,
+      "3": 4124
+    },
+    "duplicate_rows_total": 553272,
+    "duplicate_label_counts_by_group": {
+      "0": 274574,
+      "1": 0
+    },
+    "conflicting_label_groups": 0,
+    "cross_split_groups": 46651,
+    "within_split_groups": {
+      "train_pool": 226823,
+      "val": 532,
+      "test": 568
+    },
+    "test_rows_with_train_duplicate": {
+      "count": 22767,
+      "denominator": 500000,
+      "percent": 4.5534
+    },
+    "test_rows_with_train_or_val_duplicate": {
+      "count": 23911,
+      "denominator": 500000,
+      "percent": 4.7822
+    },
+    "val_rows_with_train_duplicate": {
+      "count": 22837,
+      "denominator": 500000,
+      "percent": 4.5674
+    },
+    "train_rows_in_within_train_groups": {
+      "count": 458594,
+      "denominator": 10000000,
+      "percent": 4.5859
+    },
+    "examples": [
+      [
+        622749,
+        7799403
+      ],
+      [
+        2005623,
+        5221421
+      ],
+      [
+        6399611,
+        7551256
+      ],
+      [
+        451480,
+        5102398
+      ],
+      [
+        321848,
+        5599636
+      ],
+      [
+        1780511,
+        2959524
+      ],
+      [
+        506602,
+        8568532
+      ],
+      [
+        942708,
+        2464336
+      ],
+      [
+        2902413,
+        8620418
+      ],
+      [
+        936670,
+        6076845
+      ]
+    ]
+  },
+  "eval_sets": {
+    "val_original": {
+      "file": null,
+      "rows": 500000,
+      "label_counts": {
+        "0": 234889,
+        "1": 265111
+      },
+      "signal_ratio": 0.530222,
+      "sha256": null,
+      "index_digest": "dbc6977f6bce94533f0e0a35915dee90af3337e82b87d796abee4ecef48ba7b2"
+    },
+    "test_original": {
+      "file": null,
+      "rows": 500000,
+      "label_counts": {
+        "0": 235493,
+        "1": 264507
+      },
+      "signal_ratio": 0.529014,
+      "sha256": null,
+      "index_digest": "7a703d10eedc8b8d10a84c7dd40ef7f1a058acfbe4bc5dae10a6d2400f85e598"
+    },
+    "clean_val": {
+      "file": "clean_val_idx.npy",
+      "rows": 477163,
+      "label_counts": {
+        "0": 212052,
+        "1": 265111
+      },
+      "signal_ratio": 0.555598,
+      "sha256": "9451710cbdb6e1bf74c1ec14f4d004dbe184cd39a75f5701fd925c6f0ae5fb8c",
+      "index_digest": "794f4b164fc3aed0ebe3bc496dd5dedce413b1e6989ae6b8dbfcdbb7a02d2d17"
+    },
+    "clean_test": {
+      "file": "clean_test_idx.npy",
+      "rows": 476089,
+      "label_counts": {
+        "0": 211582,
+        "1": 264507
+      },
+      "signal_ratio": 0.555583,
+      "sha256": "57d0435bc8a2aa7ade8f38b4cb83f212f8a2c3c927a61a9d961fe274e6d761eb",
+      "index_digest": "2e88d37b70fce4f7c0da370aca20ea397dc1becb213de940aefa32cb0c65e828"
+    }
+  },
+  "checksums": {
+    "raw/HIGGS.csv": "9a7cf07203c2e348a261920a80179e42024b8c43cc6e39d4c42a7b0aa8114815",
+    "X.npy": "bd19c9d3a95392a2f6dbb36b5aa29809ce10a94cf5b58096689efa839dd6ae38",
+    "y.npy": "f763a609c14cfc51a1653adc7a8219f9bb9fff2454fa41490087c885f43e23d7",
+    "row_hash.npy": "2e384ea84ea8cd8ea335c05acdaf534d38dfd6c3666abebcdee37fa074d08c6f",
+    "clean_val_idx.npy": "9451710cbdb6e1bf74c1ec14f4d004dbe184cd39a75f5701fd925c6f0ae5fb8c",
+    "clean_test_idx.npy": "57d0435bc8a2aa7ade8f38b4cb83f212f8a2c3c927a61a9d961fe274e6d761eb",
+    "metadata.json": "4e3cfab20dcfba377d4ff48416071b90cc966cbc63fa6b77325c5b279bf25085",
+    "perm_seed0.npy": "9815c81063e197ab3a723c3fb108fe04b3b94c60bf6e753054e55093eb653e03",
+    "perm_seed1.npy": "c95e8fe7ef7acf0823f6405d601c8dfdbc363c07c70d5a6c59ae30b20cb6270a",
+    "perm_seed2.npy": "3e438c99a63b7f20c9f676cb3c2da39008c7e0f58de01d24795d8d1bbfc75f0a",
+    "perm_seed3.npy": "52a508df8b6c47d73af019d5cd11201f2e5e04e51922f7b37af0518d0554eb97",
+    "perm_seed4.npy": "d745b188662585ba862fa452140ae772c0276a95587670d3f68abb30e7235eae",
+    "perm_seed2026.npy": "a16b7ccced9c88a25164305d39e60381b14c303b6d46505170f8159d17d6052a"
+  },
+  "checks": [
+    {
+      "check": "danh tinh nguon: raw khop kich thuoc + sha256 tham chieu",
+      "status": "PASS",
+      "level": "hard",
+      "detail": "HIGGS.csv: size_ok=True, reference_present=True, sha_ok=True (9a7cf07203c2e348... vs 9a7cf07203c2e348...)"
+    },
+    {
+      "check": "X dtype/shape",
+      "status": "PASS",
+      "level": "hard",
+      "detail": "dtype=<f4, shape=(11000000, 28)"
+    },
+    {
+      "check": "y dtype/shape",
+      "status": "PASS",
+      "level": "hard",
+      "detail": "dtype=uint8, shape=(11000000,)"
+    },
+    {
+      "check": "label domain {0,1}",
+      "status": "PASS",
+      "level": "hard",
+      "detail": "unique=[0, 1]"
+    },
+    {
+      "check": "X finite (khong NaN/Inf)",
+      "status": "PASS",
+      "level": "hard",
+      "detail": "quet toan bo 11000000 dong"
+    },
+    {
+      "check": "raw so dong",
+      "status": "PASS",
+      "level": "hard",
+      "detail": "11000000 dong"
+    },
+    {
+      "check": "raw moi dong 29 truong",
+      "status": "PASS",
+      "level": "hard",
+      "detail": "dong loi dau tien: []"
+    },
+    {
+      "check": "raw == processed tai dong kiem",
+      "status": "PASS",
+      "level": "hard",
+      "detail": "1010 dong (10 co dinh + 1000 ngau nhien seed 2026); lech: []"
+    },
+    {
+      "check": "split roi nhau va phu kin [0, N)",
+      "status": "PASS",
+      "level": "hard",
+      "detail": "{\"train_pool\": {\"start\": 0, \"stop\": 10000000}, \"val\": {\"start\": 10000000, \"stop\": 10500000}, \"test\": {\"start\": 10500000, \"stop\": 11000000, \"note\": \"500k dong cuoi, theo split goc cua Baldi et al. 2014\"}}"
+    },
+    {
+      "check": "test = 500000 dong cuoi cua raw",
+      "status": "PASS",
+      "level": "hard",
+      "detail": "dong [10500000, 10999999] cua raw khop processed; khong co hoan vi truoc khi ghi"
+    },
+    {
+      "check": "schema 28 cot (ten + thu tu) khop schema chuan",
+      "status": "PASS",
+      "level": "hard",
+      "detail": "feature_schema_sha256 = 05f7956e77f91d80... (chuan 05f7956e77f91d80...)"
+    },
+    {
+      "check": "perm_seed0 la hoan vi cua train_pool",
+      "status": "PASS",
+      "level": "hard",
+      "detail": "dtype=int32, size=10000000; chi so trong [0, 10000000)"
+    },
+    {
+      "check": "perm_seed1 la hoan vi cua train_pool",
+      "status": "PASS",
+      "level": "hard",
+      "detail": "dtype=int32, size=10000000; chi so trong [0, 10000000)"
+    },
+    {
+      "check": "perm_seed2 la hoan vi cua train_pool",
+      "status": "PASS",
+      "level": "hard",
+      "detail": "dtype=int32, size=10000000; chi so trong [0, 10000000)"
+    },
+    {
+      "check": "perm_seed3 la hoan vi cua train_pool",
+      "status": "PASS",
+      "level": "hard",
+      "detail": "dtype=int32, size=10000000; chi so trong [0, 10000000)"
+    },
+    {
+      "check": "perm_seed4 la hoan vi cua train_pool",
+      "status": "PASS",
+      "level": "hard",
+      "detail": "dtype=int32, size=10000000; chi so trong [0, 10000000)"
+    },
+    {
+      "check": "perm_seed2026 la hoan vi cua train_pool",
+      "status": "PASS",
+      "level": "hard",
+      "detail": "dtype=int32, size=10000000; chi so trong [0, 10000000)"
+    },
+    {
+      "check": "sha256 khop checksums.json",
+      "status": "PASS",
+      "level": "hard",
+      "detail": "13 file; lech: []"
+    },
+    {
+      "check": "dong trung giua cac split",
+      "status": "WARN",
+      "level": "warn",
+      "detail": "46651 nhom; test co ban sao trong train_pool: {'count': 22767, 'denominator': 500000, 'percent': 4.5534}"
+    },
+    {
+      "check": "dong trung trong cung split",
+      "status": "WARN",
+      "level": "warn",
+      "detail": "tong 274574 nhom (553272 dong); theo split: {'train_pool': 226823, 'val': 532, 'test': 568}; nhan mau thuan: 0 nhom"
+    },
+    {
+      "check": "mat na sach khop dinh nghia (tinh lai tu nhom trung)",
+      "status": "PASS",
+      "level": "hard",
+      "detail": "clean_val=477163, clean_test=476089"
+    },
+    {
+      "check": "clean_val khong trung train_pool; clean_test khong trung train_pool/val",
+      "status": "PASS",
+      "level": "hard",
+      "detail": "dong clean_val co hash trong train_pool: 0; dong clean_test co hash trong train_pool/val: 0"
+    },
+    {
+      "check": "khong co cot tuong quan voi so thu tu dong (ID/thoi gian)",
+      "status": "PASS",
+      "level": "warn",
+      "detail": "max |Spearman| = 0.0023 (jet3_eta), mau 1000000 dong"
+    },
+    {
+      "check": "nhan khong phu thuoc thu tu dong (tu tuong quan lag-1)",
+      "status": "PASS",
+      "level": "warn",
+      "detail": "lag-1 = 0.00015"
+    },
+    {
+      "check": "ti le nhan theo khoi 500k on dinh",
+      "status": "PASS",
+      "level": "warn",
+      "detail": "min=0.5282, max=0.5320, 22 khoi"
+    },
+    {
+      "check": "cot pT/nang luong/b-tag/khoi luong khong am",
+      "status": "PASS",
+      "level": "warn",
+      "detail": {
+        "lepton_pT": 0.2747,
+        "missing_energy_magnitude": 0.0002,
+        "jet1_pt": 0.1375,
+        "jet1_btag": 0.0,
+        "jet2_pt": 0.189,
+        "jet2_btag": 0.0,
+        "jet3_pt": 0.2636,
+        "jet3_btag": 0.0,
+        "jet4_pt": 0.3654,
+        "jet4_btag": 0.0,
+        "m_jj": 0.0751,
+        "m_jjj": 0.1987,
+        "m_lv": 0.083,
+        "m_jlv": 0.132,
+        "m_bb": 0.0479,
+        "m_wbb": 0.2951,
+        "m_wwbb": 0.3307
+      }
+    },
+    {
+      "check": "cot b-tag chi co it gia tri roi rac",
+      "status": "PASS",
+      "level": "warn",
+      "detail": {
+        "jet1_btag": 3,
+        "jet2_btag": 3,
+        "jet3_btag": 3,
+        "jet4_btag": 3
+      }
+    },
+    {
+      "check": "cot phi doi xung quanh 0",
+      "status": "PASS",
+      "level": "warn",
+      "detail": {
+        "lepton_phi": [
+          -1.7425,
+          1.7432
+        ],
+        "missing_energy_phi": [
+          -1.7439,
+          1.7433
+        ],
+        "jet1_phi": [
+          -1.7412,
+          1.7415
+        ],
+        "jet2_phi": [
+          -1.7424,
+          1.7432
+        ],
+        "jet3_phi": [
+          -1.7421,
+          1.7429
+        ],
+        "jet4_phi": [
+          -1.7427,
+          1.7434
+        ]
+      }
+    }
+  ],
+  "hard_failures": [],
+  "warnings": [
+    "dong trung giua cac split",
+    "dong trung trong cung split"
+  ]
+}

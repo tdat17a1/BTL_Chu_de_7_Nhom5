@@ -1,0 +1,13 @@
+{
+  "94574c9f9a36363ae0cdf72350648b300f771800": {
+    "exit_code": 128,
+    "stdout": "",
+    "stderr": "fatal: git cat-file: could not get object info"
+  },
+  "82bd1abde8fd5abfa8eb40b2bc5fd795ca388b4b": {
+    "exit_code": 128,
+    "stdout": "",
+    "stderr": "fatal: git cat-file: could not get object info"
+  },
+  "is_shallow_repository": "false"
+}

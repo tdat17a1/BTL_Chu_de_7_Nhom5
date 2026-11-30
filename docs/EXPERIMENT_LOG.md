@@ -482,3 +482,48 @@ Artifact lớn (`preds.npz`, `model.*`, `preprocessor.joblib`) không nằm tron
 | `BTL7_artifacts_E5_E6_E7_E8.zip` (881 MB) | 456 | `286c1fa3…eae6ba` |
 
 SHA256 đầy đủ của các zip: `../BTL7_backup/ZIP_SHA256.txt`. Kiểm tra: 1.413 file lớn theo `artifacts.json` của mọi run E2–E8 = 1.413 file trong zip, 0 thiếu, 0 sai SHA256, 0 thừa; `unzip -t` không lỗi cả 4 zip. E1 đã sao lưu riêng (`E1_artifact_store.zip`, 27/10). Phục hồi: giải nén tại gốc repo (đường dẫn trong zip là `results/runs/...`), rồi `shasum -a 256 -c <nhóm>_sha256.txt`.
+
+## 30/11/2026 — Kiểm tra tái lập trong clone và venv mới
+
+Chạy trên cùng máy local Apple M2 của nhóm (8 CPU logic, RAM 8 GiB), macOS 27.2.1, Python 3.12.7. Đây là kiểm tra trong môi trường mới, **không phải xác minh trên phần cứng độc lập**. Clone công khai đầy đủ, không shallow, tại `../BTL7_REPRO_20261130.4SkF3u/repo`, HEAD `f54a71900e7b6d444dfa813cce8bb8ed3a1a557b`; không sửa source hoặc dùng venv/data processed của MASTER.
+
+Lệnh chạy trong clone mới:
+
+```bash
+python3.12 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python -m pip install --no-deps -e .
+.venv/bin/python -m pip check
+.venv/bin/python -m pytest -q
+.venv/bin/python -I scripts/download_data.py
+# Python tải UCI lỗi CERTIFICATE_VERIFY_FAILED ở cả hai URL, tổng 6 lần thử.
+# curl tải UCI quá chậm nên dừng; không dùng các tệp tải dở.
+# Dùng bản sao HIGGS.csv.gz trên Google Drive của nhóm (link riêng, không ghi ở đây); curl tải đủ 2.816.407.858 byte trong 214,277229 s, TLS được kiểm tra.
+.venv/bin/python -I scripts/download_data.py --source-url '<link Google Drive của nhóm>'
+.venv/bin/python -I scripts/prepare_data.py
+.venv/bin/python -I scripts/check_leakage.py
+git diff --stat results/data_audit
+.venv/bin/python -m pytest -q -rs
+.venv/bin/python -I scripts/repro_check.py dl
+.venv/bin/python -I scripts/repro_check.py lightgbm
+# Lưu metrics gốc và chuyển riêng hai thư mục run CỦA CLONE ra ngoài, không xóa hoặc sửa run MASTER.
+.venv/bin/python -I scripts/run_experiment.py --run-id E3/lightgbm/all/none/tuned/n10000/seed0
+.venv/bin/python -I scripts/run_experiment.py --run-id E3/mlp/all/standard/tuned/n10000/seed0
+```
+
+Kết quả thật:
+
+- Cài đặt đúng requirements thành công; `pip check`: `No broken requirements found`.
+- Pytest trước dữ liệu: **196 passed, 8 skipped in 44.64s**. Sau dữ liệu: **1 failed, 199 passed, 4 skipped in 27.09s**. Lỗi `tests/test_colab.py:436`, `test_resolve_at_runs_snapshot_code_and_config`: không đọc được `results/data_audit/processed_checksums.json` ở commit `94574c9…`; `git cat-file -t` cho cả `94574c9…` và `82bd1ab…` đều exit 128 (object không có trong clone công khai). Không tự sửa test hoặc nhập thêm lịch sử từ MASTER.
+- SHA256 `.gz`: `ea302c18164d4e3d916a1e2e83a9a8d07069fa6ebc7771e4c0540d54e593b698`, khớp tham chiếu. Prepare: 11.000.000 dòng, 77,0 s. Audit: **0 HARD FAIL, 2 WARN**; 274.574 nhóm trùng, clean_val 477.163, clean_test 476.089. SHA256 của **11/11 mảng `.npy`** khớp bản nhóm.
+- `git diff --stat results/data_audit`: chỉ `audit_report.json`, 11 dòng thêm/11 dòng xóa. Khác thời điểm, danh tính nguồn `.gz` thay `.csv`, và checksum metadata; số liệu audit, nhóm trùng và eval_sets khớp hoàn toàn.
+- CPU (n = 10k, seed 0, DL tối đa 20 epoch): AUC clean_val MLP **0.7375497476269028**, ResNet-MLP **0.7523371201474403**, LightGBM **0.7878707240291065**; chênh so bản nhóm đều **0**. Mỗi cặp lặp CPU trùng dự đoán và checkpoint; DL `passed = true`, LightGBM `passed = true`. Script DL tự kiểm MPS: lặp MPS cũng trùng; MPS so CPU khác như hồ sơ gốc.
+- Hai run E3 dùng HP tuned, `git_dirty = False`: AUC clean_test LightGBM **0.7920056837638931**, MLP/MPS **0.7630546737498054**; chênh so metrics gốc đều **0**. Cả hai qua `validate_run` ở HEAD clone mới; config_hash khớp bản nhóm. Không gộp các run này vào manifest/run của MASTER.
+
+Đầu ra: Phụ lục C của báo cáo; `results/env/repro_check_{dl,lightgbm}_reviewer_local_m2_20261130.json` (bản sao nguyên file mới sinh); `results/env/repro_check_independent_review_20261130.json` (tổng hợp, **passed = false** do lỗi snapshot Git); minh chứng/log/bản tham chiếu ở `results/env/repro_independent_20261130/` (trong `download_verified.log`, URL Google Drive đã được thay bằng mô tả; ghi chú và SHA256 trước khi lược nằm trong `evidence_sha256.json`). Dữ liệu và năm AUC đã kiểm khớp; chưa khẳng định tái lập trên máy độc lập.
+
+Kiểm tra bổ sung về test thất bại (trên MASTER): chạy lại đúng thân `test_resolve_at_runs_snapshot_code_and_config` với mã hiện tại `002b3e8` (cùng mã nguồn với `94574c9`, xem `docs/COMMIT_MAP.md`): **đạt** — `resolve_at` đọc được `spec_version` 0.8, HP loguniform của MLP là `lr`, `weight_decay`, báo lỗi đúng khi hỏi ma trận E3, worktree tạm đã được dọn. Vậy lỗi chỉ do test ghi cứng mã commit cũ, không phải do mã nguồn hay dữ liệu.
+
+## 30/11/2026 — Biểu đồ hiệu chuẩn E10
+
+`scripts/plot_calibration.py` (chỉ đọc `results/error_analysis/calibration.csv` và `summary.json`, không chạy lại mô hình) vẽ `results/figures/fig_e10_calibration.png` cho LightGBM, ResNet-MLP và ensemble 0,5/0,5 (n = 3M, seed 0, 15 bin đều trên clean_test) và ghi `results/error_analysis/calibration_ece_check.json`. ECE tính lại từ CSV khớp `summary.json`: LightGBM 0,019432, ResNet-MLP 0,015763, ensemble 0,019909; chênh lệch tuyệt đối tối đa 3,5·10⁻¹⁸ (dung sai 10⁻¹²). Khổ hình được thu lại (6,6 × 8,4 in) để chữ đọc được trong báo cáo; số liệu không đổi. Báo cáo: thêm mục 2 (Cơ sở lý thuyết), Hình 7 và nhận xét hiệu chuẩn ở mục 9, Phụ lục C; các mục cũ 2–11 thành 3–12.

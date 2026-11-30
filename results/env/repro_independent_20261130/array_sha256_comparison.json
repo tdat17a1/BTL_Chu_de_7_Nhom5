@@ -1,0 +1,57 @@
+{
+  "X.npy": {
+    "group": "bd19c9d3a95392a2f6dbb36b5aa29809ce10a94cf5b58096689efa839dd6ae38",
+    "rerun": "bd19c9d3a95392a2f6dbb36b5aa29809ce10a94cf5b58096689efa839dd6ae38",
+    "match": true
+  },
+  "y.npy": {
+    "group": "f763a609c14cfc51a1653adc7a8219f9bb9fff2454fa41490087c885f43e23d7",
+    "rerun": "f763a609c14cfc51a1653adc7a8219f9bb9fff2454fa41490087c885f43e23d7",
+    "match": true
+  },
+  "row_hash.npy": {
+    "group": "2e384ea84ea8cd8ea335c05acdaf534d38dfd6c3666abebcdee37fa074d08c6f",
+    "rerun": "2e384ea84ea8cd8ea335c05acdaf534d38dfd6c3666abebcdee37fa074d08c6f",
+    "match": true
+  },
+  "clean_val_idx.npy": {
+    "group": "9451710cbdb6e1bf74c1ec14f4d004dbe184cd39a75f5701fd925c6f0ae5fb8c",
+    "rerun": "9451710cbdb6e1bf74c1ec14f4d004dbe184cd39a75f5701fd925c6f0ae5fb8c",
+    "match": true
+  },
+  "clean_test_idx.npy": {
+    "group": "57d0435bc8a2aa7ade8f38b4cb83f212f8a2c3c927a61a9d961fe274e6d761eb",
+    "rerun": "57d0435bc8a2aa7ade8f38b4cb83f212f8a2c3c927a61a9d961fe274e6d761eb",
+    "match": true
+  },
+  "perm_seed0.npy": {
+    "group": "9815c81063e197ab3a723c3fb108fe04b3b94c60bf6e753054e55093eb653e03",
+    "rerun": "9815c81063e197ab3a723c3fb108fe04b3b94c60bf6e753054e55093eb653e03",
+    "match": true
+  },
+  "perm_seed1.npy": {
+    "group": "c95e8fe7ef7acf0823f6405d601c8dfdbc363c07c70d5a6c59ae30b20cb6270a",
+    "rerun": "c95e8fe7ef7acf0823f6405d601c8dfdbc363c07c70d5a6c59ae30b20cb6270a",
+    "match": true
+  },
+  "perm_seed2.npy": {
+    "group": "3e438c99a63b7f20c9f676cb3c2da39008c7e0f58de01d24795d8d1bbfc75f0a",
+    "rerun": "3e438c99a63b7f20c9f676cb3c2da39008c7e0f58de01d24795d8d1bbfc75f0a",
+    "match": true
+  },
+  "perm_seed3.npy": {
+    "group": "52a508df8b6c47d73af019d5cd11201f2e5e04e51922f7b37af0518d0554eb97",
+    "rerun": "52a508df8b6c47d73af019d5cd11201f2e5e04e51922f7b37af0518d0554eb97",
+    "match": true
+  },
+  "perm_seed4.npy": {
+    "group": "d745b188662585ba862fa452140ae772c0276a95587670d3f68abb30e7235eae",
+    "rerun": "d745b188662585ba862fa452140ae772c0276a95587670d3f68abb30e7235eae",
+    "match": true
+  },
+  "perm_seed2026.npy": {
+    "group": "a16b7ccced9c88a25164305d39e60381b14c303b6d46505170f8159d17d6052a",
+    "rerun": "a16b7ccced9c88a25164305d39e60381b14c303b6d46505170f8159d17d6052a",
+    "match": true
+  }
+}
