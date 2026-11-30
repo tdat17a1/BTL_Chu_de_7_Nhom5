@@ -62,6 +62,8 @@ const H1 = (t) => new Paragraph({ heading: HeadingLevel.HEADING_1, children: [ru
 const H2 = (t) => new Paragraph({ heading: HeadingLevel.HEADING_2, children: [run(t)] });
 const H3 = (t) => new Paragraph({ heading: HeadingLevel.HEADING_3, children: [run(t)] });
 const bullet = (parts) => P(parts, { numbering: { reference: "bullets", level: 0 }, spacing: { after: 60, line: 300 } });
+const bulletL = (parts) => P(parts, { numbering: { reference: "bullets", level: 0 }, spacing: { after: 60, line: 300 },
+  alignment: AlignmentType.LEFT });                                                // duong dan dai: khong gian chu
 const caption = (t) => new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 60, after: 200 },
   children: [run(t, { italics: true, size: 22 })] });
 const pageBreak = () => new Paragraph({ children: [new PageBreak()] });
@@ -229,7 +231,7 @@ add(H1("1. Giới thiệu"),
   ], [700, 6971, 1400]),
   caption("Bảng 1. Giả thuyết kiểm định"),
   H2("1.4. Phạm vi và cách làm"),
-  bullet(["Mọi mô hình huấn luyện từ đầu; phần DL tự cài đặt bằng PyTorch, không dùng trọng số pre-train hay thư viện "
+  bullet(["Mọi mô hình huấn luyện từ đầu; phần DL tự cài đặt bằng PyTorch [12], không dùng trọng số pre-train hay thư viện "
     + "mô hình tabular dựng sẵn."]),
   bullet(["Giao thức (ma trận thực nghiệm, seed, quy tắc lựa chọn và thống kê) được khóa trong file cấu hình trước khi "
     + "chạy; mọi lựa chọn (siêu tham số, checkpoint, ngưỡng, mô hình đại diện) chỉ dựa trên tập validation sạch."]),
@@ -335,7 +337,7 @@ const ds = audit.duplicates;
 const cv = evalSets.clean_val, ct = evalSets.clean_test, to = evalSets.test_original;
 add(H1("3. Dữ liệu"),
   H2("3.1. Benchmark HIGGS"),
-  P(["HIGGS (UCI Machine Learning Repository, dataset 280; Baldi, Sadowski và Whiteson, 2014) là dữ liệu mô phỏng "
+  P(["HIGGS (UCI Machine Learning Repository, dataset 280 [1]; Baldi, Sadowski và Whiteson, 2014 [2]) là dữ liệu mô phỏng "
     + `Monte Carlo cho bài toán phân loại nhị phân: tín hiệu (quá trình sinh boson Higgs, nhãn 1) và nền (nhãn 0). `
     + `Dữ liệu có ${int(audit.rows)} dòng, 21 đặc trưng low-level (động lượng ngang, góc, b-tag của lepton và bốn jet, `
     + "năng lượng thiếu) và 7 đặc trưng high-level (khối lượng bất biến m_jj, m_jjj, m_lv, m_jlv, m_bb, m_wbb, m_wwbb) "
@@ -567,7 +569,7 @@ function probeSection() {
     table(["Biểu diễn", "Seed 0", "Seed 1", "Seed 2", ...(sn ? ["Độ nhạy*: TB 3 seed"] : [])], C.map((c) => [name[c],
       ...[0, 1, 2].map((s) => num(seedMean(pr, c, s), 3)), ...(sn ? [num(mean(sn, c), 3)] : [])]),
     [2771, 1450, 1450, 1450, 1950]),
-    caption("Bảng 13. R² trung bình 7 đặc trưng high-level trên probe_test. Ba cột seed: protocol đã khóa (quyết định H4). "
+    caption("Bảng 12. R² trung bình 7 đặc trưng high-level trên probe_test. Ba cột seed: protocol đã khóa (quyết định H4). "
       + "*Phân tích độ nhạy hậu nghiệm: bỏ cột khác 0 ở dưới 0,1% dòng probe_train. Nguồn: results/probe/"),
     P([`Theo protocol đã khóa, H4 ${pr.h4.confirmed_exploratory ? "được xác nhận (thăm dò)" : "không được xác nhận"}. So với đầu vào thô, `
       + `encoder đã huấn luyện cao hơn rõ (hiệu ${hd(pr.h4, "raw_input")}), nhưng so với encoder chưa huấn luyện, CI rất rộng `
@@ -622,11 +624,11 @@ function q2() {
     out.push(table(["Mô hình", "n", "Không biến đổi", "StandardScaler", "Quantile"],
       ["logreg", "lightgbm", "mlp"].flatMap((m) => [10000, 100000].map((n) => [MODEL[m], fmtN(n),
         ...["none", "standard", "quantile"].map((p) => pmHalf(g(m, p, n), 4))])), [2000, 900, 2057, 2057, 2057], { size: 20 }),
-    caption("Bảng 12. AUC clean_test theo pipeline tiền xử lý (seed 0–2). Nguồn: e7_summary.csv"),
+    caption("Bảng 13. AUC clean_test theo pipeline tiền xử lý (seed 0–2). Nguồn: e7_summary.csv"),
     P([`Biên độ AUC qua 3 pipeline của MLP lớn hơn của LightGBM ở cả hai mức n: hiệu trung bình `
       + `${num(h5.per_n["10000"].D_mean, 4)} ${ci(h5.per_n["10000"].ci95[0], h5.per_n["10000"].ci95[1])} ở 10k và `
       + `${num(h5.per_n["100000"].D_mean, 4)} ${ci(h5.per_n["100000"].ci95[0], h5.per_n["100000"].ci95[1])} ở 100k, nên H5 được `
-      + `${h5.confirmed_exploratory ? "xác nhận (thăm dò)" : "không xác nhận"}. Bảng 12b cho các contrast có hướng: với MLP ở 10k, `
+      + `${h5.confirmed_exploratory ? "xác nhận (thăm dò)" : "không xác nhận"}. Bảng 13b cho các contrast có hướng: với MLP ở 10k, `
       + "chuẩn hóa và quantile transform đều tốt hơn không biến đổi; ở 100k chỉ StandardScaler còn hơn rõ, quantile thấp hơn "
       + "StandardScaler. Với LightGBM, các contrast quan sát được rất nhỏ và CI đều chứa 0; vì không có biên tương đương khóa "
       + "trước, điều này không cho phép kết luận LightGBM không nhạy với tiền xử lý."]),
@@ -636,7 +638,7 @@ function q2() {
           const r = e7c.find((x) => x.model === m && +x.n === n && x.contrast === k);
           return `${num(r.mean, 4)} ${ci(r.ci_lo, r.ci_hi)}`;
         })])), [1600, 700, 2257, 2257, 2257], { size: 18 }),
-    caption("Bảng 12b. Contrast có hướng giữa các pipeline, ghép cặp theo seed 0–2, kèm t-CI 95%. Nguồn: e7_contrasts.csv")] : []));
+    caption("Bảng 13b. Contrast có hướng giữa các pipeline, ghép cặp theo seed 0–2, kèm t-CI 95%. Nguồn: e7_contrasts.csv")] : []));
   } else out.push(PENDING("H5 (E7)"));
   out.push(H2("7.4. Đóng góp của từng đặc trưng high-level (E8)"),
     ...figure(FIG("fig_e8_loo.png"), "Hình 5. AUC mất đi khi bỏ từng đặc trưng high-level (n = 100k)", "E8"));
@@ -955,10 +957,11 @@ function appendixC() {
       + (pc && pcData && pc.passed ? ` Sau đó test được sửa để tự dùng mã hiện tại khi bản clone không có mã cũ; trên một bản `
         + `clone mới chỉ có lịch sử công khai (commit ${pc.git_head.slice(0, 7)}), bộ kiểm thử có dữ liệu cho ${pcData.passed} đạt, `
         + `${pcData.skipped} bỏ qua, ${pcData.failed} thất bại (results/env/pytest_public_clone_20261130.json).` : "")
-      + " Phạm vi kiểm tra mô hình chỉ ở n = 10k, seed 0."),
+      + " Phạm vi kiểm tra mô hình chỉ ở n = 10k, seed 0.", { alignment: AlignmentType.LEFT }),
     P("Minh chứng: results/env/repro_check_independent_review_20261130.json (tổng hợp), "
       + "results/env/repro_check_{dl,lightgbm}_reviewer_local_m2_20261130.json và thư mục "
-      + "results/env/repro_independent_20261130/ (log lệnh, audit, môi trường, metrics của hai run E3)."),
+      + "results/env/repro_independent_20261130/ (log lệnh, audit, môi trường, metrics của hai run E3).",
+      { alignment: AlignmentType.LEFT }),
   ];
 }
 
@@ -992,11 +995,11 @@ add(H1("Tài liệu tham khảo"),
     + "Các mã commit ghi trong file kết quả (trường git_head) là mã trước khi lịch sử Git được chỉnh lại; bảng đối chiếu "
     + "sang mã hiện tại (cùng logic mã nguồn, chỉ khác câu chữ trong chú thích và tài liệu) nằm ở docs/COMMIT_MAP.md. "
     + "Các bước chính:"),
-  bullet("Dữ liệu: scripts/prepare_data.py, scripts/check_leakage.py (audit), kiểm SHA256 trong data/processed/checksums.json."),
-  bullet(`Tuning E2 (Colab): notebooks/colab_e2.ipynb ở commit ${curSha("94574c9")} (mã gốc 94574c9); nghiệm thu scripts/check_complete.py --config-commit; gộp scripts/aggregate_tuning.py.`),
-  bullet(`E3–E8: scripts/run_experiment.py --experiment EX ở commit ${curSha("82bd1ab")} (mã gốc 82bd1ab); nghiệm thu check_complete.`),
-  bullet("Phân tích: scripts/analyze_results.py, scripts/make_figures.py, scripts/run_probe.py, scripts/freeze_e10.py, scripts/run_error_analysis.py, scripts/plot_calibration.py."),
-  bullet("Báo cáo: node report/build_report.js."),
+  bulletL("Dữ liệu: scripts/prepare_data.py, scripts/check_leakage.py (audit), kiểm SHA256 trong data/processed/checksums.json."),
+  bulletL(`Tuning E2 (Colab): notebooks/colab_e2.ipynb ở commit ${curSha("94574c9")} (mã gốc 94574c9); nghiệm thu scripts/check_complete.py --config-commit; gộp scripts/aggregate_tuning.py.`),
+  bulletL(`E3–E8: scripts/run_experiment.py --experiment EX ở commit ${curSha("82bd1ab")} (mã gốc 82bd1ab); nghiệm thu check_complete.`),
+  bulletL("Phân tích: scripts/analyze_results.py, scripts/make_figures.py, scripts/run_probe.py, scripts/freeze_e10.py, scripts/run_error_analysis.py, scripts/plot_calibration.py."),
+  bulletL("Báo cáo: node report/build_report.js."),
   H1("Phụ lục B. Siêu tham số đã chọn"),
   table(["Mô hình", "F", "Anchor", "Siêu tham số"],
     (e2 || []).map((r) => {
@@ -1019,7 +1022,7 @@ const doc = new Document({
       heading1: heading(30, 360), heading2: heading(27, 240), heading3: heading(26, 200) },
   },
   numbering: { config: [{ reference: "bullets", levels: [{ level: 0, format: LevelFormat.BULLET, text: "–",
-    alignment: AlignmentType.LEFT, style: { paragraph: { indent: { left: 567, hanging: 283 } } } }] }] },
+    alignment: AlignmentType.LEFT, style: { paragraph: { indent: { left: 567, hanging: 283 } }, run: { font: FONT } } }] }] },
   features: { updateFields: true },
   sections: [coverSection(), {
     properties: { page: { margin: { top: 1134, bottom: 1134, left: 1701, right: 1134 } } },
