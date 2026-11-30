@@ -1,0 +1,32 @@
+{
+  "created_utc": "2026-11-30T14:36:51.428023+00:00",
+  "git_head": "c262ff791f550bbb3697da4b6fd723f3702eebb3",
+  "refs": [
+    "refs/heads/main",
+    "refs/remotes/origin/main"
+  ],
+  "old_e2_commit_present": false,
+  "scope": "Fresh git clone (--no-local --single-branch main) without pre-rewrite objects; same Apple M2; data/processed linked read-only from the group's verified copy for the with-data run.",
+  "runs": [
+    {
+      "label": "khong_du_lieu",
+      "exit_code": 0,
+      "summary": "197 passed, 8 skipped in 22.29s",
+      "passed": 197,
+      "skipped": 8,
+      "failed": 0
+    },
+    {
+      "label": "co_du_lieu",
+      "exit_code": 0,
+      "summary": "201 passed, 4 skipped in 30.74s",
+      "passed": 201,
+      "skipped": 4,
+      "failed": 0
+    }
+  ],
+  "worktrees_after": [
+    "<thư mục clone tạm> c262ff7 [main]"
+  ],
+  "passed": true
+}

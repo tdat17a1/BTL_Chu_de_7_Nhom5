@@ -903,6 +903,8 @@ add(H1("Phân công công việc"),
 // Phu luc C: kiem tra tai lap tu ban clone cong khai (Pham Minh Tu). So lieu doc tu repro_check_independent_review_*.json.
 function appendixC() {
   const rv = json(R("results/env/repro_check_independent_review_20261130.json"));
+  const pc = json(R("results/env/pytest_public_clone_20261130.json"));        // sau khi sua test (ban clone moi)
+  const pcData = pc && pc.runs.find((r) => r.label === "co_du_lieu");
   if (!rv) return [H1("Phụ lục C. Kết quả kiểm tra tái lập"), PENDING("kết quả kiểm tra tái lập")];
   const env = rv.environment, pa = rv.pytest_after_data, pb = rv.pytest_before_data, da = rv.data_audit;
   const val = (c, x) => (c.kind === "count" ? int(x) : num(x, 10));
@@ -932,7 +934,11 @@ function appendixC() {
       + `${pa.skipped} bỏ qua (cần artifact E1/E2 không nằm trong Git) và ${pa.failed} thất bại. Test thất bại `
       + "(test_resolve_at_runs_snapshot_code_and_config) đọc mã nguồn tại commit E2 theo mã cũ 94574c9, không còn trong kho "
       + "công khai sau khi lịch sử Git được chỉnh lại. Chạy lại phép kiểm tra này với mã hiện tại tương ứng 002b3e8 (cùng mã "
-      + "nguồn, docs/COMMIT_MAP.md) thì đạt. Phạm vi kiểm tra mô hình chỉ ở n = 10k, seed 0."),
+      + "nguồn, docs/COMMIT_MAP.md) thì đạt."
+      + (pc && pcData && pc.passed ? ` Sau đó test được sửa để tự dùng mã hiện tại khi bản clone không có mã cũ; trên một bản `
+        + `clone mới chỉ có lịch sử công khai (commit ${pc.git_head.slice(0, 7)}), bộ kiểm thử có dữ liệu cho ${pcData.passed} đạt, `
+        + `${pcData.skipped} bỏ qua, ${pcData.failed} thất bại (results/env/pytest_public_clone_20261130.json).` : "")
+      + " Phạm vi kiểm tra mô hình chỉ ở n = 10k, seed 0."),
     P("Minh chứng: results/env/repro_check_independent_review_20261130.json (tổng hợp), "
       + "results/env/repro_check_{dl,lightgbm}_reviewer_local_m2_20261130.json và thư mục "
       + "results/env/repro_independent_20261130/ (log lệnh, audit, môi trường, metrics của hai run E3)."),
