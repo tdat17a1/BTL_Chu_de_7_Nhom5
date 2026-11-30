@@ -383,7 +383,7 @@ Thư mục: `results/runs/<experiment>/<model>/<feature_set>/<preprocessing>/<va
 | 4. Q1 + Q2 | 26–30/10 | Manifest đủ theo `run_matrix.csv` (hoặc ghi rõ run thiếu); bảng và hình E3/E4; phân tích H1–H3 dùng `btl7/analysis.py` (đã có test giữ trajectory seed) |
 | 5. Ablation, probe, lỗi | 30/10–01/11 | Bảng E5–E8, R² của E9, frozen manifest được commit trước notebook E10; notebook E10 kèm kết luận. **Thực tế (09/11):** E10 làm bằng `scripts/freeze_e10.py` + `scripts/run_error_analysis.py` thay cho notebook (manifest commit `2679019` trước kết quả `d0aa972`); kết luận nằm ở mục 8 của báo cáo |
 | 6. Báo cáo Word | 01–04/11 | Khoảng 20 trang; mọi số liệu truy được về CSV; trả lời Q1/Q2 theo quy tắc ở mục 7.2; có mục hạn chế |
-| 7. Slide + vấn đáp | 04–06/11 | Slide PowerPoint khoảng 15 phút; ít nhất 30 câu hỏi kèm trả lời. **Thực tế (09/11):** người dùng bỏ slide; chỉ làm 30 câu hỏi vấn đáp (`docs/QA_VAN_DAP.md`) |
+| 7. Slide | 04–06/11 | Slide PowerPoint khoảng 15 phút. **Thực tế (09/11):** bỏ slide (người dùng quyết định) |
 | 8. Đóng băng | 06–07/11 | Tạo môi trường mới, chạy smoke, sinh lại bảng và hình khớp với bản cũ; notebook chạy lại từ đầu không lỗi |
 
 ## 14. Rủi ro chính
@@ -429,7 +429,7 @@ Thư mục: `results/runs/<experiment>/<model>/<feature_set>/<preprocessing>/<va
 | 07/11 | Ngân sách tuning thiếu cho 2 nhóm MLP n = 1M (mục 5, `tuning.budget_exceptions`); `scripts/aggregate_tuning.py`; `check_complete.py --config-commit` để nghiệm thu E2 theo config tại `94574c9` |
 | 07/11 | Cắt giảm S1 (mục 11): E3 seed 3–4 chỉ ở n ≤ 10k; E4 seed 0–2; E5, E6 về n = 100k. `check_complete.py`: `config_hash` lệch chỉ do số thực ≤ 1e-12 tương đối (libm Linux/macOS khi lấy mẫu loguniform) được chấp nhận và báo riêng |
 | 07/11 | Review GD3-E2: dung sai float chỉ cho `hp.<loguniform>`, hữu hạn, JSON strict; resolve theo snapshot bằng git worktree, `--config-commit` = `--expected-commit`; miễn trừ gắn commit và runner mặc định bỏ qua; gộp tuning ghi-hết-hoặc-không gồm CSV; ước tính thời gian tái hiện bằng `scripts/bench_epoch.py` + `scripts/estimate_runtime.py` |
-| 09/11 | Tiến trình E5 bị kill ~01:10 (phiên editor đóng), chạy lại E5–E6 trong session riêng; E3–E8 390/390 nghiệm thu. E9 sửa `informative_columns` (lệch protocol, mục 6.3; bản gốc ở `results/probe/as_specified/`). E10 bằng script thay notebook. Bỏ slide (người dùng quyết định); giữ 30 câu hỏi vấn đáp. Code GĐ4–GĐ5 commit trước review do hạn nộp |
+| 09/11 | Tiến trình E5 bị kill ~01:10 (phiên editor đóng), chạy lại E5–E6 trong session riêng; E3–E8 390/390 nghiệm thu. E9 sửa `informative_columns` (lệch protocol, mục 6.3; bản gốc ở `results/probe/as_specified/`). E10 bằng script thay notebook. Bỏ slide (người dùng quyết định). Code GĐ4–GĐ5 commit trước review do hạn nộp |
 
 ## 16. Cấu trúc thư mục
 
@@ -462,8 +462,7 @@ BTL_Chu_de_7_MASTER/
 ├── results/ data_audit/, figures/eda_*, tables/eda_* ✓; runs, tuning, frozen, env, manifest.csv · (GĐ2–GĐ5)
 ├── docs/
 │   ├── EXPERIMENT_LOG.md                 ✓
-│   ├── lectures/                                          · (nhóm chép)
-│   └── QA_VAN_DAP.md (30 câu hỏi vấn đáp; RESULTS_SUMMARY thay bằng báo cáo)
+│   └── lectures/                                          · (nhóm chép; RESULTS_SUMMARY thay bằng báo cáo)
 ├── report/ build_report.js ✓ → BaoCao_ChuDe7.docx (sinh từ results/; `node report/build_report.js`)
 └── (slides: bỏ theo quyết định 09/11)
 ```
