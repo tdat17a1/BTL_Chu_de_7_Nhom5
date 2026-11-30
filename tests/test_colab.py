@@ -368,6 +368,30 @@ EXEMPT = PROJECT["tuning"]["budget_exceptions"]["runs"]
 HAS_DATA = (ROOT / "data" / "processed" / "checksums.json").exists()
 
 
+def _readable_commit(old: str) -> str:
+    """Ma commit doc duoc noi dung trong repo nay. Lich su Git da viet lai sau khi chay (docs/COMMIT_MAP.md): ban clone
+    cong khai khong co object cua ma cu, nen dung ma hien tai tuong ung (cung cay ma nguon, config, ma tran)."""
+    if subprocess.run(["git", "cat-file", "-e", f"{old}^{{commit}}"], cwd=ROOT, capture_output=True).returncode == 0:
+        return old
+    rows = {}
+    for line in (ROOT / "docs" / "COMMIT_MAP.md").read_text(encoding="utf-8").splitlines():
+        cells = [c.strip().strip("`") for c in line.strip().strip("|").split("|")]
+        if len(cells) >= 2 and all(len(c) == 40 and set(c) <= set("0123456789abcdef") for c in cells[:2]):
+            rows[cells[0]] = cells[1]
+    assert old in rows, f"{old} khong co trong repo va khong co trong docs/COMMIT_MAP.md"
+    return rows[old]
+
+
+def test_readable_commit_maps_rewritten_history():
+    """Ma cu E2 doc duoc: hoac object con trong repo, hoac thay bang ma hien tai trong COMMIT_MAP (cung cay btl7/,
+    configs/, config.json)."""
+    commit = _readable_commit(E2_COMMIT)
+    assert commit == E2_COMMIT or commit.startswith("002b3e8")
+    tree = lambda c, p: subprocess.run(["git", "rev-parse", f"{c}:{p}"], cwd=ROOT, capture_output=True,
+                                       text=True, check=True).stdout.strip()
+    assert tree(commit, "btl7") == tree("002b3e8371b7d1200b5adade02ecab52e96687fb", "btl7")
+
+
 def test_check_complete_reports_missing_runs(tmp_path):
     """Mien tru chi ap dung cho commit da quyet dinh (budget_exceptions.git_head; review GD3-E2-M2)."""
     cc = _script("check_complete")
@@ -433,11 +457,12 @@ def test_resolve_at_runs_snapshot_code_and_config():
     """GD3-E2-M1: resolve bang code + config + ma tran TAI commit (worktree tam), khong phai cay hien tai."""
     cc = _script("check_complete")
     rid = "E2/mlp/all/standard/trial_03/n10000/seed2026"
-    configs, logu = cc.resolve_at(E2_COMMIT, "E2", [rid])
+    commit = _readable_commit(E2_COMMIT)                                        # ban clone cong khai: ma hien tai
+    configs, logu = cc.resolve_at(commit, "E2", [rid])
     assert configs[rid]["spec_version"] == "0.8" != PROJECT["spec_version"]
     assert sorted(logu["mlp"]) == ["lr", "weight_decay"]
     with pytest.raises(ValueError, match="dong ma tran E3"):
-        cc.resolve_at(E2_COMMIT, "E3", [])
+        cc.resolve_at(commit, "E3", [])
     with pytest.raises(ValueError, match="khong doc duoc"):
         cc.resolve_at("0" * 40, "E2", [rid])
     listed = subprocess.run(["git", "worktree", "list"], cwd=ROOT, capture_output=True, text=True).stdout
