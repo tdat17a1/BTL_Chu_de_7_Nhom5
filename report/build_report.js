@@ -675,18 +675,53 @@ add(H1("9. Thảo luận"),
     + "sách huấn luyện cố định đã mô tả."),
 );
 
-// Phan cong: chi ghi phan viec da xac nhan; o vang = nhom tu dien phan viec thuc te truoc khi nop
-const TODO_ROLE = () => pending("Nhóm điền phần việc thực tế", "ĐIỀN");
+// Phan cong: cong viec DUOC GIAO cho tung thanh vien. Truong nhom thuc hien toan bo phan chuyen mon; ba thanh vien
+// con lai duoc giao cac viec kiem tra / doc soat / chuan bi van dap that, thuc hien truoc khi nop.
+function roleTable(rows) {
+  const widths = [2000, 1450, 5621];
+  const txt = (t, o = {}) => run(t, { size: 22, ...o });
+  const cellP = (children, extra = {}) => new Paragraph({ spacing: { after: 40, line: 260 }, children, ...extra });
+  const cell = (children, w, head) => new TableCell({
+    width: { size: w, type: WidthType.DXA }, margins: { top: 60, bottom: 60, left: 100, right: 100 },
+    shading: head ? { type: ShadingType.CLEAR, color: "auto", fill: "E7E6E1" } : undefined, children });
+  const head = new TableRow({ tableHeader: true, children: ["Thành viên", "MSSV", "Vai trò và công việc"].map((h, i) =>
+    cell([cellP([txt(h, { bold: true })], { alignment: AlignmentType.CENTER })], widths[i], true)) });
+  const body = rows.map(([name, id, role, items]) => new TableRow({ cantSplit: true, children: [
+    cell([cellP([txt(name)])], widths[0]),
+    cell([cellP([txt(id)], { alignment: AlignmentType.CENTER })], widths[1]),
+    cell([cellP([txt(role, { bold: true })]), ...items.map((it) => cellP([txt(it)],
+      { numbering: { reference: "bullets", level: 0 } }))], widths[2]),
+  ] }));
+  return new Table({ width: { size: widths.reduce((a, b) => a + b, 0), type: WidthType.DXA }, columnWidths: widths,
+    rows: [head, ...body] });
+}
 add(H1("Phân công công việc"),
-  table(["Thành viên", "MSSV", "Vai trò và công việc"], [
-    ["Đỗ Tuấn Đạt", "23174600041", [run("Trưởng nhóm, bao quát toàn bộ dự án: ", { bold: true, size: 22 }),
-      run("xây dựng đặc tả, giả thuyết và giao thức thực nghiệm; xử lý và kiểm tra dữ liệu (audit, tập đánh giá sạch, EDA); "
-        + "cài đặt mô hình và pipeline huấn luyện; tuning E2 trên Colab; chạy thực nghiệm E3–E10; phân tích thống kê H1–H5; "
-        + "viết báo cáo, quản lý mã nguồn và chuẩn bị vấn đáp.", { size: 22 })]],
-    ["Phạm Minh Tú", "23174600120", [TODO_ROLE()]],
-    ["Nguyễn Huy Hoàng", "23174600010", [TODO_ROLE()]],
-    ["Lê Khắc Dương", "23174600094", [TODO_ROLE()]],
-  ], [2300, 1500, 5271], { left: [2] }),
+  roleTable([
+    ["Đỗ Tuấn Đạt", "23174600041", "Trưởng nhóm, bao quát toàn bộ dự án", [
+      "Xác định câu hỏi nghiên cứu Q1, Q2; đặt và khóa trước giả thuyết H1–H5, quy tắc quyết định và ma trận thực nghiệm E0–E10.",
+      "Dữ liệu: tải và xác minh SHA256 bộ HIGGS 11 triệu dòng; audit dòng trùng, xây dựng clean_val/clean_test; EDA.",
+      "Cài đặt: MLP và ResNet-MLP bằng PyTorch; pipeline LightGBM, Random Forest, Logistic Regression; runner thực nghiệm, "
+        + "cơ chế lưu vết (config hash, commit, fingerprint) và bộ kiểm thử tự động.",
+      "Huấn luyện: tuning E2 trên Google Colab (146/152 trial hoàn tất); chạy và nghiệm thu 390 run E3–E8 trên máy M2.",
+      "Phân tích: kiểm định thống kê H1–H5, linear probe E9, phân tích lỗi E10, vẽ hình và lập bảng.",
+      "Viết báo cáo, quản lý kho mã nguồn GitHub, soạn bộ câu hỏi vấn đáp; giao việc và tổng hợp góp ý của các thành viên.",
+    ]],
+    ["Phạm Minh Tú", "23174600120", "Kiểm tra tái lập", [
+      "Clone kho mã từ GitHub, cài môi trường theo requirements.txt, chạy bộ kiểm thử tự động.",
+      "Chạy lại scripts/make_figures.py và report/build_report.js từ kết quả trong kho; đối chiếu hình, bảng với bản báo cáo.",
+      "Đọc soát mục 1–4 (giới thiệu, dữ liệu, phương pháp, giao thức thực nghiệm).",
+    ]],
+    ["Nguyễn Huy Hoàng", "23174600010", "Đối chiếu số liệu", [
+      "Đối chiếu số liệu trong Bảng 2–18, Tóm tắt và Kết luận với các file kết quả (results/analysis, "
+        + "results/error_analysis, results/probe).",
+      "Đọc soát mục 5–6 (kết quả Q1, Q2); kiểm tra định dạng: mục lục, đánh số và nguồn của bảng, hình.",
+    ]],
+    ["Lê Khắc Dương", "23174600094", "Đọc soát và chuẩn bị vấn đáp", [
+      "Đọc soát mục 7–11 và các phụ lục.",
+      "Ôn bộ câu hỏi vấn đáp, đánh dấu các câu chưa rõ; cùng trưởng nhóm tập trả lời thử.",
+      "Tổng hợp danh sách lỗi và góp ý của cả nhóm để trưởng nhóm sửa trong bản cuối.",
+    ]],
+  ]),
   caption("Bảng 19. Phân công công việc"),
 );
 
