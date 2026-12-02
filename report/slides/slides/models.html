@@ -1,0 +1,50 @@
+<section id="models" data-transition="fade">
+<div class="head">
+<p class="eyebrow rise" style="--i:0">01 · Mô hình</p>
+<h2 class="title rise" style="--i:1">Năm mô hình, hai họ</h2>
+</div>
+<div class="row" style="gap:32px">
+<div class="col" style="flex:3; gap:16px">
+<p class="label rise" style="--i:2; font-weight:700; color:#2F6DB5; letter-spacing:2px; text-transform:uppercase">Tree-based và baseline</p>
+<div class="row" style="gap:24px; flex:1">
+<div class="card card-gray rise" style="--i:3; flex:1; padding:32px 32px">
+<p class="label" style="font-weight:700; color:#5C6674">Baseline 1</p>
+<p style="font-size:32px; font-weight:700; line-height:1.15">Logistic Regression</p>
+<p class="label">Tuyến tính, phạt L2; C chọn trong {0,01; 0,1; 1; 10}</p>
+</div>
+<div class="card card-blue2 rise" style="--i:4; flex:1; padding:32px 32px">
+<p class="label" style="font-weight:700; color:#5C6674">Baseline 2</p>
+<p style="font-size:32px; font-weight:700; line-height:1.15">Random Forest</p>
+<p class="label">200 cây, mỗi cây 50% mẫu; chạy đến n = 1M vì giới hạn RAM</p>
+</div>
+<div class="card card-blue rise" style="--i:5; flex:1; padding:32px 32px">
+<p class="label" style="font-weight:700; color:#2F6DB5">Tree-based chính</p>
+<p style="font-size:32px; font-weight:700; line-height:1.15">LightGBM</p>
+<p class="label">GBDT, tối đa 5.000 vòng, dừng sớm theo AUC trên clean_val</p>
+</div>
+</div>
+</div>
+<div class="col" style="flex:2; gap:16px">
+<p class="label rise" style="--i:2; font-weight:700; color:#B4501A; letter-spacing:2px; text-transform:uppercase">Deep Learning · PyTorch</p>
+<div class="row" style="gap:24px; flex:1">
+<div class="card card-orange rise" style="--i:6; flex:1; padding:32px 32px">
+<p class="label" style="font-weight:700; color:#B4501A">DL chính</p>
+<p style="font-size:32px; font-weight:700; line-height:1.15">MLP</p>
+<p class="label">Linear → BatchNorm → ReLU → Dropout; AdamW, warmup + cosine</p>
+</div>
+<div class="card card-brown rise" style="--i:7; flex:1; padding:32px 32px">
+<p class="label" style="font-weight:700; color:#8E3410">DL thứ hai</p>
+<p style="font-size:32px; font-weight:700; line-height:1.15">ResNet-MLP</p>
+<p class="label">Khối residual h + F(h), để kiểm tra kết luận không phụ thuộc kiến trúc</p>
+</div>
+</div>
+</div>
+</div>
+<div class="row fade" style="--i:9; gap:24px; align-items:center; margin-top:auto; background:#EAE6DD; border-radius:16px; padding:28px 36px">
+<p class="mono" style="font-size:32px; font-weight:700; color:#14202E">E2</p>
+<p class="body" style="font-size:28px">Siêu tham số chọn bằng random search trên clean_val ở hai mốc <b>n = 10k</b> và <b>n = 1M</b>, chạy trên Google Colab (GPU T4): <b>146/152</b> trial hoàn tất.</p>
+</div>
+<p class="foot">Nhóm 5 · Chủ đề 7 · ML hay DL cho dữ liệu bảng</p>
+<p class="pg"></p>
+<aside>Người nói: Dương. Em xin trình bày tiếp. Chúng em so sánh năm mô hình thuộc hai họ. Bên tree-based có hai baseline là Logistic Regression và Random Forest, và mô hình chính là LightGBM. Bên học sâu có MLP là mô hình chính, và ResNet-MLP có kết nối tắt, để kiểm tra xem kết luận có phụ thuộc kiến trúc hay không. Siêu tham số được chọn bằng random search ở hai mốc n bằng 10 nghìn và 1 triệu, chạy trên Google Colab; 146 trên 152 trial hoàn tất. Mọi lựa chọn đều chỉ dựa trên tập validation sạch. Tiếp theo, em trình bày cơ sở lý thuyết của các mô hình này.</aside>
+</section>

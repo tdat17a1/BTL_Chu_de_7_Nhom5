@@ -1,0 +1,35 @@
+<section id="cost" data-transition="fade">
+<div class="head">
+<p class="eyebrow rise" style="--i:0">03 · Chi phí</p>
+<h2 class="title rise" style="--i:1">Ưu thế của DL đi kèm thời gian huấn luyện dài hơn</h2>
+</div>
+<div class="row" style="gap:56px">
+<div class="col" style="width:1120px; gap:36px">
+<div class="col" style="gap:14px">
+<p class="mono rise" style="--i:2; font-size:32px; font-weight:700">n = 1M</p>
+<div class="row" style="gap:20px; align-items:center"><p class="label" style="width:200px; font-weight:700; color:#14202E">LightGBM</p><div class="growx" style="--i:1; width:62px; height:48px; background:#2F6DB5; border-radius:0 8px 8px 0"></div><p class="val">334 s</p></div>
+<div class="row" style="gap:20px; align-items:center"><p class="label" style="width:200px; font-weight:700; color:#14202E">ResNet-MLP</p><div class="growx" style="--i:2; width:252px; height:48px; background:#8E3410; border-radius:0 8px 8px 0"></div><p class="val">1.362 s · <span style="color:#8E3410">4,1×</span></p></div>
+<div class="row" style="gap:20px; align-items:center"><p class="label" style="width:200px; font-weight:700; color:#14202E">MLP</p><div class="growx" style="--i:3; width:640px; height:48px; background:#C85F16; border-radius:0 8px 8px 0"></div><p class="val">3.458 s · <span style="color:#B4501A">10,4×</span></p></div>
+</div>
+<div class="col" style="gap:14px">
+<p class="mono rise" style="--i:4; font-size:32px; font-weight:700">n = 3M</p>
+<div class="row" style="gap:20px; align-items:center"><p class="label" style="width:200px; font-weight:700; color:#14202E">LightGBM</p><div class="growx" style="--i:5; width:116px; height:48px; background:#2F6DB5; border-radius:0 8px 8px 0"></div><p class="val">626 s</p></div>
+<div class="row" style="gap:20px; align-items:center"><p class="label" style="width:200px; font-weight:700; color:#14202E">ResNet-MLP</p><div class="growx" style="--i:6; width:207px; height:48px; background:#8E3410; border-radius:0 8px 8px 0"></div><p class="val">1.117 s · <span style="color:#8E3410">1,8×</span></p></div>
+<div class="row" style="gap:20px; align-items:center"><p class="label" style="width:200px; font-weight:700; color:#14202E">MLP</p><div class="growx" style="--i:7; width:528px; height:48px; background:#C85F16; border-radius:0 8px 8px 0"></div><p class="val">2.854 s · <span style="color:#B4501A">4,6×</span></p></div>
+</div>
+<p class="note rise" style="--i:8">Thời gian fit, median theo seed, trên Apple M2; hệ số là bội số so với LightGBM cùng n.</p>
+</div>
+<div class="col" style="flex:1; gap:28px">
+<div class="card rise" style="--i:5; gap:10px">
+<p class="label">Đổi lại, ở 1M–3M DL hơn LightGBM</p>
+<p class="mono" style="font-size:44px; font-weight:700; color:#B4501A">≈ +0,015</p>
+<p class="label">AUC trên clean_test</p>
+</div>
+<p class="label rise" style="--i:7">DL ở 3M nhanh hơn ở 1M vì giới hạn epoch giảm từ 100 xuống 30.</p>
+<p class="label rise" style="--i:9">Máy đo có ứng dụng khác chạy song song, nên số đo chỉ dùng để so sánh tương đối.</p>
+</div>
+</div>
+<p class="foot">Nguồn: results/analysis/e3_summary.csv (fit_seconds_median)</p>
+<p class="pg"></p>
+<aside>Người nói: Tú. Ưu thế đó không miễn phí. Ở 1 triệu mẫu, MLP mất khoảng 3.458 giây để huấn luyện, gấp 10,4 lần LightGBM; ResNet-MLP gấp 4,1 lần. Ở 3 triệu mẫu, các tỉ lệ là 4,6 lần và 1,8 lần, vì giới hạn epoch của học sâu giảm từ 100 xuống 30. Đổi lại, học sâu hơn LightGBM khoảng 0,015 AUC. Số đo thời gian lấy trên một máy có ứng dụng khác chạy song song, nên chỉ dùng để so sánh tương đối.</aside>
+</section>

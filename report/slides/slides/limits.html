@@ -1,0 +1,30 @@
+<section id="limits" data-transition="fade">
+<div class="head">
+<p class="eyebrow rise" style="--i:0">06 · Hạn chế</p>
+<h2 class="title rise" style="--i:1">Hạn chế và hướng phát triển</h2>
+</div>
+<div class="row" style="gap:64px">
+<div class="col slidel" style="--i:2; flex:1; gap:20px; border-top:6px solid #8E3410; padding-top:28px">
+<p class="h3">Hạn chế</p>
+<ul class="body gapli" style="font-size:28px; line-height:1.4; padding-left:36px">
+<li>Một benchmark mô phỏng Monte Carlo; kết luận chỉ áp dụng cho phân phối này</li>
+<li>Phạm vi bị cắt: không có n = 10M, ablation chỉ ở 100k, không có FT-Transformer</li>
+<li>So sánh dưới ngân sách cố định: DL tối đa 30 epoch khi n &gt; 1M, LightGBM tối đa 5.000 vòng</li>
+<li>Ba seed cho phân tích slope nên kết luận mang tính thăm dò</li>
+<li>Phân tích lỗi và hiệu chuẩn dùng một seed, một cặp mô hình</li>
+</ul>
+</div>
+<div class="col slider" style="--i:4; flex:1; gap:20px; border-top:6px solid #2F6DB5; padding-top:28px">
+<p class="h3">Hướng phát triển</p>
+<ul class="body gapli" style="font-size:28px; line-height:1.4; padding-left:36px">
+<li>Bổ sung n = 10M và nâng giới hạn epoch, số vòng để so sánh không bị ngân sách ràng buộc</li>
+<li>Thêm seed để thu hẹp khoảng tin cậy của các phân tích slope</li>
+<li>Thử FT-Transformer và các bộ dữ liệu bảng khác</li>
+<li>Linear probe với bước lọc khóa trước, chạy trên seed mới</li>
+</ul>
+</div>
+</div>
+<p class="foot">Nhóm 5 · Chủ đề 7 · ML hay DL cho dữ liệu bảng</p>
+<p class="pg"></p>
+<aside>Người nói: Đạt. Kết quả có một số hạn chế. Đây là một bộ dữ liệu mô phỏng duy nhất. Phạm vi bị cắt vì thời gian: không có 10 triệu mẫu, ablation chỉ ở 100 nghìn, không có FT-Transformer. Phép so sánh ở n lớn diễn ra dưới ngân sách huấn luyện cố định, và nhiều kết luận chỉ dựa trên 3 seed. Hướng phát triển là bổ sung 10 triệu mẫu với giới hạn huấn luyện cao hơn, thêm seed, thử FT-Transformer và các bộ dữ liệu bảng khác.</aside>
+</section>

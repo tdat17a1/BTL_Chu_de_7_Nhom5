@@ -1,0 +1,54 @@
+<section id="pipeline" data-transition="fade">
+<div class="head">
+<p class="eyebrow rise" style="--i:0">02 · Quy trình</p>
+<h2 class="title rise" style="--i:1">Từ dữ liệu thô đến kết luận</h2>
+</div>
+<div class="row" style="gap:16px; align-items:stretch">
+<div class="card rise" style="--i:2; flex:1; padding:28px 24px; gap:12px">
+<p class="mono" style="font-size:24px; font-weight:700; color:#B4501A">01</p>
+<p style="font-size:32px; font-weight:700; line-height:1.15">Dữ liệu</p>
+<p class="label">11 triệu dòng, kiểm SHA256, audit dòng trùng, tạo clean_val và clean_test</p>
+</div>
+<x-shape kind="arrow-right" class="fade" style="--i:4; width:48px; height:24px; align-self:center; background:#C85F16"></x-shape>
+<div class="card rise" style="--i:3; flex:1; padding:28px 24px; gap:12px">
+<p class="mono" style="font-size:24px; font-weight:700; color:#B4501A">02</p>
+<p style="font-size:32px; font-weight:700; line-height:1.15">Tập con lồng nhau</p>
+<p class="label">Hoán vị train_pool theo seed; n = 1k đến 3M; mọi mô hình dùng chung tập (n, seed)</p>
+</div>
+<x-shape kind="arrow-right" class="fade" style="--i:5; width:48px; height:24px; align-self:center; background:#C85F16"></x-shape>
+<div class="card rise" style="--i:4; flex:1; padding:28px 24px; gap:12px">
+<p class="mono" style="font-size:24px; font-weight:700; color:#B4501A">03</p>
+<p style="font-size:32px; font-weight:700; line-height:1.15">Tuning E2</p>
+<p class="label">Google Colab, GPU T4; random search, hai mốc n = 10k và 1M</p>
+</div>
+<x-shape kind="arrow-right" class="fade" style="--i:6; width:48px; height:24px; align-self:center; background:#C85F16"></x-shape>
+<div class="card rise" style="--i:5; flex:1; padding:28px 24px; gap:12px">
+<p class="mono" style="font-size:24px; font-weight:700; color:#B4501A">04</p>
+<p style="font-size:32px; font-weight:700; line-height:1.15">Chạy E3–E8</p>
+<p class="label">390 run trên Apple M2 (DL trên MPS), từ một commit Git sạch</p>
+</div>
+<x-shape kind="arrow-right" class="fade" style="--i:7; width:48px; height:24px; align-self:center; background:#C85F16"></x-shape>
+<div class="card rise" style="--i:6; flex:1; padding:28px 24px; gap:12px">
+<p class="mono" style="font-size:24px; font-weight:700; color:#B4501A">05</p>
+<p style="font-size:32px; font-weight:700; line-height:1.15">Phân tích</p>
+<p class="label">Kiểm định H1–H5, linear probe E9, phân tích lỗi E10</p>
+</div>
+</div>
+<div class="row" style="gap:32px; margin-top:auto">
+<div class="col rise" style="--i:8; flex:1; gap:8px; border-top:4px solid #2F6DB5; padding-top:20px">
+<p style="font-size:28px; font-weight:700">Ghép cặp theo seed</p>
+<p class="label">Hai mô hình so trên cùng tập con (n, seed), triệt tiêu dao động do lấy mẫu dữ liệu</p>
+</div>
+<div class="col rise" style="--i:9; flex:1; gap:8px; border-top:4px solid #2F6DB5; padding-top:20px">
+<p style="font-size:28px; font-weight:700">5 seed ở n ≤ 10k, 3 seed ở n ≥ 30k</p>
+<p class="label">Kết luận dựa trên khoảng tin cậy theo 3 seed được gắn nhãn thăm dò</p>
+</div>
+<div class="col rise" style="--i:10; flex:1; gap:8px; border-top:4px solid #2F6DB5; padding-top:20px">
+<p style="font-size:28px; font-weight:700">Lưu vết mọi run</p>
+<p class="label">Cấu hình và mã băm, commit, môi trường, dự đoán; validator từ chối run sai commit</p>
+</div>
+</div>
+<p class="foot">Nhóm 5 · Chủ đề 7 · ML hay DL cho dữ liệu bảng</p>
+<p class="pg"></p>
+<aside>Người nói: Dương. Quy trình gồm năm bước. Dữ liệu được kiểm SHA256 và audit. Với mỗi seed, kho huấn luyện được hoán vị một lần, tập con kích thước n là n dòng đầu, nên mọi mô hình dùng chung một tập con cho cùng n và seed. Tuning chạy trên Colab, rồi 390 run chính thức chạy trên một máy Apple M2 từ một commit Git sạch. Cuối cùng là phân tích. Có ba nguyên tắc. Một: so sánh ghép cặp theo seed, để triệt tiêu dao động do lấy mẫu dữ liệu. Hai: 5 seed ở n nhỏ và 3 seed ở n lớn, nên kết luận dựa trên 3 seed được gắn nhãn thăm dò. Ba: mọi run đều lưu cấu hình, commit, môi trường và dự đoán, có validator từ chối run sai commit.</aside>
+</section>

@@ -383,7 +383,7 @@ Thư mục: `results/runs/<experiment>/<model>/<feature_set>/<preprocessing>/<va
 | 4. Q1 + Q2 | 26–30/10 | Manifest đủ theo `run_matrix.csv` (hoặc ghi rõ run thiếu); bảng và hình E3/E4; phân tích H1–H3 dùng `btl7/analysis.py` (đã có test giữ trajectory seed) |
 | 5. Ablation, probe, lỗi | 30/10–01/11 | Bảng E5–E8, R² của E9, frozen manifest được commit trước notebook E10; notebook E10 kèm kết luận. **Thực tế (09/11):** E10 làm bằng `scripts/freeze_e10.py` + `scripts/run_error_analysis.py` thay cho notebook (manifest commit `2679019` trước kết quả `d0aa972`); kết luận nằm ở mục 8 của báo cáo |
 | 6. Báo cáo Word | 01–04/11 | Khoảng 20 trang; mọi số liệu truy được về CSV; trả lời Q1/Q2 theo quy tắc ở mục 7.2; có mục hạn chế |
-| 7. Slide | 04–06/11 | Slide PowerPoint khoảng 15 phút. **Thực tế (09/11):** bỏ slide (người dùng quyết định) |
+| 7. Slide | 04–06/11 | Slide PowerPoint khoảng 15 phút. **Thực tế:** 09/11 tạm bỏ slide (người dùng quyết định); 01/12 làm bộ slide trình chiếu 34 slide kèm lời thoại (`report/slides/`) |
 | 8. Đóng băng | 06–07/11 | Tạo môi trường mới, chạy smoke, sinh lại bảng và hình khớp với bản cũ; notebook chạy lại từ đầu không lỗi |
 
 ## 14. Rủi ro chính

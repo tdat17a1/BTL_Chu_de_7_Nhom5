@@ -1,0 +1,52 @@
+<section id="h3" data-transition="fade">
+<div class="head">
+<p class="eyebrow rise" style="--i:0">04 · Giả thuyết H3</p>
+<h2 class="title rise" style="--i:1">Bỏ đặc trưng high-level, MLP mất ít hơn</h2>
+</div>
+<div class="row" style="gap:64px">
+<div class="col" style="width:960px; gap:16px">
+<div class="row rise" style="--i:2; gap:32px; align-items:center">
+<p class="label" style="font-weight:700; color:#14202E">AUC mất đi khi chỉ dùng 21 đặc trưng low-level</p>
+<div class="row" style="gap:12px; align-items:center"><div class="swatch" style="background:#2F6DB5"></div><p class="label">LightGBM</p></div>
+<div class="row" style="gap:12px; align-items:center"><div class="swatch" style="background:#C85F16"></div><p class="label">MLP</p></div>
+</div>
+<div class="row" style="gap:80px; padding-left:40px">
+<div class="col" style="gap:14px; align-items:center">
+<div class="row" style="height:420px; gap:16px; align-items:flex-end; border-bottom:3px solid #14202E">
+<div class="col" style="gap:8px; align-items:center"><p class="val fade" style="--i:7">0,124</p><div class="growy" style="--i:1; width:120px; height:362px; background:#2F6DB5; border-radius:10px 10px 0 0"></div></div>
+<div class="col" style="gap:8px; align-items:center"><p class="val fade" style="--i:8">0,092</p><div class="growy" style="--i:2; width:120px; height:269px; background:#C85F16; border-radius:10px 10px 0 0"></div></div>
+</div>
+<p class="mono" style="font-size:32px; font-weight:700">n = 10k</p>
+</div>
+<div class="col" style="gap:14px; align-items:center">
+<div class="row" style="height:420px; gap:16px; align-items:flex-end; border-bottom:3px solid #14202E">
+<div class="col" style="gap:8px; align-items:center"><p class="val fade" style="--i:9">0,097</p><div class="growy" style="--i:3; width:120px; height:283px; background:#2F6DB5; border-radius:10px 10px 0 0"></div></div>
+<div class="col" style="gap:8px; align-items:center"><p class="val fade" style="--i:10">0,074</p><div class="growy" style="--i:4; width:120px; height:215px; background:#C85F16; border-radius:10px 10px 0 0"></div></div>
+</div>
+<p class="mono" style="font-size:32px; font-weight:700">n = 100k</p>
+</div>
+<div class="col" style="gap:14px; align-items:center">
+<div class="row" style="height:420px; gap:16px; align-items:flex-end; border-bottom:3px solid #14202E">
+<div class="col" style="gap:8px; align-items:center"><p class="val fade" style="--i:11">0,070</p><div class="growy" style="--i:5; width:120px; height:206px; background:#2F6DB5; border-radius:10px 10px 0 0"></div></div>
+<div class="col" style="gap:8px; align-items:center"><p class="val fade" style="--i:12">0,033</p><div class="growy" style="--i:6; width:120px; height:97px; background:#C85F16; border-radius:10px 10px 0 0"></div></div>
+</div>
+<p class="mono" style="font-size:32px; font-weight:700">n = 1M</p>
+</div>
+</div>
+<p class="note fade" style="--i:6">ΔFE = AUC(28 đặc trưng) − AUC(21 low-level), trung bình ghép cặp seed 0–2</p>
+</div>
+<div class="col" style="flex:1; gap:24px">
+<div class="card rise" style="--i:4; gap:10px; padding:28px 32px">
+<p class="label">Slope ΔFE của MLP theo log₁₀ n</p>
+<p class="mono" style="font-size:44px; font-weight:700; color:#B4501A">−0,029</p>
+<p class="label">t-CI 95% [−0,037; −0,022]</p>
+<p class="label" style="border-top:1px solid #E2DDD2; padding-top:10px">Hiệu slope MLP − LightGBM: <b>−0,0026</b> [−0,0045; −0,0007]</p>
+</div>
+<p class="label rise" style="--i:6">Ở 1M, MLP chỉ dùng 21 đặc trưng low-level đạt <b>0,823</b>, gần LightGBM dùng đủ 28 đặc trưng (<b>0,840</b>) nhưng chưa vượt.</p>
+<p class="chip chip-exp fragment" style="align-self:flex-start; font-size:28px; padding:12px 28px">H3: xác nhận (thăm dò)</p>
+</div>
+</div>
+<p class="foot">Nguồn: results/analysis/e4_summary.csv, hypotheses.json (H3)</p>
+<p class="pg"></p>
+<aside>Người nói: Tú. Ở thực nghiệm E4, chúng em bỏ 7 đặc trưng high-level và đo AUC mất đi. Mọi mô hình đều mất AUC, nhưng mức mất giảm khi n tăng, và MLP luôn mất ít hơn LightGBM. Ở 1 triệu mẫu, MLP chỉ mất 0,033, còn LightGBM mất 0,070. Slope mức mất của MLP là âm 0,029, và giảm nhanh hơn LightGBM: hiệu slope là âm 0,0026, khoảng tin cậy nằm hoàn toàn dưới 0. Đáng chú ý, ở 1 triệu mẫu, MLP chỉ dùng 21 đặc trưng gốc đạt 0,823, gần LightGBM dùng đủ 28 đặc trưng là 0,840, nhưng chưa vượt. [bấm] H3 được xác nhận ở mức thăm dò. Phần còn lại của Q2 và các phân tích sâu hơn, mời bạn Hoàng trình bày.</aside>
+</section>

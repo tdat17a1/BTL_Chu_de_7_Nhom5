@@ -1,0 +1,22 @@
+<section id="hypotheses" data-transition="fade">
+<div class="head">
+<p class="eyebrow rise" style="--i:0">01 · Giả thuyết</p>
+<h2 class="title rise" style="--i:1">Năm giả thuyết, khóa trước khi chạy</h2>
+</div>
+<table class="tbl rise" style="--i:2">
+<tr class="th"><th style="width:9%">Mã</th><th style="width:73%">Giả thuyết</th><th style="width:18%">Thực nghiệm</th></tr>
+<tr><td>H1</td><td>Ở n nhỏ (1k, 3k, 10k), LightGBM có AUC cao hơn MLP</td><td>E3</td></tr>
+<tr><td>H2</td><td>ΔAUC(MLP − LightGBM) tăng theo n và có thể đổi dấu tại điểm n*</td><td>E3</td></tr>
+<tr><td>H3</td><td>Mức mất AUC khi bỏ 7 đặc trưng high-level của MLP giảm theo n, nhanh hơn LightGBM</td><td>E3 + E4</td></tr>
+<tr><td>H4</td><td>MLP chỉ học trên low-level tự học được thông tin của các đặc trưng high-level</td><td>E9</td></tr>
+<tr><td>H5</td><td>MLP nhạy với tiền xử lý hơn LightGBM (biên độ AUC qua 3 pipeline)</td><td>E7</td></tr>
+</table>
+<div class="row" style="gap:16px; margin-top:auto">
+<p class="chip chip-ok pop" style="--i:5">Quy tắc quyết định khóa trong config.json</p>
+<p class="chip chip-ok pop" style="--i:6">Mọi lựa chọn chỉ dựa trên clean_val</p>
+<p class="chip chip-ok pop" style="--i:7">Kết quả trái giả thuyết vẫn báo nguyên trạng</p>
+</div>
+<p class="foot">Nhóm 5 · Chủ đề 7 · ML hay DL cho dữ liệu bảng</p>
+<p class="pg"></p>
+<aside>Người nói: Dương. Trước khi chạy, chúng em viết ra năm giả thuyết và khóa quy tắc quyết định trong file cấu hình. H1: ở n nhỏ, LightGBM tốt hơn MLP. H2: chênh lệch giữa MLP và LightGBM tăng theo n và có thể đổi dấu. H3: mức mất khi bỏ đặc trưng high-level của MLP giảm theo n, và giảm nhanh hơn LightGBM. H4: MLP chỉ học trên đặc trưng low-level vẫn tự học được thông tin high-level. H5: MLP nhạy với tiền xử lý hơn LightGBM. Kết quả nào trái với giả thuyết cũng được báo nguyên trạng.</aside>
+</section>

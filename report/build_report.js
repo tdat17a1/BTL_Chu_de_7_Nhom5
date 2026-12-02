@@ -5,7 +5,7 @@
 const fs = require("fs");
 const path = require("path");
 const {
-  AlignmentType, BorderStyle, Document, Footer, HeadingLevel, ImageRun, LevelFormat, Packer, PageBreak,
+  AlignmentType, BorderStyle, Document, ExternalHyperlink, Footer, HeadingLevel, ImageRun, LevelFormat, Packer, PageBreak,
   PageNumber, Paragraph, ShadingType, Table, TableCell, TableOfContents, TableRow, TextRun, WidthType,
   Math: OMath, MathFraction, MathFunction, MathRadical, MathRoundBrackets, MathRun, MathSquareBrackets, MathSubScript,
   MathSubSuperScript, MathSum, MathSuperScript, XmlAttributeComponent, XmlComponent,
@@ -67,6 +67,9 @@ const bulletL = (parts) => P(parts, { numbering: { reference: "bullets", level: 
 const caption = (t) => new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 60, after: 200 },
   children: [run(t, { italics: true, size: 22 })] });
 const pageBreak = () => new Paragraph({ children: [new PageBreak()] });
+const GITHUB = "https://github.com/tdat17a1/BTL_Chu_de_7_Nhom5";
+const link = (url, text = url) => new ExternalHyperlink({ link: url,                 // link bam duoc trong Word va PDF
+  children: [run(text, { color: "0563C1", underline: {} })] });
 
 function table(header, rows, widths, opt = {}) {
   const total = widths.reduce((a, b) => a + b, 0);
@@ -182,7 +185,6 @@ const coverSection = () => {
 add(
   new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 240 }, children: [run("MỤC LỤC", { bold: true, size: 28 })] }),
   new TableOfContents("Mục lục", { hyperlink: true, headingStyleRange: "1-2" }),
-  P([I("(Trong Word: chuột phải vào mục lục → Update Field để cập nhật số trang.)")]),
   pageBreak(),
 );
 
@@ -991,10 +993,10 @@ add(H1("Tài liệu tham khảo"),
     + "https://doi.org/10.1016/j.patrec.2005.10.010"),
   REF("[12] Thư viện: PyTorch 2.14.1, LightGBM 4.7.0, scikit-learn 1.9.1, NumPy 2.5.4 (requirements.txt)."),
   H1("Phụ lục A. Tái lập"),
-  P("Mã nguồn, cấu hình, kết quả và nhật ký nằm trong kho Git của dự án: https://github.com/tdat17a1/BTL_Chu_de_7_Nhom5. "
+  P(["Mã nguồn, cấu hình, kết quả và nhật ký nằm trong kho Git của dự án: ", link(GITHUB), ". "
     + "Các mã commit ghi trong file kết quả (trường git_head) là mã trước khi lịch sử Git được chỉnh lại; bảng đối chiếu "
     + "sang mã hiện tại (cùng logic mã nguồn, chỉ khác câu chữ trong chú thích và tài liệu) nằm ở docs/COMMIT_MAP.md. "
-    + "Các bước chính:"),
+    + "Các bước chính:"]),
   bulletL("Dữ liệu: scripts/prepare_data.py, scripts/check_leakage.py (audit), kiểm SHA256 trong data/processed/checksums.json."),
   bulletL(`Tuning E2 (Colab): notebooks/colab_e2.ipynb ở commit ${curSha("94574c9")} (mã gốc 94574c9); nghiệm thu scripts/check_complete.py --config-commit; gộp scripts/aggregate_tuning.py.`),
   bulletL(`E3–E8: scripts/run_experiment.py --experiment EX ở commit ${curSha("82bd1ab")} (mã gốc 82bd1ab); nghiệm thu check_complete.`),
@@ -1010,6 +1012,9 @@ add(H1("Tài liệu tham khảo"),
     }), [1900, 600, 900, 5671], { size: 20 }),
   caption("Bảng B1. Cấu hình tốt nhất mỗi nhóm tuning (nguồn: results/tuning/*/*/n*.json)"),
   ...appendixC(),
+  H1("Link GitHub"),
+  P(["Mã nguồn, cấu hình, kết quả thực nghiệm, báo cáo và slide thuyết trình của Nhóm 5: ", link(GITHUB)],
+    { alignment: AlignmentType.LEFT }),
 );
 
 // ------------------------------------------------------------------------------------------------ tai lieu

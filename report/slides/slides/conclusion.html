@@ -1,0 +1,24 @@
+<section id="conclusion" data-transition="fade">
+<div class="head">
+<p class="eyebrow rise" style="--i:0">06 · Kết luận</p>
+<h2 class="title rise" style="--i:1">Câu trả lời phụ thuộc lượng dữ liệu</h2>
+</div>
+<div class="row" style="gap:40px; flex:1">
+<div class="card card-blue slidel" style="--i:2; flex:1; gap:22px; padding:44px 48px">
+<p class="mono" style="font-size:32px; font-weight:700; color:#2F6DB5">Q1 · Tree-based hay DL?</p>
+<p class="h3">Phụ thuộc quy mô dữ liệu</p>
+<p class="body"><b style="color:#14202E">Dưới khoảng 30–50 nghìn mẫu:</b> LightGBM cho AUC cao hơn với chi phí thấp.</p>
+<p class="body"><b style="color:#14202E">Từ khoảng 100 nghìn mẫu:</b> MLP và ResNet-MLP vượt, giữ ưu thế khoảng 0,015 AUC đến 3 triệu mẫu, đổi lại thời gian huấn luyện gấp 1,8–10,4 lần.</p>
+</div>
+<div class="card card-orange slider" style="--i:4; flex:1; gap:22px; padding:44px 48px">
+<p class="mono" style="font-size:32px; font-weight:700; color:#B4501A">Q2 · Feature engineering</p>
+<p class="h3">DL ít phụ thuộc hơn, nhưng chưa bỏ được</p>
+<p class="body"><b style="color:#14202E">FE theo miền:</b> ở 1M, bỏ 7 đặc trưng high-level làm MLP mất 0,033 AUC, LightGBM mất 0,070; mức mất giảm theo n.</p>
+<p class="body"><b style="color:#14202E">FE chung:</b> DL lại nhạy hơn với tiền xử lý khi ít dữ liệu.</p>
+</div>
+</div>
+<p class="note rise" style="--i:6">Các kết luận dựa trên 3 seed được gắn nhãn thăm dò, trong khuôn khổ ngân sách huấn luyện cố định.</p>
+<p class="foot">Nhóm 5 · Chủ đề 7 · ML hay DL cho dữ liệu bảng</p>
+<p class="pg"></p>
+<aside>Người nói: Đạt. Câu trả lời cho câu hỏi “ML hay DL” phụ thuộc lượng dữ liệu. Với Q1: dưới khoảng 30 đến 50 nghìn mẫu, LightGBM tốt hơn và rẻ hơn; từ khoảng 100 nghìn mẫu, MLP và ResNet-MLP vượt khoảng 0,015 AUC, đổi lại thời gian huấn luyện gấp 1,8 đến 10,4 lần. Với Q2: học sâu phụ thuộc đặc trưng theo miền ít hơn tree-based, và mức phụ thuộc giảm theo n, nhưng ở 1 triệu mẫu các đặc trưng này vẫn giúp MLP thêm 0,033 AUC. Còn với tiền xử lý, học sâu lại nhạy hơn khi ít dữ liệu.</aside>
+</section>

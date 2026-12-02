@@ -1,0 +1,27 @@
+<section id="verdicts" data-transition="fade">
+<div class="head">
+<p class="eyebrow rise" style="--i:0">06 · Tổng kết</p>
+<h2 class="title rise" style="--i:1">Kết quả năm giả thuyết</h2>
+</div>
+<div style="display:grid; grid-template-columns:120px 1fr 460px; column-gap:32px; row-gap:0; align-items:center">
+<p class="mono rise" style="--i:2; font-size:44px; font-weight:700; color:#B4501A; border-top:2px solid #E2DDD2; padding:22px 0">H1</p>
+<p class="body rise" style="--i:2; color:#14202E; border-top:2px solid #E2DDD2; padding:22px 0">Ở n nhỏ, LightGBM tốt hơn MLP (5 seed, Holm)</p>
+<div style="display:flex; border-top:2px solid #E2DDD2; padding:22px 0"><p class="chip chip-ok fragment" style="font-size:28px; padding:10px 26px; align-self:flex-start">Xác nhận</p></div>
+<p class="mono rise" style="--i:3; font-size:44px; font-weight:700; color:#B4501A; border-top:2px solid #E2DDD2; padding:22px 0">H2</p>
+<p class="body rise" style="--i:3; color:#14202E; border-top:2px solid #E2DDD2; padding:22px 0">Khoảng cách tăng theo n, đổi dấu tại n* ≈ 47.000</p>
+<div style="display:flex; border-top:2px solid #E2DDD2; padding:22px 0"><p class="chip chip-exp fragment" style="font-size:28px; padding:10px 26px; align-self:flex-start">Xác nhận (thăm dò)</p></div>
+<p class="mono rise" style="--i:4; font-size:44px; font-weight:700; color:#B4501A; border-top:2px solid #E2DDD2; padding:22px 0">H3</p>
+<p class="body rise" style="--i:4; color:#14202E; border-top:2px solid #E2DDD2; padding:22px 0">MLP mất ít hơn khi bỏ FE theo miền, và giảm nhanh hơn theo n</p>
+<div style="display:flex; border-top:2px solid #E2DDD2; padding:22px 0"><p class="chip chip-exp fragment" style="font-size:28px; padding:10px 26px; align-self:flex-start">Xác nhận (thăm dò)</p></div>
+<p class="mono rise" style="--i:5; font-size:44px; font-weight:700; color:#B4501A; border-top:2px solid #E2DDD2; padding:22px 0">H4</p>
+<p class="body rise" style="--i:5; color:#14202E; border-top:2px solid #E2DDD2; padding:22px 0">MLP tự học được thông tin của đặc trưng high-level</p>
+<div style="display:flex; border-top:2px solid #E2DDD2; padding:22px 0"><p class="chip chip-no fragment" style="font-size:28px; padding:10px 26px; align-self:flex-start">Không xác nhận</p></div>
+<p class="mono rise" style="--i:6; font-size:44px; font-weight:700; color:#B4501A; border-top:2px solid #E2DDD2; border-bottom:2px solid #E2DDD2; padding:22px 0">H5</p>
+<p class="body rise" style="--i:6; color:#14202E; border-top:2px solid #E2DDD2; border-bottom:2px solid #E2DDD2; padding:22px 0">MLP nhạy với tiền xử lý hơn LightGBM</p>
+<div style="display:flex; border-top:2px solid #E2DDD2; border-bottom:2px solid #E2DDD2; padding:22px 0"><p class="chip chip-exp fragment" style="font-size:28px; padding:10px 26px; align-self:flex-start">Xác nhận (thăm dò)</p></div>
+</div>
+<p class="note rise" style="--i:8; margin-top:auto">“Thăm dò”: kết luận dựa trên khoảng tin cậy theo 3 seed, như đã khóa trước khi chạy.</p>
+<p class="foot">Nguồn: results/analysis/hypotheses.json, results/probe/e9_probe.json</p>
+<p class="pg"></p>
+<aside>Người nói: Đạt. Tổng kết năm giả thuyết. [bấm] H1 được xác nhận. [bấm] H2 được xác nhận ở mức thăm dò. [bấm] H3 cũng được xác nhận ở mức thăm dò. [bấm] H4 không được xác nhận theo protocol đã khóa. [bấm] H5 được xác nhận ở mức thăm dò. Nhãn thăm dò nghĩa là kết luận dựa trên khoảng tin cậy theo 3 seed, như đã định trước khi chạy.</aside>
+</section>

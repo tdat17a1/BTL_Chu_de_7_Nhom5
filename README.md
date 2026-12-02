@@ -28,7 +28,7 @@ AUC là ROC-AUC trên `clean_test` (tập test đã loại các dòng trùng v�
 | GĐ4. Thực nghiệm Q1, Q2 | Hoàn thành: E3, E4, E7, E8 |
 | GĐ5. Ablation, probe, phân tích lỗi | Hoàn thành: E5, E6 (ablation), E9 (linear probe), E10 (phân tích lỗi trên lựa chọn đã đóng băng trước khi đọc test). E3–E8: 390/390 run nghiệm thu ở cùng một commit sạch |
 | GĐ6. Báo cáo | Hoàn thành: [report/BaoCao_ChuDe7.pdf](report/BaoCao_ChuDe7.pdf) (gồm Cơ sở lý thuyết, phân tích hiệu chuẩn E10, Phụ lục C kiểm tra tái lập) |
-| GĐ7. Slide | Không làm (quyết định ngày 09/11) |
+| GĐ7. Slide | Hoàn thành (01/12): 34 slide kèm lời thoại, mã nguồn ở [report/slides/](report/slides/) |
 | GĐ8. Đóng băng, kiểm tra tái lập | Artifact lớn E1–E8 đã sao lưu ngoài Git và kiểm SHA256. Đã dựng lại từ bản clone công khai trong môi trường mới (30/11): dữ liệu, `repro_check` và hai run E3 n = 10k khớp chính xác, bộ kiểm thử đạt toàn bộ (Phụ lục C, `results/env/repro_check_independent_review_20261130.json`, `results/env/pytest_public_clone_20261130.json`); chưa kiểm tra trên phần cứng độc lập |
 
 ## Cài đặt

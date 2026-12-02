@@ -1,0 +1,29 @@
+<section id="nstar" class="accent" data-transition="fade">
+<div class="row" style="gap:72px; align-items:center">
+<div class="col" style="flex:1; gap:28px">
+<p class="eyebrow rise" style="--i:0; color:#14202E">03 · Điểm giao nhau n*</p>
+<div class="row pop" style="--i:1; gap:24px; align-items:baseline">
+<p class="big mono" style="letter-spacing:-6px">≈ 47.000</p>
+<p class="h3">mẫu</p>
+</div>
+<p class="body rise" style="--i:3; color:#14202E; font-size:36px; line-height:1.35">Dưới mức này, LightGBM cho AUC cao hơn. Trên mức này, MLP vượt và giữ ưu thế khoảng 0,015 AUC đến 3 triệu mẫu.</p>
+<p class="body rise" style="--i:5; color:#14202E">ResNet-MLP giao sớm hơn, quanh 30.000 mẫu.</p>
+</div>
+<div class="col" style="width:760px; gap:20px">
+<svg class="fade" aria-label="AUC theo n của LightGBM và MLP trên thang log: đường MLP bắt đầu thấp hơn, cắt đường LightGBM quanh 47 nghìn mẫu rồi nằm trên" style="--i:1" width="760" height="540" viewBox="0 0 760 540">
+<line x1="40" y1="520" x2="720" y2="520" stroke="#14202E" stroke-opacity="0.35" stroke-width="3"/>
+<line x1="366.5" y1="40" x2="366.5" y2="520" stroke="#14202E" stroke-opacity="0.4" stroke-width="3" stroke-dasharray="10 8"><animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.78;0.9;1" dur="2.4s" begin="0s"/></line>
+<path d="M40.0 324.0 L133.3 257.4 L235.6 210.2 L328.9 182.8 L431.1 156.8 L524.4 131.0 L626.7 105.7 L720.0 91.8" fill="none" stroke="#14202E" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="726" stroke-dashoffset="0"><animate attributeName="stroke-dashoffset" values="726;726;0" keyTimes="0;0.118;1" dur="1.70s" begin="0s"/></path>
+<path d="M40.0 486.5 L133.3 401.8 L235.6 274.0 L328.9 191.8 L431.1 141.4 L524.4 102.4 L626.7 69.6 L720.0 61.0" fill="none" stroke="#F5F3EE" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="830" stroke-dashoffset="0"><animate attributeName="stroke-dashoffset" values="830;830;0" keyTimes="0;0.231;1" dur="1.95s" begin="0s"/></path>
+<circle cx="366.5" cy="173.2" r="30" fill="none" stroke="#14202E" stroke-opacity="0.45" stroke-width="3"><animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.8;0.92;1" dur="2.4s" begin="0s"/></circle>
+<circle cx="366.5" cy="173.2" r="14" fill="#14202E" stroke="#F5F3EE" stroke-width="4"><animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.78;0.88;1" dur="2.4s" begin="0s"/></circle>
+</svg>
+<div class="row rise" style="--i:8; gap:36px; align-items:center; padding-left:40px">
+<div class="row" style="gap:14px; align-items:center"><div class="swatch" style="background:#14202E"></div><p class="label" style="color:#14202E; font-weight:700">LightGBM</p></div>
+<div class="row" style="gap:14px; align-items:center"><div class="swatch" style="background:#F5F3EE"></div><p class="label" style="color:#14202E; font-weight:700">MLP</p></div>
+<p class="label" style="color:#14202E">AUC theo n, 1k → 3M (thang log)</p>
+</div>
+</div>
+</div>
+<aside>Người nói: Tú. Nếu chỉ nhớ một con số, đó là khoảng 47 nghìn mẫu. Dưới mức này, LightGBM cho AUC cao hơn; trên mức này, MLP vượt và giữ ưu thế khoảng 0,015 AUC đến 3 triệu mẫu. Với ResNet-MLP, điểm giao còn sớm hơn, quanh 30 nghìn mẫu.</aside>
+</section>

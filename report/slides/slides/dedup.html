@@ -1,0 +1,35 @@
+<section id="dedup" data-transition="fade">
+<div class="head">
+<p class="eyebrow rise" style="--i:0">02 · Dữ liệu sạch</p>
+<h2 class="title rise" style="--i:1">Dòng trùng và tập test sạch</h2>
+</div>
+<div class="row" style="gap:72px">
+<div class="col" style="width:600px; gap:32px">
+<div class="col rise" style="--i:2; gap:8px">
+<p class="big mono" style="font-size:120px; letter-spacing:-3px">274.574</p>
+<p class="body" style="font-size:28px">nhóm dòng trùng khít cả 28 đặc trưng (553.272 dòng), tất cả mang nhãn nền</p>
+</div>
+<div class="col rise" style="--i:3; gap:8px">
+<p class="big mono" style="font-size:120px; letter-spacing:-3px; color:#B4501A">4,55%</p>
+<p class="body" style="font-size:28px">dòng test có bản sao nằm trong train_pool</p>
+</div>
+</div>
+<div class="col" style="flex:1; gap:18px">
+<p class="label rise" style="--i:3; font-weight:700; color:#14202E">Số dòng test bị nhiễm theo kích thước tập huấn luyện (seed 0)</p>
+<div class="row" style="gap:20px; align-items:center"><p class="mono label" style="width:90px; text-align:right">1k</p><div class="growx" style="--i:1; width:4px; height:40px; background:#2F6DB5; border-radius:4px"></div><p class="val">4</p></div>
+<div class="row" style="gap:20px; align-items:center"><p class="mono label" style="width:90px; text-align:right">10k</p><div class="growx" style="--i:2; width:4px; height:40px; background:#2F6DB5; border-radius:4px"></div><p class="val">29</p></div>
+<div class="row" style="gap:20px; align-items:center"><p class="mono label" style="width:90px; text-align:right">100k</p><div class="growx" style="--i:3; width:8px; height:40px; background:#2F6DB5; border-radius:4px"></div><p class="val">239</p></div>
+<div class="row" style="gap:20px; align-items:center"><p class="mono label" style="width:90px; text-align:right">1M</p><div class="growx" style="--i:4; width:78px; height:40px; background:#2F6DB5; border-radius:4px"></div><p class="val">2.334</p></div>
+<div class="row" style="gap:20px; align-items:center"><p class="mono label" style="width:90px; text-align:right">3M</p><div class="growx" style="--i:5; width:227px; height:40px; background:#C85F16; border-radius:4px"></div><p class="val">6.796</p></div>
+<div class="row" style="gap:20px; align-items:center"><p class="mono label" style="width:90px; text-align:right">10M</p><div class="growx" style="--i:6; width:760px; height:40px; background:#8E3410; border-radius:4px"></div><p class="val">22.767</p></div>
+<p class="note rise" style="--i:8">Mức nhiễm tăng theo n, nên nếu dùng test gốc, chính các run nhiều dữ liệu được lợi.</p>
+</div>
+</div>
+<div class="row pop" style="--i:10; gap:28px; align-items:center; margin-top:auto; background:#14202E; border-radius:16px; padding:24px 36px">
+<p class="mono" style="font-size:32px; font-weight:700; color:#F0904A">clean_test</p>
+<p class="body" style="font-size:28px; color:#F5F3EE"><b>476.089 dòng</b>: loại mọi dòng test trùng train hoặc val, cố định qua mọi n · clean_val: <b>477.163 dòng</b></p>
+</div>
+<p class="foot">Nguồn: results/data_audit/audit_report.json, test_contamination_by_n.csv</p>
+<p class="pg"></p>
+<aside>Người nói: Dương. Khi kiểm tra dữ liệu, chúng em phát hiện 274.574 nhóm dòng trùng khít cả 28 đặc trưng, tất cả đều mang nhãn nền. 4,55 phần trăm dòng test có bản sao nằm trong kho huấn luyện. Vấn đề là các tập con lồng nhau, nên mức nhiễm tăng theo n: chỉ 4 dòng ở 1 nghìn mẫu, nhưng hơn 22 nghìn dòng nếu dùng đủ 10 triệu. Nếu đánh giá trên test gốc, chính các run nhiều dữ liệu sẽ được lợi và learning curve bị méo. Vì vậy chúng em tạo clean_test gồm 476.089 dòng, loại mọi dòng trùng với train hoặc val, cố định qua mọi n. Mọi quyết định về giả thuyết đều dùng tập này.</aside>
+</section>

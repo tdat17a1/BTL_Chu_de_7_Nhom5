@@ -1,0 +1,45 @@
+<section id="h5" data-transition="fade">
+<div class="head">
+<p class="eyebrow rise" style="--i:0">04 · Giả thuyết H5 · Tiền xử lý (E7)</p>
+<h2 class="title rise" style="--i:1">MLP nhạy với tiền xử lý hơn, nhất là khi ít dữ liệu</h2>
+</div>
+<div class="row" style="gap:72px">
+<div class="col" style="width:720px; gap:16px">
+<p class="label rise" style="--i:2; font-weight:700; color:#14202E">Biên độ AUC qua 3 pipeline (max − min), trung bình 3 seed</p>
+<div class="row" style="gap:80px; padding-left:24px">
+<div class="col" style="gap:14px; align-items:center">
+<div class="row" style="height:420px; gap:16px; align-items:flex-end; border-bottom:3px solid #14202E">
+<div class="col" style="gap:8px; align-items:center"><p class="val fade" style="--i:7">0,0274</p><div class="growy" style="--i:1; width:120px; height:380px; background:#C85F16; border-radius:10px 10px 0 0"></div></div>
+<div class="col" style="gap:8px; align-items:center"><p class="val fade" style="--i:8">0,0004</p><div class="growy" style="--i:2; width:120px; height:5px; background:#2F6DB5"></div></div>
+</div>
+<p class="mono" style="font-size:32px; font-weight:700">n = 10k</p>
+</div>
+<div class="col" style="gap:14px; align-items:center">
+<div class="row" style="height:420px; gap:16px; align-items:flex-end; border-bottom:3px solid #14202E">
+<div class="col" style="gap:8px; align-items:center"><p class="val fade" style="--i:9">0,0021</p><div class="growy" style="--i:3; width:120px; height:29px; background:#C85F16; border-radius:6px 6px 0 0"></div></div>
+<div class="col" style="gap:8px; align-items:center"><p class="val fade" style="--i:10">0,0004</p><div class="growy" style="--i:4; width:120px; height:5px; background:#2F6DB5"></div></div>
+</div>
+<p class="mono" style="font-size:32px; font-weight:700">n = 100k</p>
+</div>
+</div>
+<div class="row fade" style="--i:5; gap:32px; padding-left:24px">
+<div class="row" style="gap:12px; align-items:center"><div class="swatch" style="background:#C85F16"></div><p class="label">MLP</p></div>
+<div class="row" style="gap:12px; align-items:center"><div class="swatch" style="background:#2F6DB5"></div><p class="label">LightGBM</p></div>
+</div>
+</div>
+<div class="col" style="flex:1; gap:28px">
+<p class="label rise" style="--i:3; font-weight:700; color:#14202E">AUC ở n = 10k theo pipeline</p>
+<table class="tbl rise" style="--i:4; font-size:28px">
+<tr class="th"><th style="width:34%">Pipeline</th><th style="width:33%; text-align:center">MLP</th><th style="width:33%; text-align:center">LightGBM</th></tr>
+<tr><td>Không biến đổi</td><td style="text-align:center">0,743</td><td style="text-align:center">0,792</td></tr>
+<tr><td>StandardScaler</td><td style="text-align:center">0,762</td><td style="text-align:center">0,791</td></tr>
+<tr><td>Quantile</td><td style="text-align:center">0,770</td><td style="text-align:center">0,791</td></tr>
+</table>
+<p class="label rise" style="--i:6">Hiệu biên độ MLP − LightGBM: <b>0,027</b> [0,019; 0,035] ở 10k và <b>0,0017</b> [0,0011; 0,0023] ở 100k. Cây chỉ phụ thuộc thứ tự giá trị nên gần như không đổi.</p>
+<p class="chip chip-exp fragment" style="align-self:flex-start; font-size:28px; padding:12px 28px">H5: xác nhận (thăm dò)</p>
+</div>
+</div>
+<p class="foot">Nguồn: results/analysis/e7_summary.csv, hypotheses.json (H5)</p>
+<p class="pg"></p>
+<aside>Người nói: Hoàng. H5 xét feature engineering chung, tức tiền xử lý. Biểu đồ là biên độ AUC qua ba pipeline: không biến đổi, StandardScaler và quantile transform. Ở 10 nghìn mẫu, biên độ của MLP là 0,027, còn của LightGBM gần như bằng 0. Bảng bên phải cho thấy MLP tăng từ 0,743 lên 0,770 khi có tiền xử lý, còn LightGBM giữ quanh 0,791 đến 0,792, vì phép chia của cây chỉ phụ thuộc thứ tự giá trị. Ở 100 nghìn mẫu, chênh lệch chỉ còn 0,0017. [bấm] H5 được xác nhận ở mức thăm dò.</aside>
+</section>

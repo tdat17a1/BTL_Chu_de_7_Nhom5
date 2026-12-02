@@ -1,0 +1,48 @@
+<section id="e6" data-transition="fade">
+<div class="head">
+<p class="eyebrow rise" style="--i:0">05 · Residual connection (E6, n = 100k)</p>
+<h2 class="title rise" style="--i:1">Residual giữ AUC ổn định khi mạng sâu hơn</h2>
+</div>
+<div class="row rise" style="--i:2; gap:40px; align-items:center">
+<div class="row" style="gap:12px; align-items:center"><div style="width:28px; height:28px; border-radius:14px; background:#747E8D"></div><p class="label">Không residual</p></div>
+<div class="row" style="gap:12px; align-items:center"><div style="width:28px; height:28px; border-radius:14px; background:#C85F16"></div><p class="label">Có residual</p></div>
+<p class="label">AUC trên clean_test, ResNet-MLP width 256, trung bình seed 0–2</p>
+</div>
+<div class="host" style="width:1664px; height:450px">
+<svg aria-label="AUC của ResNet-MLP có và không có residual ở độ sâu 2, 4, 8: không residual giảm dần, có residual ổn định quanh 0,826" style="position:absolute; left:140px; top:0" width="1100" height="400" viewBox="0 0 1100 400">
+<line x1="185.7" y1="10" x2="185.7" y2="390" stroke="#E2DDD2" stroke-width="2"/>
+<line x1="477.1" y1="10" x2="477.1" y2="390" stroke="#E2DDD2" stroke-width="2"/>
+<line x1="768.6" y1="10" x2="768.6" y2="390" stroke="#E2DDD2" stroke-width="2"/>
+<line x1="1060.0" y1="10" x2="1060.0" y2="390" stroke="#E2DDD2" stroke-width="2"/>
+<line x1="496.5" y1="70" x2="754.9" y2="70" stroke="#C9C2B4" stroke-width="10" stroke-dasharray="259" stroke-dashoffset="0"><animate attributeName="stroke-dashoffset" values="259;259;0" keyTimes="0;0.2;1" dur="1.2s" begin="0s"/></line>
+<circle cx="496.5" cy="70" r="18" fill="#747E8D"/>
+<circle cx="754.9" cy="70" r="18" fill="#C85F16"><animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.85;0.97;1" dur="1.3s" begin="0s"/></circle>
+<line x1="292.6" y1="210" x2="832.1" y2="210" stroke="#C9C2B4" stroke-width="10" stroke-dasharray="540" stroke-dashoffset="0"><animate attributeName="stroke-dashoffset" values="540;540;0" keyTimes="0;0.3;1" dur="1.5s" begin="0s"/></line>
+<circle cx="292.6" cy="210" r="18" fill="#747E8D"/>
+<circle cx="832.1" cy="210" r="18" fill="#C85F16"><animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.88;0.97;1" dur="1.6s" begin="0s"/></circle>
+<line x1="240.7" y1="350" x2="763.6" y2="350" stroke="#C9C2B4" stroke-width="10" stroke-dasharray="523" stroke-dashoffset="0"><animate attributeName="stroke-dashoffset" values="523;523;0" keyTimes="0;0.4;1" dur="1.8s" begin="0s"/></line>
+<circle cx="240.7" cy="350" r="18" fill="#747E8D"/>
+<circle cx="763.6" cy="350" r="18" fill="#C85F16"><animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.9;0.98;1" dur="1.9s" begin="0s"/></circle>
+</svg>
+<p class="axis" style="left:0; top:54px; width:120px; font-weight:700; color:#14202E">2 khối</p>
+<p class="axis" style="left:0; top:194px; width:120px; font-weight:700; color:#14202E">4 khối</p>
+<p class="axis" style="left:0; top:334px; width:120px; font-weight:700; color:#14202E">8 khối</p>
+<p class="tick" style="left:577px; top:96px; width:120px; text-align:center">0,8241</p>
+<p class="tick fade" style="--i:8; left:835px; top:96px; width:120px; text-align:center; color:#B4501A">0,8259</p>
+<p class="tick" style="left:373px; top:236px; width:120px; text-align:center">0,8227</p>
+<p class="tick fade" style="--i:10; left:912px; top:236px; width:120px; text-align:center; color:#B4501A">0,8264</p>
+<p class="tick" style="left:321px; top:376px; width:120px; text-align:center">0,8224</p>
+<p class="tick fade" style="--i:12; left:844px; top:376px; width:120px; text-align:center; color:#B4501A">0,8260</p>
+<p class="tick" style="left:266px; top:416px; width:120px; text-align:center">0,822</p>
+<p class="tick" style="left:557px; top:416px; width:120px; text-align:center">0,824</p>
+<p class="tick" style="left:849px; top:416px; width:120px; text-align:center">0,826</p>
+<p class="tick" style="left:1140px; top:416px; width:120px; text-align:center">0,828</p>
+<p class="axis fade" style="--i:9; left:1290px; top:40px; width:374px">Δ +0,0018<br>t-CI [−0,0001; 0,0037]</p>
+<p class="axis fade" style="--i:11; left:1290px; top:180px; width:374px; font-weight:700; color:#B4501A">Δ +0,0037<br>t-CI [0,0027; 0,0047]</p>
+<p class="axis fade" style="--i:13; left:1290px; top:320px; width:374px; font-weight:700; color:#B4501A">Δ +0,0036<br>t-CI [0,0018; 0,0053]</p>
+</div>
+<p class="body rise" style="--i:14; font-size:28px; margin-top:auto">Không residual, AUC giảm dần theo độ sâu; có residual thì giữ quanh 0,826. Lợi ích nhỏ (khoảng 0,004 AUC), chưa có ý nghĩa ở 2 khối nhưng có ý nghĩa ở 4 và 8 khối.</p>
+<p class="foot">Nguồn: results/analysis/e6_paired.csv</p>
+<p class="pg"></p>
+<aside>Người nói: Hoàng. E6 bật và tắt kết nối tắt của ResNet-MLP ở ba độ sâu. Chấm xám là không có residual, chấm cam là có residual. Không có residual, AUC giảm dần khi mạng sâu hơn, từ 0,8241 xuống 0,8224. Có residual thì AUC giữ quanh 0,826. Lợi ích khoảng 0,004 AUC: chưa có ý nghĩa thống kê ở 2 khối, nhưng có ý nghĩa ở 4 và 8 khối.</aside>
+</section>

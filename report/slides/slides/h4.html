@@ -1,0 +1,30 @@
+<section id="h4" data-transition="fade">
+<div class="head">
+<p class="eyebrow rise" style="--i:0">04 · Giả thuyết H4 · Linear probe (E9)</p>
+<h2 class="title rise" style="--i:1">MLP có tự học được đặc trưng high-level?</h2>
+</div>
+<p class="body rise" style="--i:2; font-size:28px; width:1500px">Encoder là MLP chỉ học trên 21 đặc trưng low-level (n = 1M), đóng băng. Ridge dự đoán từng đặc trưng high-level từ lớp ẩn cuối (1024 chiều); chỉ số là R² trung bình 7 đặc trưng trên probe_test.</p>
+<table class="tbl rise" style="--i:3; font-size:28px">
+<tr class="th"><th style="width:46%">Biểu diễn đầu vào cho ridge</th><th style="width:18%; text-align:center">Seed 0</th><th style="width:18%; text-align:center">Seed 1</th><th style="width:18%; text-align:center">Seed 2</th></tr>
+<tr><td>Encoder đã huấn luyện</td><td style="text-align:center">0,295</td><td style="text-align:center">0,294</td><td style="text-align:center">0,296</td></tr>
+<tr><td>Encoder chưa huấn luyện (đối chứng)</td><td style="text-align:center">0,255</td><td style="text-align:center; color:#B4501A">−0,415</td><td style="text-align:center">0,248</td></tr>
+<tr><td>21 đặc trưng low-level (đối chứng)</td><td style="text-align:center">0,234</td><td style="text-align:center">0,233</td><td style="text-align:center">0,232</td></tr>
+</table>
+<div class="row" style="gap:32px">
+<div class="card card-blue rise" style="--i:5; flex:1; gap:8px; padding:28px 32px">
+<p class="label" style="font-weight:700; color:#14202E">So với đầu vào thô</p>
+<p class="label">Hơn <b>0,062</b>, t-CI [0,058; 0,066]: cận dưới dương</p>
+</div>
+<div class="card card-orange rise" style="--i:6; flex:1; gap:8px; padding:28px 32px">
+<p class="label" style="font-weight:700; color:#14202E">So với encoder chưa huấn luyện</p>
+<p class="label">t-CI [−0,69; 1,22] rất rộng: ở seed 1, khoảng 120 đơn vị ReLU gần như không kích hoạt, gây lỗi số học khi chuẩn hóa</p>
+</div>
+</div>
+<div class="row" style="gap:28px; align-items:center">
+<p class="chip chip-no fragment" style="font-size:28px; padding:12px 28px">H4: không xác nhận theo protocol đã khóa</p>
+<p class="note fragment">Phân tích độ nhạy hậu nghiệm chỉ gợi ý thông tin về m_bb được giữ lại; không dùng để đổi kết luận</p>
+</div>
+<p class="foot">Nguồn: results/probe/e9_probe.json</p>
+<p class="pg"></p>
+<aside>Người nói: Hoàng. Em xin trình bày tiếp. H4 hỏi sâu hơn: MLP có tự học được các đặc trưng high-level không. Chúng em lấy MLP chỉ học trên 21 đặc trưng gốc, đóng băng, rồi dùng ridge dự đoán từng đặc trưng high-level từ lớp ẩn cuối. So với đầu vào thô, encoder đã huấn luyện hơn rõ, khoảng 0,062 R². Nhưng so với encoder chưa huấn luyện, khoảng tin cậy rất rộng, vì ở seed 1 encoder ngẫu nhiên cho R² âm 0,415. Nguyên nhân là khoảng 120 đơn vị ReLU gần như không kích hoạt, gây lỗi số học khi chuẩn hóa. [bấm] Theo protocol đã khóa, H4 không được xác nhận. [bấm] Phân tích độ nhạy sau đó gợi ý thông tin về m_bb được giữ lại, nhưng vì quy tắc lọc được đặt ra sau khi thấy kết quả, chúng em không dùng nó để đổi kết luận.</aside>
+</section>

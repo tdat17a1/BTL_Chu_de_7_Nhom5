@@ -1,0 +1,49 @@
+<section id="calib" data-transition="fade">
+<div class="head">
+<p class="eyebrow rise" style="--i:0">05 · Hiệu chuẩn xác suất (E10)</p>
+<h2 class="title rise" style="--i:1">Xác suất dự đoán có đáng tin không?</h2>
+</div>
+<div class="row" style="gap:64px">
+<div class="host" style="width:600px; height:620px">
+<svg aria-label="Biểu đồ hiệu chuẩn 15 bin trên clean_test: ba đường LightGBM, ResNet-MLP và ensemble đều nằm sát đường chéo, lệch tối đa khoảng 3,5 điểm phần trăm" style="position:absolute; left:0; top:0" width="600" height="600" viewBox="0 0 600 600">
+<line x1="164.0" y1="60" x2="164.0" y2="580" stroke="#ECE8DF" stroke-width="1.5"/>
+<line x1="60" y1="476.0" x2="580" y2="476.0" stroke="#ECE8DF" stroke-width="1.5"/>
+<line x1="268.0" y1="60" x2="268.0" y2="580" stroke="#ECE8DF" stroke-width="1.5"/>
+<line x1="60" y1="372.0" x2="580" y2="372.0" stroke="#ECE8DF" stroke-width="1.5"/>
+<line x1="372.0" y1="60" x2="372.0" y2="580" stroke="#ECE8DF" stroke-width="1.5"/>
+<line x1="60" y1="268.0" x2="580" y2="268.0" stroke="#ECE8DF" stroke-width="1.5"/>
+<line x1="476.0" y1="60" x2="476.0" y2="580" stroke="#ECE8DF" stroke-width="1.5"/>
+<line x1="60" y1="164.0" x2="580" y2="164.0" stroke="#ECE8DF" stroke-width="1.5"/>
+<rect x="60" y="60" width="520" height="520" fill="none" stroke="#4A5563" stroke-width="2"/>
+<line x1="60" y1="580" x2="580" y2="60" stroke="#7A8593" stroke-width="3" stroke-dasharray="12 10"/>
+<path d="M77.1 565.2 L112.1 533.6 L146.8 496.0 L181.6 459.2 L216.2 417.2 L250.7 378.7 L285.3 341.3 L320.1 305.1 L354.8 272.5 L389.5 233.7 L424.2 199.4 L458.9 166.9 L493.6 134.4 L528.3 101.0 L560.5 72.6" fill="none" stroke="#2F6DB5" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="691" stroke-dashoffset="0"><animate attributeName="stroke-dashoffset" values="691;691;0" keyTimes="0;0.125;1" dur="1.60s" begin="0s"/></path>
+<path d="M76.4 566.2 L111.9 534.3 L146.6 497.9 L181.3 461.0 L216.1 419.1 L250.7 384.1 L285.3 341.2 L320.0 304.6 L354.8 268.3 L389.4 232.3 L424.2 200.1 L458.8 164.0 L493.6 132.7 L528.4 100.9 L561.7 71.9" fill="none" stroke="#9C7A0E" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="694" stroke-dashoffset="0"><animate attributeName="stroke-dashoffset" values="694;694;0" keyTimes="0;0.243;1" dur="1.85s" begin="0s"/></path>
+<path d="M74.7 562.2 L111.6 520.9 L146.5 481.4 L181.3 444.0 L216.0 410.2 L250.6 373.3 L285.4 338.5 L320.0 302.1 L354.9 273.2 L389.5 239.3 L424.1 207.2 L458.9 176.0 L493.8 141.8 L528.6 110.8 L564.0 75.5" fill="none" stroke="#8E3410" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="691" stroke-dashoffset="0"><animate attributeName="stroke-dashoffset" values="691;691;0" keyTimes="0;0.333;1" dur="2.10s" begin="0s"/></path>
+</svg>
+<p class="tick" style="left:30px; top:588px; width:60px; text-align:center">0</p>
+<p class="tick" style="left:134px; top:588px; width:60px; text-align:center">0,2</p>
+<p class="tick" style="left:238px; top:588px; width:60px; text-align:center">0,4</p>
+<p class="tick" style="left:342px; top:588px; width:60px; text-align:center">0,6</p>
+<p class="tick" style="left:446px; top:588px; width:60px; text-align:center">0,8</p>
+<p class="tick" style="left:550px; top:588px; width:60px; text-align:center">1</p>
+<p class="tick" style="left:0; top:461px; width:50px; text-align:right">0,2</p>
+<p class="tick" style="left:0; top:357px; width:50px; text-align:right">0,4</p>
+<p class="tick" style="left:0; top:253px; width:50px; text-align:right">0,6</p>
+<p class="tick" style="left:0; top:149px; width:50px; text-align:right">0,8</p>
+<p class="tick" style="left:0; top:45px; width:50px; text-align:right">1</p>
+</div>
+<div class="col" style="flex:1; gap:26px">
+<p class="label rise" style="--i:2">Mỗi điểm là một bin trong 15 bin đều: trục ngang là xác suất tín hiệu dự đoán trung bình, trục dọc là tỉ lệ tín hiệu thực. Đường đứt là hiệu chuẩn lý tưởng.</p>
+<div class="row" style="gap:20px">
+<div class="card card-brown pop" style="--i:4; flex:1; padding:24px 28px; gap:6px"><p class="label" style="font-weight:700; color:#8E3410">ResNet-MLP</p><p class="mono" style="font-size:44px; font-weight:700">0,0158</p><p class="label">ECE thấp nhất</p></div>
+<div class="card card-blue pop" style="--i:5; flex:1; padding:24px 28px; gap:6px"><p class="label" style="font-weight:700; color:#2F6DB5">LightGBM</p><p class="mono" style="font-size:44px; font-weight:700">0,0194</p><p class="label">ECE</p></div>
+<div class="card pop" style="--i:6; flex:1; padding:24px 28px; gap:6px; border-top:8px solid #9C7A0E"><p class="label" style="font-weight:700; color:#7A5F0B">Ensemble</p><p class="mono" style="font-size:44px; font-weight:700">0,0199</p><p class="label">ECE</p></div>
+</div>
+<p class="label rise" style="--i:8">Trên đường chéo: mô hình đánh giá thấp xác suất tín hiệu; dưới: đánh giá cao. ResNet-MLP nằm trên đường chéo ở cả 15 bin nhưng gần như trùng ở vùng xác suất cao, nơi nó dồn nhiều dòng nhất.</p>
+<p class="label rise" style="--i:9">Ensemble 0,5/0,5 không hiệu chuẩn tốt hơn mô hình thành phần nào. Một seed, chưa có khoảng tin cậy cho ECE.</p>
+</div>
+</div>
+<p class="foot">Nguồn: results/error_analysis/calibration.csv, summary.json</p>
+<p class="pg"></p>
+<aside>Người nói: Hoàng. Ngoài khả năng xếp hạng, chúng em kiểm tra xác suất dự đoán có đáng tin không, bằng biểu đồ hiệu chuẩn với 15 bin. Cả ba đường đều nằm sát đường chéo, lệch tối đa khoảng 3,5 điểm phần trăm. ECE của ResNet-MLP thấp nhất, 0,0158, so với 0,0194 của LightGBM. ResNet-MLP nằm trên đường chéo ở cả 15 bin, tức hơi đánh giá thấp xác suất tín hiệu, nhưng gần như trùng đường chéo ở vùng xác suất cao, nơi nó dồn nhiều dòng nhất. Ensemble không hiệu chuẩn tốt hơn mô hình thành phần nào. Đây là kết quả một seed, chưa có khoảng tin cậy. Tiếp theo, bạn Tú trình bày phần kiểm tra tái lập.</aside>
+</section>

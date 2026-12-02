@@ -1,0 +1,31 @@
+<section id="theory1" data-transition="fade">
+<div class="head">
+<p class="eyebrow rise" style="--i:0">01 · Cơ sở lý thuyết</p>
+<h2 class="title rise" style="--i:1">Hàm mất mát và các mô hình</h2>
+</div>
+<div style="display:grid; grid-template-columns:repeat(2, 1fr); gap:28px">
+<div class="card card-orange rise" style="--i:2; gap:14px; padding:32px 40px">
+<p style="font-size:32px; font-weight:700">Binary cross-entropy</p>
+<p class="mono" style="font-size:28px; background:#EAE6DD; border-radius:12px; padding:14px 20px">ℒ = −(1/N)·Σ [y·log p + (1−y)·log(1−p)]</p>
+<p class="label">Âm log-likelihood của nhãn Bernoulli; phạt nặng dự đoán sai mà tự tin. Hai mô hình DL dùng BCEWithLogits.</p>
+</div>
+<div class="card card-gray rise" style="--i:3; gap:14px; padding:32px 40px">
+<p style="font-size:32px; font-weight:700">Logistic Regression</p>
+<p class="mono" style="font-size:28px; background:#EAE6DD; border-radius:12px; padding:14px 20px">p = σ(wᵀx + b)</p>
+<p class="label">Log-odds tuyến tính nên biên quyết định là siêu phẳng; không tự tạo được tương tác giữa các đặc trưng.</p>
+</div>
+<div class="card card-blue rise" style="--i:4; gap:14px; padding:32px 40px">
+<p style="font-size:32px; font-weight:700">Gradient Boosting · LightGBM</p>
+<p class="mono" style="font-size:28px; background:#EAE6DD; border-radius:12px; padding:14px 20px">F_t(x) = F_(t−1)(x) + η·f_t(x)</p>
+<p class="label">Mỗi cây mới xấp xỉ gradient âm của hàm mất mát; LightGBM gom giá trị thành histogram và tách lá theo kiểu leaf-wise.</p>
+</div>
+<div class="card card-brown rise" style="--i:5; gap:14px; padding:32px 40px">
+<p style="font-size:32px; font-weight:700">Khối residual · ResNet-MLP</p>
+<p class="mono" style="font-size:28px; background:#EAE6DD; border-radius:12px; padding:14px 20px">h_out = h_in + F(h_in) ⇒ ∂h_out/∂h_in = I + ∂F/∂h_in</p>
+<p class="label">Thành phần đồng nhất I giữ cho gradient đi thẳng về các lớp đầu; đây là động cơ của thực nghiệm E6.</p>
+</div>
+</div>
+<p class="foot">Mục 2 của báo cáo; tài liệu tham khảo [3]–[7]</p>
+<p class="pg"></p>
+<aside>Người nói: Dương. Thứ nhất, hai mô hình học sâu được huấn luyện bằng binary cross-entropy, tức âm log-likelihood của nhãn Bernoulli; hàm này phạt rất nặng những dự đoán sai mà tự tin. Thứ hai, Logistic Regression tính xác suất bằng sigmoid của một tổ hợp tuyến tính, nên biên quyết định là một siêu phẳng; mô hình không tự tạo được tương tác giữa các đặc trưng, vì vậy nó bão hòa sớm và phụ thuộc nhiều vào đặc trưng thiết kế sẵn. Thứ ba, gradient boosting xây cây tuần tự, mỗi cây mới xấp xỉ gradient âm của hàm mất mát; LightGBM tăng tốc bằng histogram và tách lá theo kiểu leaf-wise. Cuối cùng, khối residual cộng đầu vào với phần biến đổi, nên đạo hàm có thêm ma trận đơn vị I, giúp gradient đi thẳng về các lớp đầu. Đây là động cơ của thực nghiệm E6.</aside>
+</section>

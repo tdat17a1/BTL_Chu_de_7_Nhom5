@@ -1,0 +1,39 @@
+<section id="e10" data-transition="fade">
+<div class="head">
+<p class="eyebrow rise" style="--i:0">05 · Phân tích lỗi (E10, n = 3M, seed 0)</p>
+<h2 class="title rise" style="--i:1">DL hơn rõ nhất ở các sự kiện khó</h2>
+</div>
+<div class="row" style="gap:72px">
+<div class="col" style="width:600px; gap:22px">
+<div class="row slidel" style="--i:2; justify-content:space-between; align-items:baseline; border-bottom:2px solid #E2DDD2; padding-bottom:16px"><p style="font-size:32px; font-weight:700; color:#8E3410">ResNet-MLP</p><p class="mono" style="font-size:72px; font-weight:700; color:#8E3410">0,8620</p></div>
+<div class="row slidel" style="--i:3; justify-content:space-between; align-items:baseline; border-bottom:2px solid #E2DDD2; padding-bottom:16px"><p style="font-size:32px; font-weight:700; color:#2F6DB5">LightGBM</p><p class="mono" style="font-size:72px; font-weight:700; color:#2F6DB5">0,8462</p></div>
+<div class="row slidel" style="--i:4; justify-content:space-between; align-items:baseline; border-bottom:2px solid #E2DDD2; padding-bottom:16px"><p style="font-size:32px; font-weight:700; color:#4A5563">Ensemble 0,5/0,5</p><p class="mono" style="font-size:72px; font-weight:700; color:#4A5563">0,8594</p></div>
+<p class="label rise" style="--i:6">AUC trên clean_test. ResNet-MLP hơn LightGBM <b>0,0159</b> (CI bootstrap theo dòng [0,0154; 0,0163]); ensemble không vượt ResNet-MLP.</p>
+<p class="label rise" style="--i:7"><b>18,1%</b> sự kiện bị cả hai mô hình cùng phân loại sai.</p>
+</div>
+<div class="col" style="flex:1; gap:14px">
+<p class="label rise" style="--i:2; font-weight:700; color:#14202E">Lợi thế AUC của ResNet-MLP so với LightGBM, theo decile pT của jet dẫn đầu</p>
+<div class="row" style="height:400px; gap:20px; align-items:flex-end; border-bottom:3px solid #14202E">
+<div class="col" style="width:64px; gap:8px; align-items:center"><p class="val fade" style="--i:9">0,023</p><div class="growy" style="--i:0; width:64px; height:336px; background:#C85F16; border-radius:8px 8px 0 0"></div></div>
+<div class="col" style="width:64px; gap:8px; align-items:center"><p class="val fade" style="--i:9">0,023</p><div class="growy" style="--i:1; width:64px; height:340px; background:#C85F16; border-radius:8px 8px 0 0"></div></div>
+<div class="col" style="width:64px; gap:8px; align-items:center"><p class="val fade" style="--i:10">0,023</p><div class="growy" style="--i:2; width:64px; height:334px; background:#C85F16; border-radius:8px 8px 0 0"></div></div>
+<div class="col" style="width:64px; gap:8px; align-items:center"><p class="val fade" style="--i:10">0,020</p><div class="growy" style="--i:3; width:64px; height:297px; background:#C85F16; border-radius:8px 8px 0 0"></div></div>
+<div class="col" style="width:64px; gap:8px; align-items:center"><p class="val fade" style="--i:11">0,017</p><div class="growy" style="--i:4; width:64px; height:253px; background:#C85F16; border-radius:8px 8px 0 0"></div></div>
+<div class="col" style="width:64px; gap:8px; align-items:center"><p class="val fade" style="--i:11">0,017</p><div class="growy" style="--i:5; width:64px; height:252px; background:#C85F16; border-radius:8px 8px 0 0"></div></div>
+<div class="col" style="width:64px; gap:8px; align-items:center"><p class="val fade" style="--i:12">0,015</p><div class="growy" style="--i:6; width:64px; height:221px; background:#C85F16; border-radius:8px 8px 0 0"></div></div>
+<div class="col" style="width:64px; gap:8px; align-items:center"><p class="val fade" style="--i:12">0,012</p><div class="growy" style="--i:7; width:64px; height:178px; background:#C85F16; border-radius:8px 8px 0 0"></div></div>
+<div class="col" style="width:64px; gap:8px; align-items:center"><p class="val fade" style="--i:13">0,010</p><div class="growy" style="--i:8; width:64px; height:146px; background:#C85F16; border-radius:8px 8px 0 0"></div></div>
+<div class="col" style="width:64px; gap:8px; align-items:center"><p class="val fade" style="--i:13">0,006</p><div class="growy" style="--i:9; width:64px; height:90px; background:#C85F16; border-radius:8px 8px 0 0"></div></div>
+</div>
+<div class="row" style="justify-content:space-between; width:820px"><p class="label">← pT thấp (sự kiện khó)</p><p class="label">pT cao →</p></div>
+<div class="row rise" style="--i:14; gap:16px; margin-top:12px">
+<p class="chip chip-no">0 b-tag: +0,0018</p>
+<p class="chip chip-exp">1 b-tag: +0,0095</p>
+<p class="chip chip-exp">2 b-tag: +0,0176</p>
+</div>
+</div>
+</div>
+<p class="foot">Mô hình đại diện chọn trước trên clean_val. Nguồn: results/error_analysis/</p>
+<p class="pg"></p>
+<aside>Người nói: Hoàng. Phân tích lỗi dùng LightGBM và ResNet-MLP ở 3 triệu mẫu, seed 0, được chọn trước chỉ dựa trên tập validation. ResNet-MLP đạt 0,8620, hơn LightGBM 0,0159 AUC; ensemble trung bình hai mô hình không vượt ResNet-MLP. Biểu đồ bên phải chia sự kiện theo pT của jet dẫn đầu: lợi thế của học sâu lớn nhất ở nhóm pT thấp, khoảng 0,023, rồi giảm dần còn 0,006 ở nhóm pT cao. Tương tự, lợi thế tăng theo số jet có b-tag. Như vậy học sâu hơn rõ nhất ở các sự kiện khó, nơi tín hiệu phải suy ra từ tổ hợp nhiều đặc trưng gốc. Khoảng 18 phần trăm sự kiện bị cả hai mô hình cùng phân loại sai. Tiếp theo là hiệu chuẩn xác suất.</aside>
+</section>

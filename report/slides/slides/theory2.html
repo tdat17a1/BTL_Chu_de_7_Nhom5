@@ -1,0 +1,31 @@
+<section id="theory2" data-transition="fade">
+<div class="head">
+<p class="eyebrow rise" style="--i:0">01 · Cơ sở lý thuyết</p>
+<h2 class="title rise" style="--i:1">Kỹ thuật huấn luyện và metric</h2>
+</div>
+<div style="display:grid; grid-template-columns:repeat(2, 1fr); gap:28px">
+<div class="card card-orange rise" style="--i:2; gap:14px; padding:32px 40px">
+<p style="font-size:32px; font-weight:700">BatchNorm và Dropout</p>
+<p class="mono" style="font-size:28px; background:#EAE6DD; border-radius:12px; padding:14px 20px">BN(a) = γ·(a − μ_B)/√(σ²_B + ε) + β<br>h̃ = m ⊙ h / (1 − q)</p>
+<p class="label">BatchNorm ổn định phân phối kích hoạt; Dropout tắt ngẫu nhiên nơ-ron, chia (1 − q) để giữ kỳ vọng.</p>
+</div>
+<div class="card card-orange rise" style="--i:3; gap:14px; padding:32px 40px">
+<p style="font-size:32px; font-weight:700">AdamW</p>
+<p class="mono" style="font-size:28px; background:#EAE6DD; border-radius:12px; padding:14px 20px">θ ← (1 − η·λ)·θ − η·m̂/(√v̂ + ε)</p>
+<p class="label">Weight decay tách khỏi bước cập nhật thích nghi của Adam, khác với cộng phạt L2 vào hàm mất mát.</p>
+</div>
+<div class="card card-blue rise" style="--i:4; gap:14px; padding:32px 40px">
+<p style="font-size:32px; font-weight:700">Warmup + cosine</p>
+<p class="mono" style="font-size:28px; background:#EAE6DD; border-radius:12px; padding:14px 20px">η = η_min + ½(η_max − η_min)(1 + cos πτ)</p>
+<p class="label">Epoch đầu tăng tuyến tính, sau đó giảm theo cosine (τ đi từ 0 đến 1) về η_min = 0,01·η_max; cập nhật theo từng bước.</p>
+</div>
+<div class="card card-blue rise" style="--i:5; gap:14px; padding:32px 40px">
+<p style="font-size:32px; font-weight:700">ROC-AUC và ECE</p>
+<p class="mono" style="font-size:28px; background:#EAE6DD; border-radius:12px; padding:14px 20px">AUC = P(p⁺ &gt; p⁻) + ½·P(p⁺ = p⁻)<br>ECE = Σ_k (|B_k|/N)·|p̄_k − ȳ_k|</p>
+<p class="label">AUC đo khả năng xếp hạng tín hiệu trên nền; ECE đo độ đúng của xác suất, với 15 bin đều.</p>
+</div>
+</div>
+<p class="foot">Mục 2 của báo cáo; tài liệu tham khảo [3], [8]–[11]</p>
+<p class="pg"></p>
+<aside>Người nói: Dương. Về huấn luyện: BatchNorm chuẩn hóa từng chiều theo thống kê của mini-batch rồi học lại hệ số gamma và beta; Dropout tắt ngẫu nhiên nơ-ron với xác suất q và chia cho 1 trừ q để giữ kỳ vọng. AdamW tách weight decay ra khỏi bước cập nhật thích nghi của Adam: ở mỗi bước, trọng số được nhân với 1 trừ eta nhân lambda. Learning rate tăng tuyến tính trong epoch đầu rồi giảm theo cosine về 1 phần trăm giá trị ban đầu. Về đánh giá: AUC là xác suất một sự kiện tín hiệu được chấm điểm cao hơn một sự kiện nền, nên chỉ đo khả năng xếp hạng; còn ECE so xác suất dự đoán với tỉ lệ tín hiệu thực trong 15 bin, để đo xem xác suất có đáng tin không.</aside>
+</section>
