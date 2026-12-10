@@ -390,9 +390,20 @@ add(H1("4. Phương pháp"),
     + "patience phụ thuộc n: batch 256 (n ≤ 30k), 1024 (n ≤ 300k), 4096; tối đa 200 epoch (n ≤ 100k), 100 (n ≤ 1M), 30 "
     + "(n > 1M); patience 20, 10, 5 tương ứng. Checkpoint là epoch có AUC trên clean_val cao nhất."),
   H2("4.2. Tiền xử lý"),
-  P("Mặc định: tree-based dùng dữ liệu thô; LR, MLP, ResNet-MLP dùng chuẩn hóa (StandardScaler). Thực nghiệm E7 so sánh "
-    + "ba pipeline: không biến đổi, StandardScaler, QuantileTransformer (1000 quantile, đầu ra phân phối chuẩn). Bộ biến "
-    + "đổi chỉ được fit trên tập huấn luyện của từng run."),
+  P("Tiền xử lý là bước biến đổi từng đặc trưng trước khi đưa vào mô hình; trong đề tài, đây cũng là mức \"FE chung\" "
+    + "của Q2 (mục 1.2). Bảng 4b cho pipeline mặc định của từng mô hình."),
+  table(["Mô hình", "Pipeline mặc định", "Lý do"], [
+    ["Random Forest, LightGBM", "Không biến đổi", "Phép chia của cây chỉ phụ thuộc thứ tự giá trị, nên mọi biến đổi đơn điệu cho cùng các phép chia"],
+    ["Logistic Regression", "StandardScaler", "Mô hình tuyến tính có phạt L2: các đặc trưng cần cùng thang đo để phạt công bằng và tối ưu ổn định"],
+    ["MLP, ResNet-MLP", "StandardScaler", "Tối ưu bằng gradient cần đầu vào có thang đo tương đương"],
+  ], [2300, 1900, 4871]),
+  caption("Bảng 4b. Tiền xử lý mặc định"),
+  P("StandardScaler biến đổi x′ = (x − μ)/σ, với μ, σ của từng đặc trưng tính trên tập huấn luyện của run. "
+    + "QuantileTransformer ánh xạ từng đặc trưng qua hàm phân phối tích lũy thực nghiệm (1.000 quantile) rồi qua nghịch "
+    + "đảo hàm phân phối chuẩn, nên đầu ra xấp xỉ phân phối N(0, 1) và ít chịu ảnh hưởng của giá trị ngoại lai. Mọi bộ "
+    + "biến đổi chỉ được fit trên tập huấn luyện của từng run, rồi áp nguyên cho clean_val, clean_test và test gốc, nên "
+    + "không có thông tin nào từ tập đánh giá lọt vào. Ba pipeline (không biến đổi, StandardScaler, QuantileTransformer) "
+    + "được so sánh ở E7 (mục 5.1), kết quả ở mục 7.3."),
   H2("4.3. Lựa chọn mô hình và ngưỡng"),
   P("Mọi lựa chọn chỉ dựa trên clean_val: siêu tham số, early stopping và checkpoint, ngưỡng phân loại (tối đa accuracy "
     + "trên clean_val), mô hình đại diện cho phân tích lỗi và ngưỡng của ensemble. Không lựa chọn nào dùng tập test."),
@@ -507,7 +518,8 @@ function q1() {
       + `với clean_test tối đa ${num(maxDiff, 4)} (trung bình theo nhóm), nên kết luận không phụ thuộc vào việc loại dòng trùng.`),
     auc,
     caption("Bảng 8. AUC clean_test, trung bình ± nửa độ rộng t-CI 95% theo seed (5 seed ở n ≤ 10k, 3 seed ở n ≥ 30k); "
-      + "(k*) = số run chạm giới hạn epoch / vòng. Nguồn: e3_summary.csv"),
+      + "(k*) = số run chạm giới hạn epoch / vòng; Random Forest chỉ chạy đến 1M theo giới hạn đặt trước trong thiết kế "
+      + "(bộ nhớ trên máy 8 GB RAM), vì là baseline, không thuộc giả thuyết nào. Nguồn: e3_summary.csv"),
     ...figure(FIG("fig_q1_learning_curve.png"), "Hình 1. Learning curve trên F_all (AUC clean_test)", "learning curve E3"),
     H2("6.1. Ở n nhỏ, tree-based tốt hơn (H1)"),
   ];
